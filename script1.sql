@@ -7,48 +7,27 @@ CREATE TYPE user_role AS ENUM (
 );
 
 CREATE TABLE users (
-
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
     email VARCHAR(150) UNIQUE NOT NULL,
-
     role user_role NOT NULL,
-
-    is_active BOOLEAN DEFAULT TRUE,
     access_enabled BOOLEAN DEFAULT TRUE,
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
 CREATE TABLE pi (
-
-    id UUID PRIMARY KEY
-        REFERENCES users(id) ON DELETE CASCADE,
-
-    pi_number VARCHAR(50) UNIQUE NOT NULL,
+    id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE coordinators (
-
-    id UUID PRIMARY KEY
-        REFERENCES users(id) ON DELETE CASCADE,
-
-    coordinator_number VARCHAR(50) UNIQUE NOT NULL,
+    id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE pec_members (
-
-    id UUID PRIMARY KEY
-        REFERENCES users(id) ON DELETE CASCADE,
-
-    pec_member_number VARCHAR(50) UNIQUE NOT NULL,
+    id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
-
     expertise_area VARCHAR(200),
-
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -67,26 +46,16 @@ CREATE TYPE proposal_status AS ENUM (
 );
 CREATE TABLE proposals (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-
-    pi_id UUID NOT NULL
-        REFERENCES users(id) ON DELETE CASCADE,
-
+    pi_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE proposal_versions (
-
-    proposal_id UUID NOT NULL
-        REFERENCES proposals(id) ON DELETE CASCADE,
-
+    proposal_id UUID NOT NULL REFERENCES proposals(id) ON DELETE CASCADE,
     version INT NOT NULL,
-
     title TEXT NOT NULL,
     abstract TEXT,
-
     status proposal_status NOT NULL DEFAULT 'SUBMITTED',
-
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     PRIMARY KEY (proposal_id, version)
 );
 CREATE TYPE review_decision AS ENUM (
@@ -158,6 +127,5 @@ CREATE TABLE proposal_audit_logs (
     role user_role,
 
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
     metadata JSONB
 );
