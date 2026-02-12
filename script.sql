@@ -108,12 +108,12 @@ CREATE TABLE proposal_coordinator_assignments (
     proposal_id UUID NOT NULL
         REFERENCES proposals(id) ON DELETE CASCADE,
 
-    coordinator_id UUID NOT NULL
+    coordinator_id UUID
         REFERENCES users(id) ON DELETE CASCADE,
 
     assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    is_active BOOLEAN DEFAULT TRUE
+    UNIQUE (proposal_id)
 );
 
 CREATE TABLE proposal_audit_logs (

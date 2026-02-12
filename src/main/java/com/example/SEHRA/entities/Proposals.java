@@ -23,9 +23,8 @@ public class Proposals {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pi_id", nullable = false)
-    private PI pi;
+    @Column(name = "pi_id", nullable = false)
+    private UUID piId;
 
     @Column(name = "current_version")
     private Integer currentVersion = 1;
