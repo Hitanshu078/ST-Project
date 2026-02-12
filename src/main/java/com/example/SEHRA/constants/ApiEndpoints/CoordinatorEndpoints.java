@@ -1,0 +1,30 @@
+package com.example.SEHRA.constants.ApiEndpoints;
+
+public class CoordinatorEndpoints {
+    public static final String BASE_URL = "/api";
+
+    // Coordinator base
+    public static final String COORDINATOR_BASE = BASE_URL + "/coordinator";
+
+    /** GET : Coordinator viewing all proposals */
+    public static final String VIEW_ALL_PROPOSALS = "/viewAllProposals";
+
+    /** GET : Coordinator viewing a specific proposal (by ID inside the DTO). Here all the versions will get returned so no different endpoint for viewing all versions */
+    public static final String GET_PROPOSAL_DETAILS = "/getProposalDetails";
+
+    /** POST : Coordinator assigning a proposal to a PEC reviewer */
+    public static final String ASSIGN_REVIEWER = "/assignReviewer";
+
+    /** POST : Coordinator requesting for proposal revision */
+    public static final String REQUEST_REVISION = "/requestRevision";
+
+    /** POST : Coordinator rejecting a proposal */
+    public static final String REJECT_PROPOSAL = "/rejectProposal";
+
+    /** POST : Coordinator accepting a proposal */
+     public static final String ACCEPT_PROPOSAL = "/acceptProposal";
+
+    /** POST : Coordinator assigns PEC members */
+    public static final String ASSIGN_PEC_MEMBERS = "/assignPECMembers";
+
+}
