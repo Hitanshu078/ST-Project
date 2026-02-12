@@ -26,13 +26,11 @@ public class ProposalPecAssignment {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "proposal_id", nullable = false)
-    private Proposals proposal;
+    @Column(name = "proposal_id", nullable = false)
+    private UUID proposalId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "pec_member_id", nullable = false)
-    private User pecMember;
+    @Column(name = "pec_member_id", nullable = false)
+    private UUID pecMemberId;
 
     @Column(name = "assigned_at")
     private LocalDateTime assignedAt;

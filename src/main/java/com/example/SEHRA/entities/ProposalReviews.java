@@ -32,9 +32,8 @@ public class ProposalReviews {
     @Column(nullable = false)
     private Integer version;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewer_id", nullable = false)
-    private User reviewer;
+    @Column(name = "reviewer_id", nullable = false)
+    private UUID reviewerId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "reviewer_role", length = 20, nullable = false)

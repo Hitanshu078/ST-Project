@@ -23,16 +23,14 @@ public class ProposalAuditLogs {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "proposal_id", nullable = false)
-    private Proposals proposal;
+    @Column(name = "proposal_id", nullable = false)
+    private UUID proposalId;
 
     @Column(length = 50, nullable = false)
     private String action;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "performed_by")
-    private User performedBy;
+    @Column(name = "performed_by")
+    private UUID performedBy;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20)

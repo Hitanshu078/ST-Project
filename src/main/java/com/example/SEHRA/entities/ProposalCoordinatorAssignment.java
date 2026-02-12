@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "proposal_coordinator_assignments")
+@Table(
+    name = "proposal_coordinator_assignments",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"proposal_id"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -23,19 +26,14 @@ public class ProposalCoordinatorAssignment {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "proposal_id", nullable = false)
-    private Proposals proposal;
+    @Column(name = "proposal_id", nullable = false)
+    private UUID proposalId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "coordinator_id", nullable = false)
-    private User coordinator;
+    @Column(name = "coordinator_id")
+    private UUID coordinatorId;
 
     @Column(name = "assigned_at")
     private LocalDateTime assignedAt;
-
-    @Column(name = "is_active")
-    private Boolean isActive = true;
 
     @PrePersist
     protected void onCreate() {

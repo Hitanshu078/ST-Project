@@ -26,9 +26,8 @@ public class ProposalVersions {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "proposal_id", nullable = false)
-    private Proposals proposal;
+    @Column(name = "proposal_id", nullable = false)
+    private UUID proposalId;
 
     @Column(nullable = false)
     private Integer version;
