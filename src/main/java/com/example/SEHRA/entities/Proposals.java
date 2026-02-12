@@ -23,8 +23,12 @@ public class Proposals {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "pi_id", nullable = false)
-    private UUID piId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pi_id", nullable = false)
+    private PI pi;
+
+    @Column(name = "current_version")
+    private Integer currentVersion = 1;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;

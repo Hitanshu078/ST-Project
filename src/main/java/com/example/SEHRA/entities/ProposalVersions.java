@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "proposal_versions")
+@Table(
+    name = "proposal_versions",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"proposal_id", "version"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,28 +24,26 @@ public class ProposalVersions {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(updatable = false)
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "proposal_id", nullable = false, updatable = false)
+    @JoinColumn(name = "proposal_id", nullable = false)
     private Proposals proposal;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private Integer version;
 
-    @Column(nullable = false, updatable = false)
+    @Column(nullable = false)
     private String title;
 
-    @Column(name = "abstract", updatable = false)
+    @Column(name = "abstract")
     private String abstractText;
 
-    // Status: SUBMITTED, REVISION_REQUESTED, PEC_REVIEW, APPROVED, REJECTED
     @Enumerated(EnumType.STRING)
-    @Column(length = 30, updatable = false)
+    @Column(length = 30)
     private ProposalStatus status;
 
-    @Column(name = "updated_at", updatable = false)
+    @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
     @PrePersist
@@ -52,6 +53,9 @@ public class ProposalVersions {
         }
         if (version == null) {
             version = 1;
+        }
+        if (status == null) {
+            status = ProposalStatus.SUBMITTED;
         }
     }
 }

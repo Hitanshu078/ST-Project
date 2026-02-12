@@ -11,7 +11,10 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "proposal_reviews")
+@Table(
+    name = "proposal_reviews",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"proposal_id", "version", "reviewer_id"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -23,20 +26,23 @@ public class ProposalReviews {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Column(name = "proposal_id", nullable = false)
+    private UUID proposalId;
+
+    @Column(nullable = false)
+    private Integer version;
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "proposal_version_id", nullable = false)
-    private ProposalVersions proposalVersion;
+    @JoinColumn(name = "reviewer_id", nullable = false)
+    private User reviewer;
 
-    @Column(name = "reviewer_id", nullable = false)
-    private UUID reviewerId;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reviewer_role", length = 20, nullable = false)
+    private UserRole reviewerRole;
 
-    // COORDINATOR / PEC
-    @Column(name = "reviewer_role", length = 20)
-    private String reviewerRole;
-
-    // APPROVE / REJECT / REVISION
+    @Enumerated(EnumType.STRING)
     @Column(length = 20)
-    private String decision;
+    private ReviewDecision decision;
 
     @Column(columnDefinition = "TEXT")
     private String remarks;
