@@ -1,0 +1,15 @@
+package com.example.SEHRA.entities;
+
+public enum ProposalStatus {
+    SUBMITTED,
+    REVISION_REQUESTED,
+    RESUBMITTED,
+    COORDINATOR_APPROVED,
+    UNDER_COORDINATOR_REVIEW,
+    UNDER_PEC_REVIEW,
+    PEC_APPROVED,
+    REJECTED,
+    DTA_SENT,
+    DTA_SIGNED,
+    DATA_ACCESS_GRANTED
+}

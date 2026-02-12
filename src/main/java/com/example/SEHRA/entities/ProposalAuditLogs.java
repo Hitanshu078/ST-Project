@@ -1,0 +1,49 @@
+package com.example.SEHRA.entities;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Entity
+@Table(name = "proposal_audit_logs")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class ProposalAuditLogs {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(name = "proposal_id")
+    private UUID proposalId;
+
+    @Column(length = 50)
+    private String action;
+
+    @Column(name = "performed_by")
+    private UUID performedBy;
+
+    @Column(length = 20)
+    private String role;
+
+    private LocalDateTime timestamp;
+
+    @Column(columnDefinition = "jsonb")
+    private String metadata;
+
+    @PrePersist
+    protected void onCreate() {
+        if (timestamp == null) {
+            timestamp = LocalDateTime.now();
+        }
+    }
+}
