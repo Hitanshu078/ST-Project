@@ -6,14 +6,23 @@ public class CoordinatorEndpoints {
     // Coordinator base
     public static final String COORDINATOR_BASE = BASE_URL + "/coordinator";
 
-    /** GET : Coordinator viewing all proposals */
-    public static final String VIEW_ALL_PROPOSALS = "/viewAllProposals";
+    // GET : Getting all pec members info
+    public static final String GET_ALL_PEC_MEMBERS = "/getAllPecMembers";
+
+    // Get :  Coordinator viewing proposals assigned to them
+    public static final String VIEW_ASSIGNED_PROPOSALS = "/viewAssignedProposals";
+
+    /** GET : Coordinator viewing all unclaimed proposals */
+    public static final String GET_UNCLAIMED_PROPOSALS = "/getUnclaimedProposals";
 
     /** GET : Coordinator viewing a specific proposal (by ID inside the DTO). Here all the versions will get returned so no different endpoint for viewing all versions */
     public static final String GET_PROPOSAL_DETAILS = "/getProposalDetails";
 
     /** POST : Coordinator assigning a proposal to a PEC reviewer */
-    public static final String ASSIGN_REVIEWER = "/assignReviewer";
+    // public static final String ASSIGN_REVIEWER = "/assignReviewer";
+
+    // Post : Coordinator claiming a proposal
+    public static final String CLAIM_PROPOSAL = "/claimProposal";
 
     /** POST : Coordinator requesting for proposal revision */
     public static final String REQUEST_REVISION = "/requestRevision";
