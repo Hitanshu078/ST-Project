@@ -1,4 +1,4 @@
-package com.example.SEHRA.dtos.Pec;
+package com.example.SEHRA.dto.Pec;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

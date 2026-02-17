@@ -1,4 +1,4 @@
-package com.example.SEHRA.dtos.PecReview;
+package com.example.SEHRA.dto.Pec;
 
 import com.example.SEHRA.entities.ReviewDecision;
 import com.example.SEHRA.entities.UserRole;

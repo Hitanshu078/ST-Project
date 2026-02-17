@@ -1,6 +1,6 @@
 package com.example.SEHRA.services.Pec;
 
-import com.example.SEHRA.dtos.Pec.ProposalDetailsDTO;
+import com.example.SEHRA.dto.Pec.ProposalDetailsDTO;
 
 import com.example.SEHRA.entities.ProposalPecAssignment;
 import com.example.SEHRA.entities.ProposalVersions;

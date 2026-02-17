@@ -1,4 +1,4 @@
-package com.example.SEHRA.dto;
+package com.example.SEHRA.dto.Coordinator;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

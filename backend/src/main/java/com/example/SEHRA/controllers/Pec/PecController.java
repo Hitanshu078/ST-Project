@@ -2,11 +2,11 @@ package com.example.SEHRA.controllers.Pec;
 
 import com.example.SEHRA.constants.ApiEndpoints.PecEndpoints;
 
-import com.example.SEHRA.dtos.Pec.PECDetailsRequest;
-import com.example.SEHRA.dtos.Pec.PecAssignedProposalDTO;
-import com.example.SEHRA.dtos.Pec.ProposalDetailsDTO;
-import com.example.SEHRA.dtos.Pec.ProposalDetailsRequestDTO;
-import com.example.SEHRA.dtos.PecReview.SubmitReviewRequestDTO;
+import com.example.SEHRA.dto.Pec.PECDetailsRequest;
+import com.example.SEHRA.dto.Pec.PecAssignedProposalDTO;
+import com.example.SEHRA.dto.Pec.ProposalDetailsDTO;
+import com.example.SEHRA.dto.Pec.ProposalDetailsRequestDTO;
+import com.example.SEHRA.dto.Pec.SubmitReviewRequestDTO;
 
 import com.example.SEHRA.entities.ProposalPecAssignment;
 

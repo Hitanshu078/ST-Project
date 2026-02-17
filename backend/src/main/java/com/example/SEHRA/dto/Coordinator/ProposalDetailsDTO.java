@@ -1,6 +1,5 @@
-package com.example.SEHRA.dto;
+package com.example.SEHRA.dto.Coordinator;
 
-import com.example.SEHRA.entities.ProposalStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -22,18 +21,4 @@ public class ProposalDetailsDTO {
     private Integer currentVersion;
     private LocalDateTime createdAt;
     private List<ProposalVersionDTO> versions;
-}
-
-@Getter
-@Setter
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-class ProposalVersionDTO {
-    private UUID versionId;
-    private Integer version;
-    private String title;
-    private String abstractText;
-    private ProposalStatus status;
-    private LocalDateTime updatedAt;
 }

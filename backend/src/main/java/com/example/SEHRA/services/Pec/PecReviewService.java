@@ -1,6 +1,6 @@
 package com.example.SEHRA.services.Pec;
 
-import com.example.SEHRA.dtos.PecReview.SubmitReviewRequestDTO;
+import com.example.SEHRA.dto.Pec.SubmitReviewRequestDTO;
 import com.example.SEHRA.entities.ProposalReviews;
 import com.example.SEHRA.repositories.ProposalReviewRepository;
 import org.springframework.stereotype.Service;

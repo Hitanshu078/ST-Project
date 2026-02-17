@@ -1,7 +1,7 @@
-package com.example.SEHRA.controllers;
+package com.example.SEHRA.controllers.Coordinator;
 
 import com.example.SEHRA.constants.ApiEndpoints.CoordinatorEndpoints;
-import com.example.SEHRA.dto.*;
+import com.example.SEHRA.dto.Coordinator.*;
 import com.example.SEHRA.entities.*;
 import com.example.SEHRA.services.Coordinator.CoordinatorPecService;
 import com.example.SEHRA.services.Coordinator.CoordinatorProposalService;
