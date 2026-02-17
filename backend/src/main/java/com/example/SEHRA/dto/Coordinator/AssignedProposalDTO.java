@@ -18,4 +18,4 @@ public class AssignedProposalDTO {
     private UUID proposalId;
     private UUID coordinatorId;
     private LocalDateTime assignedAt;
-}
+}ProposalVersionDTO
