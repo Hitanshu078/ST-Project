@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -19,4 +18,4 @@ public class AssignedProposalDTO {
     private UUID proposalId;
     private UUID coordinatorId;
     private LocalDateTime assignedAt;
-}
+}ProposalVersionDTO
