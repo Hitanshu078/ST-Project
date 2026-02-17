@@ -1,4 +1,4 @@
-package com.example.SEHRA.repositories.Pec;
+package com.example.SEHRA.repositories;
 
 import com.example.SEHRA.entities.ProposalReviews;
 

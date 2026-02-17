@@ -129,55 +129,55 @@ public class CoordinatorController {
         }
     }
 
-    /**
-     * 4. View a particular proposal with all versions
-     * GET /api/coordinator/getProposalDetails?proposalId=uuid
-     */
-    @GetMapping(CoordinatorEndpoints.GET_PROPOSAL_DETAILS)
-    public ResponseEntity<ProposalDetailsDTO> getProposalDetails(
-            @RequestParam UUID proposalId) {
-        try {
-            // Get proposal
-            Proposals proposal = proposalRepo.findById(proposalId)
-                .orElseThrow(() -> new RuntimeException("Proposal not found"));
+    // /**
+    //  * 4. View a particular proposal with all versions
+    //  * GET /api/coordinator/getProposalDetails?proposalId=uuid
+    //  */
+    // @GetMapping(CoordinatorEndpoints.GET_PROPOSAL_DETAILS)
+    // public ResponseEntity<ProposalDetailsDTO> getProposalDetails(
+    //         @RequestParam UUID proposalId) {
+    //     try {
+    //         // Get proposal
+    //         Proposals proposal = proposalRepo.findById(proposalId)
+    //             .orElseThrow(() -> new RuntimeException("Proposal not found"));
             
-            // Get all versions
-            List<ProposalVersions> versions = versionRepo.findAllVersionsByProposalId(proposalId);
+    //         // Get all versions
+    //         List<ProposalVersions> versions = versionRepo.findAllVersionsByProposalId(proposalId);
             
-            List<ProposalVersionDTO> versionDTOs = new ArrayList<>();
-            for (ProposalVersions v : versions) {
-                ProposalVersionDTO dto = ProposalVersionDTO.builder()
-                    .versionId(v.getId())
-                    .version(v.getVersion())
-                    .title(v.getTitle())
-                    .abstractText(v.getAbstractText())
-                    .status(v.getStatus())
-                    .updatedAt(v.getUpdatedAt())
-                    .build();
-                versionDTOs.add(dto);
-            }
+    //         List<ProposalVersionDTO> versionDTOs = new ArrayList<>();
+    //         for (ProposalVersions v : versions) {
+    //             ProposalVersionDTO dto = ProposalVersionDTO.builder()
+    //                 .versionId(v.getId())
+    //                 .version(v.getVersion())
+    //                 .title(v.getTitle())
+    //                 .abstractText(v.getAbstractText())
+    //                 .status(v.getStatus())
+    //                 .updatedAt(v.getUpdatedAt())
+    //                 .build();
+    //             versionDTOs.add(dto);
+    //         }
             
-            ProposalDetailsDTO response = ProposalDetailsDTO.builder()
-                .proposalId(proposal.getId())
-                .piId(proposal.getPiId())
-                .currentVersion(proposal.getCurrentVersion())
-                .createdAt(proposal.getCreatedAt())
-                .versions(versionDTOs)
-                .build();
+    //         ProposalDetailsDTO response = ProposalDetailsDTO.builder()
+    //             .proposalId(proposal.getId())
+    //             .piId(proposal.getPiId())
+    //             .currentVersion(proposal.getCurrentVersion())
+    //             .createdAt(proposal.getCreatedAt())
+    //             .versions(versionDTOs)
+    //             .build();
             
-            return ResponseEntity.ok(response);
+    //         return ResponseEntity.ok(response);
             
-        } 
-        catch (RuntimeException e) {
-            System.err.println("Error fetching proposal details: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(null);
-        } 
-        catch (Exception e) {
-            System.err.println("Unexpected error fetching proposal details: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
-    }
+    //     } 
+    //     catch (RuntimeException e) {
+    //         System.err.println("Error fetching proposal details: " + e.getMessage());
+    //         return ResponseEntity.status(HttpStatus.NOT_FOUND)
+    //             .body(null);
+    //     } 
+    //     catch (Exception e) {
+    //         System.err.println("Unexpected error fetching proposal details: " + e.getMessage());
+    //         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+    //     }
+    // }
 
     /**
      * 5. Assign PEC members to a proposal

@@ -6,9 +6,9 @@ import com.example.SEHRA.entities.ProposalPecAssignment;
 import com.example.SEHRA.entities.ProposalVersions;
 import com.example.SEHRA.entities.Proposals;
 
-import com.example.SEHRA.repositories.Pec.ProposalPecAssignmentRepository;
-import com.example.SEHRA.repositories.Pec.ProposalRepository;
-import com.example.SEHRA.repositories.Pec.ProposalVersionRepository;
+import com.example.SEHRA.repositories.ProposalPecAssignmentRepository;
+import com.example.SEHRA.repositories.ProposalRepository;
+import com.example.SEHRA.repositories.ProposalVersionsRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +21,12 @@ public class PecProposalService {
 
     private final ProposalPecAssignmentRepository assignmentRepository;
     private final ProposalRepository proposalRepository;
-    private final ProposalVersionRepository versionRepository;
+    private final ProposalVersionsRepository versionRepository;
 
     public PecProposalService(
             ProposalPecAssignmentRepository assignmentRepository,
             ProposalRepository proposalRepository,
-            ProposalVersionRepository versionRepository) {
+            ProposalVersionsRepository versionRepository) {
         this.assignmentRepository = assignmentRepository;
         this.proposalRepository = proposalRepository;
         this.versionRepository = versionRepository;
