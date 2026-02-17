@@ -27,6 +27,7 @@ public class Proposals {
     private UUID piId;
 
     @Column(name = "current_version")
+    @Builder.Default
     private Integer currentVersion = 1;
 
     @Column(name = "created_at")

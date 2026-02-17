@@ -21,8 +21,6 @@ public class CoordinatorController {
 
     private final CoordinatorProposalService proposalService;
     private final CoordinatorPecService pecService;
-    private final ProposalRepository proposalRepo;
-    private final ProposalVersionsRepository versionRepo;
 
     public CoordinatorController(
             CoordinatorProposalService proposalService,
@@ -31,8 +29,6 @@ public class CoordinatorController {
             ProposalVersionsRepository versionRepo) {
         this.proposalService = proposalService;
         this.pecService = pecService;
-        this.proposalRepo = proposalRepo;
-        this.versionRepo = versionRepo;
     }
 
     /**
@@ -43,22 +39,21 @@ public class CoordinatorController {
     public ResponseEntity<List<UnclaimedProposalDTO>> getUnclaimedProposals() {
         try {
             List<Proposals> proposals = proposalService.getUnclaimedProposals();
-            
+
             List<UnclaimedProposalDTO> response = new ArrayList<>();
             for (Proposals p : proposals) {
                 UnclaimedProposalDTO dto = UnclaimedProposalDTO.builder()
-                    .proposalId(p.getId())
-                    .piId(p.getPiId())
-                    .currentVersion(p.getCurrentVersion())
-                    .createdAt(p.getCreatedAt())
-                    .build();
+                        .proposalId(p.getId())
+                        .piId(p.getPiId())
+                        .currentVersion(p.getCurrentVersion())
+                        .createdAt(p.getCreatedAt())
+                        .build();
                 response.add(dto);
             }
-            
+
             return ResponseEntity.ok(response);
-            
-        } 
-        catch (Exception e) {
+
+        } catch (Exception e) {
             System.err.println("Error fetching unclaimed proposals: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
@@ -73,28 +68,24 @@ public class CoordinatorController {
     public ResponseEntity<String> claimProposal(@RequestBody ClaimProposalRequestDTO request) {
         try {
             boolean success = proposalService.claimProposal(
-                request.getProposalId(), 
-                request.getCoordinatorId()
-            );
-            
+                    request.getProposalId(),
+                    request.getCoordinatorId());
+
             if (success) {
                 return ResponseEntity.ok("Proposal claimed successfully");
-            } 
-            else {
+            } else {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Proposal already claimed by another coordinator");
+                        .body("Proposal already claimed by another coordinator");
             }
-            
-        } 
-        catch (RuntimeException e) {
+
+        } catch (RuntimeException e) {
             System.err.println("Error claiming proposal: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Error: " + e.getMessage());
-        }
-        catch (Exception e) {
+                    .body("Error: " + e.getMessage());
+        } catch (Exception e) {
             System.err.println("Unexpected error claiming proposal: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Internal server error");
+                    .body("Internal server error");
         }
     }
 
@@ -106,77 +97,77 @@ public class CoordinatorController {
     public ResponseEntity<List<AssignedProposalDTO>> getAssignedProposals(
             @RequestParam UUID coordinatorId) {
         try {
-            List<ProposalCoordinatorAssignment> assignments = 
-                proposalService.getMyAssignedProposals(coordinatorId);
-            
+            List<ProposalCoordinatorAssignment> assignments = proposalService.getMyAssignedProposals(coordinatorId);
+
             List<AssignedProposalDTO> response = new ArrayList<>();
             for (ProposalCoordinatorAssignment a : assignments) {
                 AssignedProposalDTO dto = AssignedProposalDTO.builder()
-                    .assignmentId(a.getId())
-                    .proposalId(a.getProposalId())
-                    .coordinatorId(a.getCoordinatorId())
-                    .assignedAt(a.getAssignedAt())
-                    .build();
+                        .assignmentId(a.getId())
+                        .proposalId(a.getProposalId())
+                        .coordinatorId(a.getCoordinatorId())
+                        .assignedAt(a.getAssignedAt())
+                        .build();
                 response.add(dto);
             }
-            
+
             return ResponseEntity.ok(response);
-            
-        } 
-        catch (Exception e) {
+
+        } catch (Exception e) {
             System.err.println("Error fetching assigned proposals: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
 
     // /**
-    //  * 4. View a particular proposal with all versions
-    //  * GET /api/coordinator/getProposalDetails?proposalId=uuid
-    //  */
+    // * 4. View a particular proposal with all versions
+    // * GET /api/coordinator/getProposalDetails?proposalId=uuid
+    // */
     // @GetMapping(CoordinatorEndpoints.GET_PROPOSAL_DETAILS)
     // public ResponseEntity<ProposalDetailsDTO> getProposalDetails(
-    //         @RequestParam UUID proposalId) {
-    //     try {
-    //         // Get proposal
-    //         Proposals proposal = proposalRepo.findById(proposalId)
-    //             .orElseThrow(() -> new RuntimeException("Proposal not found"));
-            
-    //         // Get all versions
-    //         List<ProposalVersions> versions = versionRepo.findAllVersionsByProposalId(proposalId);
-            
-    //         List<ProposalVersionDTO> versionDTOs = new ArrayList<>();
-    //         for (ProposalVersions v : versions) {
-    //             ProposalVersionDTO dto = ProposalVersionDTO.builder()
-    //                 .versionId(v.getId())
-    //                 .version(v.getVersion())
-    //                 .title(v.getTitle())
-    //                 .abstractText(v.getAbstractText())
-    //                 .status(v.getStatus())
-    //                 .updatedAt(v.getUpdatedAt())
-    //                 .build();
-    //             versionDTOs.add(dto);
-    //         }
-            
-    //         ProposalDetailsDTO response = ProposalDetailsDTO.builder()
-    //             .proposalId(proposal.getId())
-    //             .piId(proposal.getPiId())
-    //             .currentVersion(proposal.getCurrentVersion())
-    //             .createdAt(proposal.getCreatedAt())
-    //             .versions(versionDTOs)
-    //             .build();
-            
-    //         return ResponseEntity.ok(response);
-            
-    //     } 
-    //     catch (RuntimeException e) {
-    //         System.err.println("Error fetching proposal details: " + e.getMessage());
-    //         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-    //             .body(null);
-    //     } 
-    //     catch (Exception e) {
-    //         System.err.println("Unexpected error fetching proposal details: " + e.getMessage());
-    //         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-    //     }
+    // @RequestParam UUID proposalId) {
+    // try {
+    // // Get proposal
+    // Proposals proposal = proposalRepo.findById(proposalId)
+    // .orElseThrow(() -> new RuntimeException("Proposal not found"));
+
+    // // Get all versions
+    // List<ProposalVersions> versions =
+    // versionRepo.findAllVersionsByProposalId(proposalId);
+
+    // List<ProposalVersionDTO> versionDTOs = new ArrayList<>();
+    // for (ProposalVersions v : versions) {
+    // ProposalVersionDTO dto = ProposalVersionDTO.builder()
+    // .versionId(v.getId())
+    // .version(v.getVersion())
+    // .title(v.getTitle())
+    // .abstractText(v.getAbstractText())
+    // .status(v.getStatus())
+    // .updatedAt(v.getUpdatedAt())
+    // .build();
+    // versionDTOs.add(dto);
+    // }
+
+    // ProposalDetailsDTO response = ProposalDetailsDTO.builder()
+    // .proposalId(proposal.getId())
+    // .piId(proposal.getPiId())
+    // .currentVersion(proposal.getCurrentVersion())
+    // .createdAt(proposal.getCreatedAt())
+    // .versions(versionDTOs)
+    // .build();
+
+    // return ResponseEntity.ok(response);
+
+    // }
+    // catch (RuntimeException e) {
+    // System.err.println("Error fetching proposal details: " + e.getMessage());
+    // return ResponseEntity.status(HttpStatus.NOT_FOUND)
+    // .body(null);
+    // }
+    // catch (Exception e) {
+    // System.err.println("Unexpected error fetching proposal details: " +
+    // e.getMessage());
+    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
+    // }
     // }
 
     /**
@@ -189,40 +180,35 @@ public class CoordinatorController {
             @RequestBody AssignPecMembersRequestDTO request) {
         try {
             boolean success = pecService.assignPecMembers(
-                request.getProposalId(), 
-                request.getPecMemberIds()
-            );
-            
+                    request.getProposalId(),
+                    request.getPecMemberIds());
+
             if (success) {
                 return ResponseEntity.ok("PEC members assigned successfully");
             } else {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Failed to assign any PEC members");
+                        .body("Failed to assign any PEC members");
             }
-            
-        } 
-        catch (IllegalStateException e) {
+
+        } catch (IllegalStateException e) {
             // Wrong status - proposal not in UNDER_COORDINATOR_REVIEW
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Invalid proposal status: " + e.getMessage());
-                
-        } 
-        catch (IllegalArgumentException e) {
+                    .body("Invalid proposal status: " + e.getMessage());
+
+        } catch (IllegalArgumentException e) {
             // Invalid arguments - empty list, etc.
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Invalid request: " + e.getMessage());
-                
-        } 
-        catch (RuntimeException e) {
+                    .body("Invalid request: " + e.getMessage());
+
+        } catch (RuntimeException e) {
             System.err.println("Error assigning PEC members: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body("Error: " + e.getMessage());
-                
-        } 
-        catch (Exception e) {
+                    .body("Error: " + e.getMessage());
+
+        } catch (Exception e) {
             System.err.println("Unexpected error assigning PEC members: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("Internal server error");
+                    .body("Internal server error");
         }
     }
 
@@ -233,22 +219,21 @@ public class CoordinatorController {
     public ResponseEntity<List<PecMemberDTO>> getAllPecMembers() {
         try {
             List<PecMember> pecMembers = pecService.getAllPecMembers();
-            
+
             List<PecMemberDTO> response = new ArrayList<>();
             for (PecMember pm : pecMembers) {
                 PecMemberDTO dto = PecMemberDTO.builder()
-                    .pecMemberId(pm.getId())
-                    .userId(pm.getUserId())
-                    .name(pm.getName())
-                    .expertiseArea(pm.getExpertiseArea())
-                    .build();
+                        .pecMemberId(pm.getId())
+                        .userId(pm.getUserId())
+                        .name(pm.getName())
+                        .expertiseArea(pm.getExpertiseArea())
+                        .build();
                 response.add(dto);
             }
-            
+
             return ResponseEntity.ok(response);
-            
-        } 
-        catch (Exception e) {
+
+        } catch (Exception e) {
             System.err.println("Error fetching PEC members: " + e.getMessage());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }

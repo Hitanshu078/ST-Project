@@ -31,6 +31,7 @@ public class User {
     private UserRole role;
 
     @Column(name = "access_enabled")
+    @Builder.Default
     private Boolean accessEnabled = true;
 
     @Column(name = "created_at")

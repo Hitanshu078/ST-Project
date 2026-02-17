@@ -7,7 +7,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -17,10 +16,10 @@ public interface ProposalCoordinatorAssignmentRepository extends JpaRepository<P
      * Find all proposals assigned to a specific coordinator
      */
     @Query("""
-        SELECT pca FROM ProposalCoordinatorAssignment pca
-        WHERE pca.coordinatorId = :coordinatorId
-        ORDER BY pca.assignedAt DESC
-        """)
+            SELECT pca FROM ProposalCoordinatorAssignment pca
+            WHERE pca.coordinatorId = :coordinatorId
+            ORDER BY pca.assignedAt DESC
+            """)
     List<ProposalCoordinatorAssignment> findByCoordinatorId(@Param("coordinatorId") UUID coordinatorId);
 
     // using the save() to create a new assignment

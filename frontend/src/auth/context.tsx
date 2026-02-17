@@ -8,10 +8,6 @@ interface StoredUser extends AuthUser {
   password: string
 }
 
-function isBrowser() {
-  return typeof window !== 'undefined'
-}
-
 function toAuthUser(user: StoredUser): AuthUser {
   return {
     id: user.id,
@@ -30,10 +26,6 @@ function emitAuthChange() {
 }
 
 function loadUsers(): Array<StoredUser> {
-  if (!isBrowser()) {
-    return []
-  }
-
   const rawUsers = window.localStorage.getItem(USERS_KEY)
   if (!rawUsers) {
     return []
@@ -47,18 +39,10 @@ function loadUsers(): Array<StoredUser> {
 }
 
 function saveUsers(users: Array<StoredUser>) {
-  if (!isBrowser()) {
-    return
-  }
-
   window.localStorage.setItem(USERS_KEY, JSON.stringify(users))
 }
 
 function saveSession(user: AuthUser | null) {
-  if (!isBrowser()) {
-    return
-  }
-
   if (user) {
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(user))
   } else {
@@ -67,7 +51,7 @@ function saveSession(user: AuthUser | null) {
 }
 
 function hydrate() {
-  if (hydrated || !isBrowser()) {
+  if (hydrated) {
     return
   }
 
