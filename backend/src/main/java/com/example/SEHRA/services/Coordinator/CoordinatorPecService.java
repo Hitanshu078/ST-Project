@@ -1,4 +1,4 @@
-package com.example.SEHRA.services;
+package com.example.SEHRA.services.Coordinator;
 
 import com.example.SEHRA.entities.PecMember;
 import com.example.SEHRA.entities.ProposalPecAssignment;
