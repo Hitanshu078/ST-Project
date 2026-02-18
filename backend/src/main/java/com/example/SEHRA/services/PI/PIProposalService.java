@@ -1,0 +1,187 @@
+package com.example.SEHRA.service.PI;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.example.SEHRA.entities.*;
+import com.example.SEHRA.repositories.*;
+import com.example.SEHRA.dto.PI.viewProposals.*;
+import com.example.SEHRA.dto.PI.getProposalDetails.*;
+import com.example.SEHRA.dto.PI.viewVersionHistory.*;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
+@Service
+public class PIProposalService {
+
+    @Autowired
+    private ProposalRepository proposalRepository;
+
+    @Autowired
+    private ProposalVersionsRepository proposalVersionsRepository;
+
+    @Autowired
+    private PIRepository piRepository;
+
+    /**
+     * Upload Proposal (creates proposal + version 1)
+     */
+    @Transactional
+    public void uploadProposal(
+            String userId,
+            String title,
+            String abstractText) {
+
+        UUID userUUID = UUID.fromString(userId);
+
+        PI pi = piRepository.findByUserId(userUUID)
+                .orElseThrow(() -> new RuntimeException("PI not found"));
+
+        // 1️⃣ Create proposal entry
+        Proposals proposal = Proposals.builder()
+                .piId(pi.getId())
+                .currentVersion(1)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        proposalRepository.save(proposal);
+
+        // 2️⃣ Create version entry
+        ProposalVersions version = ProposalVersions.builder()
+                .proposalId(proposal.getId())
+                .version(1)
+                .title(title)
+                .abstractText(abstractText)
+                .status(ProposalStatus.SUBMITTED)
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        proposalVersionsRepository.save(version);
+    }
+
+    /**
+     * View All Proposals of PI
+     */
+    public List<ProposalData> getAllProposals(String userId) {
+
+        UUID userUUID = UUID.fromString(userId);
+
+        PI pi = piRepository.findByUserId(userUUID)
+                .orElseThrow(() -> new RuntimeException("PI not found"));
+
+        List<Proposals> proposals = proposalRepository.findByPiId(pi.getId());
+
+        List<ProposalData> response = new ArrayList<>();
+
+        for (Proposals proposal : proposals) {
+
+            Optional<ProposalVersions> latestVersion =
+                    proposalVersionsRepository.findByProposalIdAndVersion(
+                            proposal.getId(),
+                            proposal.getCurrentVersion()
+                    );
+
+            String status = latestVersion
+                    .map(v -> v.getStatus().name())
+                    .orElse("UNKNOWN");
+
+            response.add(
+                    new ProposalData(
+                            proposal.getId(),
+                            proposal.getCurrentVersion(),
+                            status,
+                            proposal.getCreatedAt().toString()
+                    )
+            );
+        }
+
+        return response;
+    }
+
+    /**
+     * Get Latest Proposal Details
+     */
+    public ProposalDetailsData getProposalDetails(String proposalId) {
+
+        UUID proposalUUID = UUID.fromString(proposalId);
+
+        Proposals proposal = proposalRepository.findById(proposalUUID)
+                .orElseThrow(() -> new RuntimeException("Proposal not found"));
+
+        ProposalVersions version =
+                proposalVersionsRepository.findByProposalIdAndVersion(
+                        proposalUUID,
+                        proposal.getCurrentVersion()
+                ).orElseThrow(() -> new RuntimeException("Version not found"));
+
+        return new ProposalDetailsData(
+                proposal.getId(),
+                version.getVersion(),
+                version.getTitle(),
+                version.getAbstractText(),
+                version.getStatus().name(),
+                version.getUpdatedAt().toString()
+        );
+    }
+
+    /**
+     * View Full Version History
+     */
+    public List<VersionHistoryData> getVersionHistory(String proposalId) {
+
+        UUID proposalUUID = UUID.fromString(proposalId);
+
+        List<ProposalVersions> versions =
+                proposalVersionsRepository.findAllVersionsByProposalId(proposalUUID);
+
+        List<VersionHistoryData> response = new ArrayList<>();
+
+        for (ProposalVersions version : versions) {
+            response.add(
+                    new VersionHistoryData(
+                            version.getVersion(),
+                            version.getTitle(),
+                            version.getStatus().name(),
+                            version.getUpdatedAt().toString()
+                    )
+            );
+        }
+
+        return response;
+    }
+
+    /**
+     * Resubmit Proposal (creates new version)
+     */
+    @Transactional
+    public void resubmitProposal(
+            String proposalId,
+            String title,
+            String abstractText) {
+
+        UUID proposalUUID = UUID.fromString(proposalId);
+
+        Proposals proposal = proposalRepository.findById(proposalUUID)
+                .orElseThrow(() -> new RuntimeException("Proposal not found"));
+
+        int newVersionNumber = proposal.getCurrentVersion() + 1;
+
+        // 1️⃣ Create new version
+        ProposalVersions newVersion = ProposalVersions.builder()
+                .proposalId(proposalUUID)
+                .version(newVersionNumber)
+                .title(title)
+                .abstractText(abstractText)
+                .status(ProposalStatus.RESUBMITTED)
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        proposalVersionsRepository.save(newVersion);
+
+        // 2️⃣ Update proposal current version
+        proposal.setCurrentVersion(newVersionNumber);
+        proposalRepository.save(proposal);
+    }
+}
