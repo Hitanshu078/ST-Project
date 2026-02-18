@@ -14,7 +14,6 @@ import com.example.SEHRA.service.PI.PIProposalService;
 
 @RestController
 @RequestMapping(PIEndpoints.PI_BASE)
-@CrossOrigin(origins = "${app.cors.allowed-origin}")
 public class PIProposalController {
 
     @Autowired
