@@ -1,6 +1,8 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
 import { useAuth } from '@/auth/context'
 import { roleHomePath } from '@/auth/types'
 import { Button } from '@/components/ui/button'
@@ -17,6 +19,19 @@ import { Label } from '@/components/ui/label'
 type LoginSearch = {
   redirect?: string
 }
+
+const loginSchema = z.object({
+  email: z.email('Please enter a valid email.').refine(
+    (email) => {
+      const domain = email.split('@')[1]
+      return domain && domain.includes('.')
+    },
+    { message: 'Please enter a valid email with a proper domain.' },
+  ),
+  password: z.string().min(1, 'Password is required.'),
+})
+
+type LoginFormValues = z.infer<typeof loginSchema>
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
@@ -39,10 +54,19 @@ function LoginPage() {
   const { login, user } = useAuth()
   const navigate = useNavigate()
   const search = Route.useSearch()
-
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  })
 
   useEffect(() => {
     if (!user) {
@@ -55,13 +79,12 @@ function LoginPage() {
     })
   }, [navigate, user])
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const onSubmit = (values: LoginFormValues) => {
     setError(null)
 
     const result = login({
-      email,
-      password,
+      email: values.email,
+      password: values.password,
     })
 
     if (!result.ok) {
@@ -83,35 +106,35 @@ function LoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Login</CardTitle>
-          <CardDescription>TODO: INSERT DESCRIPTION</CardDescription>
+          <CardDescription>
+            Use your dummy account credentials to continue.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form className="space-y-4" onSubmit={onSubmit}>
+          <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
+              <Input id="email" type="email" {...register('email')} />
+              {errors.email ? (
+                <p className="text-sm text-destructive">
+                  {errors.email.message}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
+              <Input id="password" type="password" {...register('password')} />
+              {errors.password ? (
+                <p className="text-sm text-destructive">
+                  {errors.password.message}
+                </p>
+              ) : null}
             </div>
 
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
               Sign in
             </Button>
 
