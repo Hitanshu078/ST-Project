@@ -1,4 +1,4 @@
-package com.example.SEHRA.service.PI;
+package com.example.SEHRA.services.PI;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

@@ -10,7 +10,7 @@ import com.example.SEHRA.dto.PI.viewProposals.*;
 import com.example.SEHRA.dto.PI.getProposalDetails.*;
 import com.example.SEHRA.dto.PI.viewVersionHistory.*;
 import com.example.SEHRA.dto.PI.resubmitProposal.*;
-import com.example.SEHRA.service.PI.PIProposalService;
+import com.example.SEHRA.services.PI.PIProposalService;
 
 @RestController
 @RequestMapping(PIEndpoints.PI_BASE)
