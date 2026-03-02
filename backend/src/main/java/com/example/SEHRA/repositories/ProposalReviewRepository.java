@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,4 +25,14 @@ public interface ProposalReviewRepository extends JpaRepository<ProposalReviews,
             @Param("version") Integer version,
             @Param("reviewerId") UUID reviewerId);
 
+
+    @Query("""
+        SELECT pr FROM ProposalReviews pr
+        WHERE pr.proposalId = :proposalId
+        AND pr.version = :version
+    """)
+    List<ProposalReviews> findByProposalIdAndVersion(
+            @Param("proposalId") UUID proposalId,
+            @Param("version") Integer version
+    );
 }
