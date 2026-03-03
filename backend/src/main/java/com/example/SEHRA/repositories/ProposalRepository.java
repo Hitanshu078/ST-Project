@@ -36,4 +36,14 @@ public interface ProposalRepository extends JpaRepository<Proposals, UUID> {
         """)
     Optional<Proposals> findById(@Param("proposalId") UUID proposalId);
 
+    /**
+     * Find all proposals of a PI
+     */
+    @Query("""
+        SELECT p FROM Proposals p
+        WHERE p.piId = :piId
+        ORDER BY p.createdAt DESC
+    """)
+    List<Proposals> findByPiId(@Param("piId") UUID piId);
+
 }
