@@ -80,7 +80,8 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token);
             return true;
-        } catch (Exception e) {
+        } 
+        catch (Exception e) {
             return false;
         }
     }

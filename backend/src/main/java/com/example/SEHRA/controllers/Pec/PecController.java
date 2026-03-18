@@ -2,23 +2,30 @@ package com.example.SEHRA.controllers.Pec;
 
 import com.example.SEHRA.constants.ApiEndpoints.PecEndpoints;
 
-import com.example.SEHRA.dto.Pec.PECDetailsRequest;
-import com.example.SEHRA.dto.Pec.PecAssignedProposalDTO;
-import com.example.SEHRA.dto.Pec.ProposalDetailsDTO;
+import com.example.SEHRA.dto.Pec.getProposalDetails.getProposalDetailsResponse;
+import com.example.SEHRA.dto.Pec.submitReview.SubmitReviewRequest;
+import com.example.SEHRA.dto.Pec.viewAssignedProposals.ViewAssignedProposalsResponse;
+import com.example.SEHRA.dto.Pec.viewAssignedProposals.AssignedProposalDetailsData;
 import com.example.SEHRA.dto.Pec.ProposalDetailsRequestDTO;
-import com.example.SEHRA.dto.Pec.SubmitReviewRequestDTO;
 
 import com.example.SEHRA.entities.ProposalPecAssignment;
+import com.example.SEHRA.entities.UserRole;
+import com.example.SEHRA.entities.ProposalVersions;
+import com.example.SEHRA.entities.Proposals;
 
 import com.example.SEHRA.services.Pec.PecProposalService;
 import com.example.SEHRA.services.Pec.PecReviewService;
 
-import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping(PecEndpoints.PEC_BASE)
@@ -32,70 +39,70 @@ public class PecController {
         this.proposalService = proposalService;
     }
 
-    /**
-     * Submit a review for a proposal
-     * POST /api/pec/submitReview
-     */
     @PostMapping(PecEndpoints.SUBMIT_REVIEW)
-    public ResponseEntity<String> submitReview(@RequestBody SubmitReviewRequestDTO request) {
-        try {
-            boolean success = reviewService.submitReview(request);
-            if (success) {
-                return ResponseEntity.ok("Review submitted successfully");
-            } else {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to submit review");
-            }
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
-        }
+    public ResponseEntity<String> submitReview(
+            @Valid @RequestBody SubmitReviewRequest request,
+            @AuthenticationPrincipal UUID currentPecId) {
+            
+        // Extract the role from the SecurityContext
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String roleName = authentication.getAuthorities().iterator().next().getAuthority().replace("ROLE_", "");
+        UserRole currentRole = UserRole.valueOf(roleName);
+
+        // Pass the securely extracted ID and Role to the service
+        reviewService.submitReview(
+                request.getProposalId(),
+                request.getVersion(),
+                currentPecId,
+                currentRole,
+                request.getDecision(),
+                request.getRemarks()
+        );
+
+        return ResponseEntity.ok("Review submitted successfully");
     }
 
-    /**
-     * View all assigned proposals for a PEC member
-     * POST /api/pec/viewAssignedProposals
-     */
     @PostMapping(PecEndpoints.VIEW_ASSIGNED_PROPOSALS)
-    public ResponseEntity<List<PecAssignedProposalDTO>> viewAssignedProposals(
-            @RequestBody PECDetailsRequest request) {
-        try {
-            List<ProposalPecAssignment> assignments = proposalService.getAssignedProposals(request.getPecMemberId());
-
-            List<PecAssignedProposalDTO> response = new ArrayList<>();
-            for (ProposalPecAssignment assignment : assignments) {
-                PecAssignedProposalDTO dto = PecAssignedProposalDTO.builder()
-                        .assignmentId(assignment.getId())
-                        .proposalId(assignment.getProposalId())
-                        .pecMemberId(assignment.getPecMemberId())
-                        .assignedAt(assignment.getAssignedAt())
-                        .build();
-                response.add(dto);
-            }
-
-            return ResponseEntity.ok(response);
-
-        } catch (Exception e) {
-            System.err.println("Error fetching assigned proposals: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
+    public ResponseEntity<List<AssignedProposalDetailsData>> viewAssignedProposals(
+            @AuthenticationPrincipal UUID currentPecId) {
+            
+        List<AssignedProposalDetailsData> response = proposalService.getAssignedProposals(currentPecId);
+        // List<AssignedProposalDetailsData> response = new ArrayList<>();
+        
+        // for (ProposalPecAssignment assignment : assignments) {
+        //     response.add(AssignedProposalDetailsData.builder()
+        //             .assignmentId(assignment.getId())
+        //             .proposalId(assignment.getProposalId())
+        //             .pecMemberId(assignment.getPecMemberId())
+        //             .assignedAt(assignment.getAssignedAt())
+        //             .build());
+        // }
+        return ResponseEntity.ok(response);
     }
 
-    /**
-     * Get details of a specific proposal (Current Version Only)
-     * POST /api/pec/getProposalDetails
-     */
     @PostMapping(PecEndpoints.GET_PROPOSAL_DETAILS)
-    public ResponseEntity<ProposalDetailsDTO> getProposalDetails(@RequestBody ProposalDetailsRequestDTO request) {
-        try {
-            ProposalDetailsDTO details = proposalService.getProposalDetails(request.getProposalId());
-            return ResponseEntity.ok(details);
-        } catch (RuntimeException e) {
-            System.err.println("Error fetching proposal details: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-        } catch (Exception e) {
-            System.err.println("Unexpected error fetching proposal details: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-        }
+    public ResponseEntity<getProposalDetailsResponse> getProposalDetails(
+            @Valid @RequestBody ProposalDetailsRequestDTO request) {
+            
+        // getProposalDetailsResponse details = proposalService.getProposalDetails(request.getProposalId());
+        Proposals proposal = proposalService.getProposal(request.getProposalId());
+        ProposalVersions version = proposalService.getCurrentVersion(
+                request.getProposalId(),
+                proposal.getCurrentVersion()
+        );
+
+        // 3️⃣ Build DTO in controller
+        getProposalDetailsResponse dto = getProposalDetailsResponse.builder()
+                .proposalId(proposal.getId())
+                .piId(proposal.getPiId())
+                .currentVersion(proposal.getCurrentVersion())
+                .title(version.getTitle())
+                .abstractText(version.getAbstractText())
+                .status(version.getStatus())
+                .createdAt(proposal.getCreatedAt())
+                .updatedAt(version.getUpdatedAt())
+                .build();
+
+        return ResponseEntity.ok(dto);
     }
 }

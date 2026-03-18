@@ -1,5 +1,6 @@
 package com.example.SEHRA.dto.PI.uploadProposal;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Getter
@@ -9,7 +10,9 @@ import lombok.*;
 @Builder
 public class UploadProposalRequest {
 
-    private String userId;     // PI userId
+    @NotBlank(message = "Title cannot be blank")
     private String title;
+    
+    @NotBlank(message = "Abstract cannot be blank")
     private String abstractText;
 }

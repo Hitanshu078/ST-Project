@@ -36,6 +36,8 @@ application.properties
 application-*.properties
 */application.properties
 
+security_review.md.resolved
+
 stuff.txt
 private_key.pem
 public_key.pem

@@ -1,4 +1,4 @@
-package com.example.SEHRA.dto.Pec;
+package com.example.SEHRA.dto.Pec.getProposalDetails;
 
 import com.example.SEHRA.entities.ProposalStatus;
 
@@ -16,7 +16,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ProposalDetailsDTO {
+public class getProposalDetailsResponse {
     private UUID proposalId;
     private UUID piId;
     private Integer currentVersion;

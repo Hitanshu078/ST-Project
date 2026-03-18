@@ -1,5 +1,6 @@
 package com.example.SEHRA.dto.Coordinator;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -14,6 +15,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClaimProposalRequestDTO {
+    
+    @NotNull(message = "Proposal ID cannot be null")
     private UUID proposalId;
-    private UUID coordinatorId;
 }

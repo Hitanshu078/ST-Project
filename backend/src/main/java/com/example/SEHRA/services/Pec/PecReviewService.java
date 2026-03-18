@@ -1,61 +1,70 @@
 package com.example.SEHRA.services.Pec;
 
-import com.example.SEHRA.dto.Pec.SubmitReviewRequestDTO;
+
+import com.example.SEHRA.entities.Proposals;
+import com.example.SEHRA.entities.ReviewDecision;
+import com.example.SEHRA.entities.UserRole;
 import com.example.SEHRA.entities.ProposalReviews;
+
 import com.example.SEHRA.repositories.ProposalReviewRepository;
+import com.example.SEHRA.repositories.ProposalRepository;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class PecReviewService {
 
     private final ProposalReviewRepository reviewRepository;
+    private final ProposalRepository proposalRepository;
 
-    public PecReviewService(ProposalReviewRepository reviewRepository) {
+    public PecReviewService(ProposalReviewRepository reviewRepository, ProposalRepository proposalRepository) {
         this.reviewRepository = reviewRepository;
+        this.proposalRepository = proposalRepository;
     }
 
-    /**
-     * Submit a review for a proposal
-     */
     @Transactional
-    public boolean submitReview(SubmitReviewRequestDTO request) {
-        try {
-            // 1. Check if review already exists for this version by this reviewer
-            Optional<ProposalReviews> existingReview = reviewRepository
-                .findByProposalIdAndVersionAndReviewerId(
-                    request.getProposalId(), 
-                    request.getVersion(), 
-                    request.getReviewerId()
-                );
+    public void submitReview(UUID proposalId,
+        Integer version,
+        UUID reviewerId,
+        UserRole reviewerRole,
+        ReviewDecision decision,
+        String remarks) {
 
-            if (existingReview.isPresent()) {
-                throw new IllegalStateException("Review already submitted for this version");
-            }
 
-            // 2. Create Entity from DTO
-            ProposalReviews review = ProposalReviews.builder()
-                .proposalId(request.getProposalId())
-                .version(request.getVersion())
-                .reviewerId(request.getReviewerId())
-                .reviewerRole(request.getReviewerRole())
-                .decision(request.getDecision())
-                .remarks(request.getRemarks())
-                .createdAt(LocalDateTime.now())
-                .build();
+        // 1. Validate proposal exists
+        Proposals proposal = proposalRepository.findById(proposalId)
+                .orElseThrow(() -> new RuntimeException("Proposal not found"));
 
-            // 3. Save to DB
-            reviewRepository.save(review);
-            
-            return true;
+        // 2. Check if review already exists for this version by this reviewer
+        Optional<ProposalReviews> existingReview = reviewRepository
+            .findByProposalIdAndVersionAndReviewerId(
+                proposalId, 
+                version, 
+                reviewerId
+            );
 
-        } catch (Exception e) {
-            // Log error here
-            System.err.println("Error submitting review: " + e.getMessage());
-            throw e;
+        if (existingReview.isPresent()) {
+            throw new IllegalStateException("Review already submitted for this version");
         }
+
+        // 3. Create Entity from DTO
+        ProposalReviews review = ProposalReviews.builder()
+            .proposalId(proposalId)
+            .version(version)
+            .reviewerId(reviewerId)
+            .reviewerRole(reviewerRole)
+            .decision(decision)
+            .remarks(remarks)
+            // .createdAt(LocalDateTime.now())
+            .build();
+
+        // 3. Save to DB (If constraints fail, throws DataIntegrityViolationException)
+        reviewRepository.save(review);
+        proposalRepository.save(proposal);
     }
 }

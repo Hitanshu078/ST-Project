@@ -1,4 +1,4 @@
-package com.example.SEHRA.dto.Pec;
+package com.example.SEHRA.dto.Pec.viewAssignedProposals;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +14,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class PecAssignedProposalDTO {
+public class AssignedProposalDetailsData {
     private UUID assignmentId;
     private UUID proposalId;
     private UUID pecMemberId;

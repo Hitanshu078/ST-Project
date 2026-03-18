@@ -1,5 +1,7 @@
 package com.example.SEHRA.dto.Coordinator;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -15,6 +17,10 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AssignPecMembersRequestDTO {
+    
+    @NotNull(message = "Proposal ID cannot be null")
     private UUID proposalId;
+    
+    @NotEmpty(message = "PEC members list cannot be empty")
     private List<UUID> pecMemberIds;
 }

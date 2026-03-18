@@ -1,7 +1,9 @@
 package com.example.SEHRA.controllers.PI;
 
 import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import com.example.SEHRA.constants.ApiEndpoints.PIEndpoints;
 import com.example.SEHRA.dto.PI.uploadProposal.*;
@@ -10,6 +12,8 @@ import com.example.SEHRA.dto.PI.getProposalDetails.*;
 import com.example.SEHRA.dto.PI.viewVersionHistory.*;
 import com.example.SEHRA.dto.PI.resubmitProposal.*;
 import com.example.SEHRA.services.PI.PIProposalService;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping(PIEndpoints.PI_BASE)
@@ -21,13 +25,13 @@ public class PIProposalController {
         this.piProposalService = piProposalService;
     }
 
-    /** Upload Proposal */
     @PostMapping(PIEndpoints.UPLOAD_PROPOSAL)
     public ResponseEntity<UploadProposalResponse> uploadProposal(
-            @RequestBody UploadProposalRequest request) {
+            @Valid @RequestBody UploadProposalRequest request,
+            @AuthenticationPrincipal UUID currentUserId) {
 
         piProposalService.uploadProposal(
-                request.getUserId(),
+                currentUserId.toString(),
                 request.getTitle(),
                 request.getAbstractText()
         );
@@ -36,20 +40,18 @@ public class PIProposalController {
                 .body(new UploadProposalResponse("Proposal submitted successfully"));
     }
 
-    /** View All Proposals */
     @GetMapping(PIEndpoints.VIEW_PROPOSALS)
     public ResponseEntity<ViewProposalsResponse> viewProposals(
-            @RequestParam String userId) {
+            @AuthenticationPrincipal UUID currentUserId) { 
 
         return ResponseEntity.ok(
                 new ViewProposalsResponse(
                         "Proposals fetched successfully",
-                        piProposalService.getAllProposals(userId)
+                        piProposalService.getAllProposals(currentUserId.toString())
                 )
         );
     }
 
-    /** Get Proposal Details */
     @GetMapping(PIEndpoints.GET_PROPOSAL_DETAILS)
     public ResponseEntity<GetProposalDetailsResponse> getProposalDetails(
             @RequestParam String proposalId) {
@@ -62,7 +64,6 @@ public class PIProposalController {
         );
     }
 
-    /** View Version History */
     @GetMapping(PIEndpoints.VIEW_VERSION_HISTORY)
     public ResponseEntity<ViewVersionHistoryResponse> viewVersionHistory(
             @RequestParam String proposalId) {
@@ -72,13 +73,14 @@ public class PIProposalController {
                         "Version history fetched",
                         piProposalService.getVersionHistory(proposalId)
                 )
-        );
+      );
     }
 
-    /** Resubmit Proposal */
+    // PI endpoints implicitly assume they are editing their own proposal.
+    // In the future for deep security, we should enforce in the service that the PI actually owns the proposalId!
     @PostMapping(PIEndpoints.RESUBMIT_PROPOSAL)
     public ResponseEntity<ResubmitProposalResponse> resubmitProposal(
-            @RequestBody ResubmitProposalRequest request) {
+            @Valid @RequestBody ResubmitProposalRequest request) {
 
         piProposalService.resubmitProposal(
                 request.getProposalId(),
