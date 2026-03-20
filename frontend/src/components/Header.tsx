@@ -1,9 +1,15 @@
 import { Link } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
 import { useAuth } from '@/auth/context'
 import { Button } from '@/components/ui/button'
 
 export default function Header() {
   const { isAuthenticated, logout } = useAuth()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   return (
     <header className="border-b bg-background">
@@ -12,7 +18,7 @@ export default function Header() {
           SEHRA
         </Link>
 
-        {isAuthenticated ? (
+        {mounted && isAuthenticated ? (
           <Button
             type="button"
             variant="outline"

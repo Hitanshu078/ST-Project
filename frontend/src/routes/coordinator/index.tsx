@@ -1,0 +1,580 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+
+export const Route = createFileRoute('/coordinator/')({
+  component: CoordinatorDashboardPage,
+})
+
+/* ------------------------------------------------------------------ */
+/*  Types (page-local, mirrors backend model shapes)                  */
+/* ------------------------------------------------------------------ */
+
+type ProposalStatus =
+  | 'SUBMITTED'
+  | 'UNDER_COORDINATOR_REVIEW'
+  | 'UNDER_PEC_REVIEW'
+  | 'PEC_APPROVED'
+  | 'COORDINATOR_APPROVED'
+  | 'REVISION_REQUESTED'
+  | 'REJECTED'
+
+type ReviewDecision = 'APPROVE' | 'REJECT' | 'REVISION'
+
+interface PecFeedback {
+  pecMemberName: string
+  decision: ReviewDecision
+  remarks: string
+}
+
+interface Proposal {
+  id: string
+  piName: string
+  title: string
+  abstractText: string
+  version: number
+  status: ProposalStatus
+  createdAt: string
+  assignedPecMemberIds: Array<string>
+  pecFeedback: Array<PecFeedback>
+}
+
+interface PecMember {
+  id: string
+  name: string
+  expertiseArea: string
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dummy data                                                         */
+/* ------------------------------------------------------------------ */
+
+const initialProposals: Array<Proposal> = [
+  {
+    id: 'prop-1',
+    piName: 'Dr. Aisha Patel',
+    title: 'Diabetic Retinopathy Screening via Deep Learning',
+    abstractText:
+      'This study proposes a convolutional neural network pipeline to detect early-stage diabetic retinopathy from fundus images, aiming to reduce diagnostic turnaround time in rural clinics by 60 %.',
+    version: 1,
+    status: 'UNDER_COORDINATOR_REVIEW',
+    createdAt: '2026-02-20',
+    assignedPecMemberIds: [],
+    pecFeedback: [],
+  },
+  {
+    id: 'prop-2',
+    piName: 'Dr. Rohan Mehta',
+    title: 'Cardiac Readmission Risk Forecasting',
+    abstractText:
+      'A gradient-boosted ensemble model trained on 5 years of EHR data to predict 30-day cardiac readmission risk, enabling targeted post-discharge interventions.',
+    version: 2,
+    status: 'UNDER_PEC_REVIEW',
+    createdAt: '2026-01-15',
+    assignedPecMemberIds: ['pec-1', 'pec-3'],
+    pecFeedback: [
+      {
+        pecMemberName: 'Dr. Neha Sharma',
+        decision: 'APPROVE',
+        remarks:
+          'Strong methodology. The sample size is adequate and the validation strategy is sound.',
+      },
+    ],
+  },
+  {
+    id: 'prop-3',
+    piName: 'Dr. Fatima Khan',
+    title: 'Maternal Health Outcome Prediction Model',
+    abstractText:
+      'Leveraging longitudinal maternal health records to build a predictive model for high-risk pregnancies, with the goal of reducing maternal mortality rates in underserved regions.',
+    version: 1,
+    status: 'PEC_APPROVED',
+    createdAt: '2025-12-10',
+    assignedPecMemberIds: ['pec-1', 'pec-2', 'pec-4'],
+    pecFeedback: [
+      {
+        pecMemberName: 'Dr. Neha Sharma',
+        decision: 'APPROVE',
+        remarks: 'Excellent proposal. Data access plan is well justified.',
+      },
+      {
+        pecMemberName: 'Prof. Arjun Desai',
+        decision: 'APPROVE',
+        remarks:
+          'Methodology is rigorous. Recommend proceeding with data access.',
+      },
+      {
+        pecMemberName: 'Dr. Priya Nair',
+        decision: 'APPROVE',
+        remarks: 'No concerns. The ethical considerations section is thorough.',
+      },
+    ],
+  },
+  {
+    id: 'prop-4',
+    piName: 'Dr. Vikram Singh',
+    title: 'NLP-based Adverse Drug Event Detection',
+    abstractText:
+      'Developing a transformer-based NLP system to extract adverse drug event mentions from unstructured clinical notes, improving pharmacovigilance reporting speed.',
+    version: 1,
+    status: 'SUBMITTED',
+    createdAt: '2026-02-25',
+    assignedPecMemberIds: [],
+    pecFeedback: [],
+  },
+  {
+    id: 'prop-5',
+    piName: 'Dr. Kavita Joshi',
+    title: 'Genomic Biomarker Discovery for Lung Cancer',
+    abstractText:
+      'A multi-omics study integrating genomic, transcriptomic, and proteomic data to identify novel biomarkers for early-stage non-small cell lung cancer detection.',
+    version: 1,
+    status: 'UNDER_PEC_REVIEW',
+    createdAt: '2026-02-05',
+    assignedPecMemberIds: ['pec-2'],
+    pecFeedback: [],
+  },
+]
+
+const availablePecMembers: Array<PecMember> = [
+  { id: 'pec-1', name: 'Dr. Neha Sharma', expertiseArea: 'Biostatistics' },
+  {
+    id: 'pec-2',
+    name: 'Prof. Arjun Desai',
+    expertiseArea: 'Clinical Informatics',
+  },
+  { id: 'pec-3', name: 'Dr. Ravi Kulkarni', expertiseArea: 'Epidemiology' },
+  {
+    id: 'pec-4',
+    name: 'Dr. Priya Nair',
+    expertiseArea: 'Medical Ethics',
+  },
+]
+
+/* ------------------------------------------------------------------ */
+/*  Helpers                                                            */
+/* ------------------------------------------------------------------ */
+
+const statusConfig: Record<
+  ProposalStatus,
+  { label: string; className: string }
+> = {
+  SUBMITTED: {
+    label: 'Submitted',
+    className: 'bg-blue-100 text-blue-800',
+  },
+  UNDER_COORDINATOR_REVIEW: {
+    label: 'Under Review',
+    className: 'bg-yellow-100 text-yellow-800',
+  },
+  UNDER_PEC_REVIEW: {
+    label: 'PEC Review',
+    className: 'bg-purple-100 text-purple-800',
+  },
+  PEC_APPROVED: {
+    label: 'PEC Approved',
+    className: 'bg-emerald-100 text-emerald-800',
+  },
+  COORDINATOR_APPROVED: {
+    label: 'Approved',
+    className: 'bg-green-100 text-green-800',
+  },
+  REVISION_REQUESTED: {
+    label: 'Revision Requested',
+    className: 'bg-orange-100 text-orange-800',
+  },
+  REJECTED: {
+    label: 'Rejected',
+    className: 'bg-red-100 text-red-800',
+  },
+}
+
+const decisionConfig: Record<
+  ReviewDecision,
+  { label: string; className: string }
+> = {
+  APPROVE: { label: 'Approved', className: 'text-green-700' },
+  REJECT: { label: 'Rejected', className: 'text-red-700' },
+  REVISION: { label: 'Revision Needed', className: 'text-orange-700' },
+}
+
+function StatusBadge({ status }: { status: ProposalStatus }) {
+  const config = statusConfig[status]
+  return (
+    <span
+      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${config.className}`}
+    >
+      {config.label}
+    </span>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/*  Component                                                          */
+/* ------------------------------------------------------------------ */
+
+type Tab = 'needs-review' | 'in-review' | 'completed'
+
+function belongsToTab(status: ProposalStatus): Tab {
+  if (
+    status === 'SUBMITTED' ||
+    status === 'UNDER_COORDINATOR_REVIEW' ||
+    status === 'REVISION_REQUESTED'
+  )
+    return 'needs-review'
+  if (status === 'UNDER_PEC_REVIEW') return 'in-review'
+  return 'completed'
+}
+
+function CoordinatorDashboardPage() {
+  const [proposals, setProposals] = useState<Array<Proposal>>(initialProposals)
+  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [feedbackText, setFeedbackText] = useState<Record<string, string>>({})
+  const [pendingPec, setPendingPec] = useState<Record<string, Array<string>>>(
+    {},
+  )
+
+  /* ---- derived ---- */
+  const grouped: Record<Tab, Array<Proposal>> = {
+    'needs-review': proposals.filter(
+      (p) => belongsToTab(p.status) === 'needs-review',
+    ),
+    'in-review': proposals.filter(
+      (p) => belongsToTab(p.status) === 'in-review',
+    ),
+    completed: proposals.filter((p) => belongsToTab(p.status) === 'completed'),
+  }
+
+  /* ---- helpers ---- */
+  function toggleExpand(id: string) {
+    setExpandedId((prev) => (prev === id ? null : id))
+  }
+
+  function getPecSelections(
+    proposalId: string,
+    current: Array<string>,
+  ): Array<string> {
+    return pendingPec[proposalId] ?? current
+  }
+
+  function togglePecMember(
+    proposalId: string,
+    memberId: string,
+    current: Array<string>,
+  ) {
+    const selections = getPecSelections(proposalId, current)
+    const next = selections.includes(memberId)
+      ? selections.filter((id) => id !== memberId)
+      : [...selections, memberId]
+    setPendingPec((prev) => ({ ...prev, [proposalId]: next }))
+  }
+
+  function savePecAssignments(proposalId: string) {
+    const selections = pendingPec[proposalId]
+
+    setProposals((prev) =>
+      prev.map((p) => {
+        if (p.id !== proposalId) return p
+        const newStatus: ProposalStatus =
+          selections.length > 0 && p.status === 'UNDER_COORDINATOR_REVIEW'
+            ? 'UNDER_PEC_REVIEW'
+            : p.status
+        return { ...p, assignedPecMemberIds: selections, status: newStatus }
+      }),
+    )
+    setPendingPec((prev) => {
+      const next = { ...prev }
+      delete next[proposalId]
+      return next
+    })
+    /* collapse the card since it will move tabs */
+    setExpandedId(null)
+  }
+
+  function handleDecision(
+    proposalId: string,
+    decision: 'approve' | 'reject' | 'revision',
+  ) {
+    setProposals((prev) =>
+      prev.map((p) => {
+        if (p.id !== proposalId) return p
+
+        const statusMap: Record<string, ProposalStatus> = {
+          approve: 'COORDINATOR_APPROVED',
+          reject: 'REJECTED',
+          revision: 'REVISION_REQUESTED',
+        }
+
+        return { ...p, status: statusMap[decision] }
+      }),
+    )
+
+    /* clear the feedback field and collapse after action */
+    setFeedbackText((prev) => {
+      const next = { ...prev }
+      delete next[proposalId]
+      return next
+    })
+    setExpandedId(null)
+  }
+
+  const isTerminal = (status: ProposalStatus) =>
+    status === 'COORDINATOR_APPROVED' || status === 'REJECTED'
+
+  function renderProposalList(items: Array<Proposal>) {
+    if (items.length === 0) {
+      return (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          No proposals in this category.
+        </p>
+      )
+    }
+
+    return (
+      <div className="space-y-3">
+        {items.map((proposal) => {
+          const isExpanded = expandedId === proposal.id
+          const pecSelections = getPecSelections(
+            proposal.id,
+            proposal.assignedPecMemberIds,
+          )
+          const hasPendingPecChanges = proposal.id in pendingPec
+          const terminal = isTerminal(proposal.status)
+
+          return (
+            <div key={proposal.id} className="rounded-lg border">
+              {/* ---- collapsed row ---- */}
+              <button
+                type="button"
+                onClick={() => toggleExpand(proposal.id)}
+                className="flex w-full items-start justify-between gap-4 p-4 text-left hover:bg-muted/50"
+              >
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm font-medium leading-snug">
+                    {proposal.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    PI: {proposal.piName} · v{proposal.version} ·{' '}
+                    {proposal.createdAt}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <StatusBadge status={proposal.status} />
+                  <span className="text-muted-foreground text-xs">
+                    {isExpanded ? '▲' : '▼'}
+                  </span>
+                </div>
+              </button>
+
+              {/* ---- expanded detail ---- */}
+              {isExpanded && (
+                <div className="border-t px-4 pb-4 pt-3 space-y-5">
+                  {/* abstract */}
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Abstract
+                    </p>
+                    <p className="text-sm leading-relaxed">
+                      {proposal.abstractText}
+                    </p>
+                  </div>
+
+                  {/* ---- PEC delegation ---- */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Delegate PEC Members
+                    </p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {availablePecMembers.map((member) => {
+                        const checked = pecSelections.includes(member.id)
+                        return (
+                          <label
+                            key={member.id}
+                            className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${
+                              checked
+                                ? 'border-primary bg-primary/5'
+                                : 'hover:bg-muted/50'
+                            } ${terminal ? 'pointer-events-none opacity-60' : ''}`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={terminal}
+                              onChange={() =>
+                                togglePecMember(
+                                  proposal.id,
+                                  member.id,
+                                  proposal.assignedPecMemberIds,
+                                )
+                              }
+                              className="accent-primary h-4 w-4"
+                            />
+                            <span className="font-medium">{member.name}</span>
+                            <span className="text-xs text-muted-foreground">
+                              ({member.expertiseArea})
+                            </span>
+                          </label>
+                        )
+                      })}
+                    </div>
+                    {hasPendingPecChanges && (
+                      <Button
+                        size="sm"
+                        onClick={() => savePecAssignments(proposal.id)}
+                      >
+                        Save Assignments
+                      </Button>
+                    )}
+                  </div>
+
+                  {/* ---- PEC feedback ---- */}
+                  {proposal.pecFeedback.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        PEC Feedback
+                      </p>
+                      <div className="space-y-2">
+                        {proposal.pecFeedback.map((fb, idx) => {
+                          const dc = decisionConfig[fb.decision]
+                          return (
+                            <div
+                              key={idx}
+                              className="rounded-md border bg-muted/30 p-3 space-y-1"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-sm font-medium">
+                                  {fb.pecMemberName}
+                                </span>
+                                <span
+                                  className={`text-xs font-semibold ${dc.className}`}
+                                >
+                                  {dc.label}
+                                </span>
+                              </div>
+                              <p className="text-sm text-muted-foreground">
+                                {fb.remarks}
+                              </p>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ---- Coordinator actions ---- */}
+                  <div className="space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Your Decision
+                    </p>
+
+                    {terminal ? (
+                      <p className="text-sm text-muted-foreground italic">
+                        Decision already recorded — this proposal has been{' '}
+                        {proposal.status === 'COORDINATOR_APPROVED'
+                          ? 'approved'
+                          : 'rejected'}
+                        .
+                      </p>
+                    ) : (
+                      <>
+                        <textarea
+                          placeholder="Add feedback / remarks (optional)…"
+                          value={feedbackText[proposal.id] ?? ''}
+                          onChange={(e) =>
+                            setFeedbackText((prev) => ({
+                              ...prev,
+                              [proposal.id]: e.target.value,
+                            }))
+                          }
+                          rows={3}
+                          className="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() =>
+                              handleDecision(proposal.id, 'approve')
+                            }
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              handleDecision(proposal.id, 'revision')
+                            }
+                          >
+                            Request Revision
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() =>
+                              handleDecision(proposal.id, 'reject')
+                            }
+                          >
+                            Reject
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    )
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
+      <Card>
+        <CardHeader>
+          <CardTitle>Proposals</CardTitle>
+          <CardDescription>
+            Review proposals, delegate PEC members, and take action.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs
+            defaultValue="needs-review"
+            onValueChange={() => setExpandedId(null)}
+          >
+            <TabsList>
+              <TabsTrigger value="needs-review">
+                Needs Review ({grouped['needs-review'].length})
+              </TabsTrigger>
+              <TabsTrigger value="in-review">
+                In PEC Review ({grouped['in-review'].length})
+              </TabsTrigger>
+              <TabsTrigger value="completed">
+                Completed ({grouped.completed.length})
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="needs-review">
+              {renderProposalList(grouped['needs-review'])}
+            </TabsContent>
+            <TabsContent value="in-review">
+              {renderProposalList(grouped['in-review'])}
+            </TabsContent>
+            <TabsContent value="completed">
+              {renderProposalList(grouped.completed)}
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+    </main>
+  )
+}
