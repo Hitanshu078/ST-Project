@@ -215,6 +215,57 @@ public class CoordinatorController {
 
         
     }
+
+    /**
+     * 6. Coordinator final decision: Approve
+     */
+    @PostMapping(CoordinatorEndpoints.ACCEPT_PROPOSAL)
+    public ResponseEntity<ReviewDecisionResponseDTO> acceptProposal(
+            @Valid @RequestBody ReviewDecisionRequestDTO request,
+            @AuthenticationPrincipal UUID currentCoordinatorId) {
+        
+        proposalService.recordCoordinatorDecision(
+                request.getProposalId(), 
+                currentCoordinatorId, 
+                ReviewDecision.APPROVE, 
+                request.getRemarks());
+        
+        return ResponseEntity.ok(new ReviewDecisionResponseDTO("Proposal approved successfully"));
+    }
+
+    /**
+     * 7. Coordinator final decision: Reject
+     */
+    @PostMapping(CoordinatorEndpoints.REJECT_PROPOSAL)
+    public ResponseEntity<ReviewDecisionResponseDTO> rejectProposal(
+            @Valid @RequestBody ReviewDecisionRequestDTO request,
+            @AuthenticationPrincipal UUID currentCoordinatorId) {
+        
+        proposalService.recordCoordinatorDecision(
+                request.getProposalId(), 
+                currentCoordinatorId, 
+                ReviewDecision.REJECT, 
+                request.getRemarks());
+        
+        return ResponseEntity.ok(new ReviewDecisionResponseDTO("Proposal rejected successfully"));
+    }
+
+    /**
+     * 8. Coordinator final decision: Request Revision
+     */
+    @PostMapping(CoordinatorEndpoints.REQUEST_REVISION)
+    public ResponseEntity<ReviewDecisionResponseDTO> requestRevision(
+            @Valid @RequestBody ReviewDecisionRequestDTO request,
+            @AuthenticationPrincipal UUID currentCoordinatorId) {
+        
+        proposalService.recordCoordinatorDecision(
+                request.getProposalId(), 
+                currentCoordinatorId, 
+                ReviewDecision.REVISION, 
+                request.getRemarks());
+        
+        return ResponseEntity.ok(new ReviewDecisionResponseDTO("Revision requested successfully"));
+    }
 }
 
 

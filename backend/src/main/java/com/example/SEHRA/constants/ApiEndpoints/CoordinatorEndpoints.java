@@ -15,8 +15,9 @@ public class CoordinatorEndpoints {
     /** GET : Coordinator viewing all unclaimed proposals */
     public static final String GET_UNCLAIMED_PROPOSALS = "/getUnclaimedProposals";
 
-    /** GET : Coordinator viewing a specific proposal (by ID inside the DTO). Here all the versions will get returned so no different endpoint for viewing all versions */
-    public static final String GET_PROPOSAL_DETAILS = "/getProposalDetails";
+    ///// Only the latest version which the coordinator claimed and is in review is seen to the coordinator
+    // /** GET : Coordinator viewing a specific proposal (by ID inside the DTO). Here all the versions will get returned so no different endpoint for viewing all versions */
+    // public static final String GET_PROPOSAL_DETAILS = "/getProposalDetails";
 
     /** POST : Coordinator assigning a proposal to a PEC reviewer */
     // public static final String ASSIGN_REVIEWER = "/assignReviewer";

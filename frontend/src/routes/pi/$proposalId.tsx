@@ -70,16 +70,21 @@ function ProposalDetailsPage() {
   if (error) return <div className="p-8 text-destructive">Error: {error}</div>
   if (!proposal) return <div className="p-8">Proposal not found.</div>
 
-  return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 space-y-6">
-      <div className="flex justify-between items-center">
-        <Button asChild variant="outline">
-          <Link to="/pi">← Back to Dashboard</Link>
-        </Button>
-        {!isEditing && (
-          <Button onClick={() => setIsEditing(true)}>Edit Proposal</Button>
-        )}
-      </div>
+        const canEdit =
+          proposal.status === 'SUBMITTED' ||
+          proposal.status === 'RESUBMITTED' ||
+          proposal.status === 'REVISION_REQUESTED'
+
+        return (
+          <main className="mx-auto w-full max-w-3xl px-4 py-8 space-y-6">
+            <div className="flex justify-between items-center">
+              <Button asChild variant="outline">
+                <Link to="/pi">← Back to Dashboard</Link>
+              </Button>
+              {!isEditing && canEdit && (
+                <Button onClick={() => setIsEditing(true)}>Edit Proposal</Button>
+              )}
+            </div>
 
       <Card>
         <CardHeader>

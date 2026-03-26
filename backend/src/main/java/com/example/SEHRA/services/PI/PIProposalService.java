@@ -166,6 +166,16 @@ public class PIProposalService {
         Proposals proposal = proposalRepository.findById(proposalUUID)
                 .orElseThrow(() -> new RuntimeException("Proposal not found"));
 
+        // Check current status - PI cannot resubmit if under active review
+        ProposalVersions currentVersion = proposalVersionsRepository.findByProposalIdAndVersion(
+                proposalUUID, proposal.getCurrentVersion())
+                .orElseThrow(() -> new RuntimeException("Current version not found"));
+
+        if (currentVersion.getStatus() == ProposalStatus.UNDER_COORDINATOR_REVIEW ||
+            currentVersion.getStatus() == ProposalStatus.UNDER_PEC_REVIEW) {
+            throw new RuntimeException("Cannot resubmit while proposal is under active review. Please wait for the coordinator to request a revision.");
+        }
+
         int newVersionNumber = proposal.getCurrentVersion() + 1;
 
         // 1️⃣ Create new version

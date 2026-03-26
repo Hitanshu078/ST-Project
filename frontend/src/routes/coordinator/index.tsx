@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useEffect } from 'react'
-import { getUnclaimedProposals, claimProposal, viewAssignedProposals, getAllPecMembers, assignPECMembers } from '@/lib/api/coordinator'
+import { getUnclaimedProposals, claimProposal, viewAssignedProposals, getAllPecMembers, assignPECMembers, acceptProposal, rejectProposal, requestRevision } from '@/lib/api/coordinator'
 import type { UnclaimedProposalDTO } from '@/lib/api/DTO/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
 import { toast } from 'sonner'
 import type { PecMemberDTO } from '@/lib/api/DTO/Coordinator/getAllPecMembers/PecMemberDTO'
@@ -30,6 +30,10 @@ type ProposalStatus =
   | 'COORDINATOR_APPROVED'
   | 'REVISION_REQUESTED'
   | 'REJECTED'
+  | 'RESUBMITTED'
+  | 'DTA_SENT'
+  | 'DTA_SIGNED'
+  | 'DATA_ACCESS_GRANTED'
 
 type ReviewDecision = 'APPROVE' | 'REJECT' | 'REVISION'
 
@@ -99,6 +103,22 @@ const statusConfig: Record<
     label: 'Rejected',
     className: 'bg-red-100 text-red-800',
   },
+  RESUBMITTED: {
+    label: 'Resubmitted',
+    className: 'bg-blue-100 text-blue-800',
+  },
+  DTA_SENT: {
+    label: 'DTA Sent',
+    className: 'bg-indigo-100 text-indigo-800',
+  },
+  DTA_SIGNED: {
+    label: 'DTA Signed',
+    className: 'bg-sky-100 text-sky-800',
+  },
+  DATA_ACCESS_GRANTED: {
+    label: 'Access Granted',
+    className: 'bg-purple-100 text-purple-800',
+  },
 }
 
 const decisionConfig: Record<
@@ -111,7 +131,11 @@ const decisionConfig: Record<
 }
 
 function StatusBadge({ status }: { status: ProposalStatus }) {
-  const config = statusConfig[status]
+  const config = statusConfig[status] || {
+    label: status,
+    className: 'bg-gray-100 text-gray-800',
+  }
+
   return (
     <span
       className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${config.className}`}
@@ -131,7 +155,8 @@ function belongsToTab(status: ProposalStatus): Tab {
   if (
     status === 'SUBMITTED' ||
     status === 'UNDER_COORDINATOR_REVIEW' ||
-    status === 'REVISION_REQUESTED'
+    status === 'REVISION_REQUESTED' ||
+    status === 'RESUBMITTED'
   )
     return 'needs-review'
   if (status === 'UNDER_PEC_REVIEW') return 'in-review'
@@ -251,35 +276,40 @@ function CoordinatorDashboardPage() {
     }
   }
 
-  function handleDecision(
+  const handleDecision = async (
     proposalId: string,
-    decision: 'approve' | 'reject' | 'revision',
-  ) {
-    setProposals((prev) =>
-      prev.map((p) => {
-        if (p.id !== proposalId) return p
+    type: 'APPROVE' | 'REJECT' | 'REVISION',
+  ) => {
+    try {
+      const remarks = feedbackText[proposalId] || ''
+      const data = { proposalId, remarks }
 
-        const statusMap: Record<string, ProposalStatus> = {
-          approve: 'COORDINATOR_APPROVED',
-          reject: 'REJECTED',
-          revision: 'REVISION_REQUESTED',
-        }
+      let res
+      if (type === 'APPROVE') res = await acceptProposal(data)
+      else if (type === 'REJECT') res = await rejectProposal(data)
+      else res = await requestRevision(data)
 
-        return { ...p, status: statusMap[decision] }
-      }),
-    )
-
-    /* clear the feedback field and collapse after action */
-    setFeedbackText((prev) => {
-      const next = { ...prev }
-      delete next[proposalId]
-      return next
-    })
-    setExpandedId(null)
+      toast.success(res.message)
+      
+      // Refresh both lists to ensure consistent state
+      fetchAssigned() 
+      
+      // Clear feedback and collapse
+      setFeedbackText((prev) => {
+        const next = { ...prev }
+        delete next[proposalId]
+        return next
+      })
+      setExpandedId(null)
+    } catch (err: any) {
+      toast.error(`Decision failed: ${err.message}`)
+    }
   }
 
   const isTerminal = (status: ProposalStatus) =>
-    status === 'COORDINATOR_APPROVED' || status === 'REJECTED'
+    status === 'COORDINATOR_APPROVED' ||
+    status === 'REJECTED' ||
+    status === 'REVISION_REQUESTED'
 
   const handleClaimProposal = async (proposalId: string) => {
     setClaiming(proposalId)
@@ -347,7 +377,9 @@ function CoordinatorDashboardPage() {
             proposal.assignedPecMemberIds,
           )
           const hasPendingPecChanges = proposal.id in pendingPec
-          const isReadOnlyAssignment = proposal.status !== 'UNDER_COORDINATOR_REVIEW'
+          const isReadOnlyAssignment =
+            proposal.status !== 'UNDER_COORDINATOR_REVIEW' &&
+            proposal.status !== 'RESUBMITTED'
           const terminal = isTerminal(proposal.status)
 
           return (
@@ -502,7 +534,7 @@ function CoordinatorDashboardPage() {
                             size="sm"
                             variant="secondary"
                             onClick={() =>
-                              handleDecision(proposal.id, 'approve')
+                              handleDecision(proposal.id, 'APPROVE')
                             }
                           >
                             Approve
@@ -511,7 +543,7 @@ function CoordinatorDashboardPage() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              handleDecision(proposal.id, 'revision')
+                              handleDecision(proposal.id, 'REVISION')
                             }
                           >
                             Request Revision
@@ -520,7 +552,7 @@ function CoordinatorDashboardPage() {
                             size="sm"
                             variant="destructive"
                             onClick={() =>
-                              handleDecision(proposal.id, 'reject')
+                              handleDecision(proposal.id, 'REJECT')
                             }
                           >
                             Reject

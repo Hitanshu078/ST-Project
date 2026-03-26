@@ -2,6 +2,7 @@ package com.example.SEHRA.services.Coordinator;
 
 import com.example.SEHRA.entities.ProposalCoordinatorAssignment;
 import com.example.SEHRA.entities.ProposalStatus;
+import com.example.SEHRA.entities.ReviewDecision;
 import com.example.SEHRA.entities.ProposalVersions;
 import com.example.SEHRA.entities.Proposals;
 import com.example.SEHRA.repositories.ProposalCoordinatorAssignmentRepository;
@@ -72,5 +73,31 @@ public class CoordinatorProposalService {
     public ProposalVersions getLatestVersion(UUID proposalId, int version) {
         return versionRepo.findByProposalIdAndVersion(proposalId, version)
                 .orElseThrow(() -> new RuntimeException("Version not found"));
+    }
+
+    @Transactional
+    public void recordCoordinatorDecision(UUID proposalId, UUID coordinatorId, ReviewDecision decision, String remarks) {
+        // 1. Fetch current proposal
+        Proposals proposal = proposalRepo.findById(proposalId)
+                .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
+        
+        // 2. Map decision to status
+        ProposalStatus nextStatus;
+        switch (decision) {
+            case APPROVE -> nextStatus = ProposalStatus.COORDINATOR_APPROVED;
+            case REJECT -> nextStatus = ProposalStatus.REJECTED;
+            case REVISION -> nextStatus = ProposalStatus.REVISION_REQUESTED;
+            default -> throw new IllegalArgumentException("Unknown decision: " + decision);
+        }
+        
+        // 3. Update status for the latest version
+        int rowsUpdated = versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
+        
+        if (rowsUpdated == 0) {
+            throw new RuntimeException("Failed to update proposal status for v" + proposal.getCurrentVersion());
+        }
+
+        // 4. (Extension) In a real system, we might save the 'remarks' to a Review table here.
+        // For now, we are focusing on state transitions.
     }
 }
