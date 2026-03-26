@@ -14,12 +14,11 @@ import java.util.UUID;
 public interface ProposalRepository extends JpaRepository<Proposals, UUID> {
 
     /**
-     * Find all unclaimed proposals (version 1 only)
+     * Find all unclaimed proposals (version latest only)
      */
     @Query("""
         SELECT p FROM Proposals p
-        WHERE p.currentVersion = 1
-        AND NOT EXISTS (
+        WHERE NOT EXISTS (
             SELECT 1 FROM ProposalCoordinatorAssignment pca
             WHERE pca.proposalId = p.id
         )

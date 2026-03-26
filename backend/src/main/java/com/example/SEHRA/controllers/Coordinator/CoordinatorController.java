@@ -62,7 +62,7 @@ public class CoordinatorController {
      * Body: { "proposalId": "uuid" }
      */
     @PostMapping(CoordinatorEndpoints.CLAIM_PROPOSAL)
-    public ResponseEntity<String> claimProposal(
+    public ResponseEntity<ClaimProposalResponseDTO> claimProposal(
             @Valid @RequestBody ClaimProposalRequestDTO request,
             @AuthenticationPrincipal UUID currentCoordinatorId) {
         
@@ -70,10 +70,13 @@ public class CoordinatorController {
                 request.getProposalId(),
                 currentCoordinatorId); 
         
-        return ResponseEntity.ok("Proposal claimed successfully");
-        
+        ClaimProposalResponseDTO response = ClaimProposalResponseDTO.builder()
+                .message("Proposal claimed successfully")
+                .proposalId(request.getProposalId().toString())
+                .build();
 
-    }
+        return ResponseEntity.ok(response);
+    }    
 
     /**
      * 3. View proposals assigned to coordinator
@@ -85,19 +88,39 @@ public class CoordinatorController {
         
         List<ProposalCoordinatorAssignment> assignments = proposalService.getMyAssignedProposals(currentCoordinatorId);
         List<AssignedProposalDTO> response = new ArrayList<>();
+
         for (ProposalCoordinatorAssignment a : assignments) {
-            AssignedProposalDTO dto = AssignedProposalDTO.builder()
-                    .assignmentId(a.getId())
-                    .proposalId(a.getProposalId())
-                    .coordinatorId(a.getCoordinatorId())
-                    .assignedAt(a.getAssignedAt())
-                    .build();
-            response.add(dto);
+            // Fetch proposal metadata for the UI
+            try {
+                Proposals p = proposalService.getProposalById(a.getProposalId());
+                ProposalVersions v = proposalService.getLatestVersion(a.getProposalId(), p.getCurrentVersion());
+
+                // Fetch existing PEC assignments for this proposal
+                List<ProposalPecAssignment> pecAssignments = pecService.getPecAssignmentsForProposal(a.getProposalId());
+                List<UUID> pecMemberIds = pecAssignments.stream()
+                        .map(ProposalPecAssignment::getPecMemberId)
+                        .toList();
+
+                AssignedProposalDTO dto = AssignedProposalDTO.builder()
+                        .assignmentId(a.getId())
+                        .proposalId(a.getProposalId())
+                        .coordinatorId(a.getCoordinatorId())
+                        .title(v.getTitle())
+                        .abstractText(v.getAbstractText())
+                        .status(v.getStatus().name())
+                        .currentVersion(p.getCurrentVersion())
+                        .assignedPecMemberIds(pecMemberIds)
+                        .assignedAt(a.getAssignedAt())
+                        .build();
+                response.add(dto);
+            } catch (Exception e) {
+                // Skip if proposal not found (edge case)
+                System.err.println("Warning: Could not fetch metadata for assigned proposal " + a.getProposalId());
+            }
         }
         return ResponseEntity.ok(response);
-
-        
-    }
+    }      
+    
 
     // /**
     // * 4. View a particular proposal with all versions
@@ -157,17 +180,18 @@ public class CoordinatorController {
      * Body: { "proposalId": "uuid", "pecMemberIds": ["uuid1", "uuid2"] }
      */
     @PostMapping(CoordinatorEndpoints.ASSIGN_PEC_MEMBERS)
-    public ResponseEntity<String> assignPecMembers(
+    public ResponseEntity<AssignPecMembersResponseDTO> assignPecMembers(
             @Valid @RequestBody AssignPecMembersRequestDTO request) {
         
         pecService.assignPecMembers(
                 request.getProposalId(),
                 request.getPecMemberIds());
         
-        return ResponseEntity.ok("PEC members assigned successfully");
-        
+        AssignPecMembersResponseDTO response = AssignPecMembersResponseDTO.builder()
+                .message("PEC members assigned successfully")
+                .build();
 
-        
+        return ResponseEntity.ok(response);
     }
 
     /**

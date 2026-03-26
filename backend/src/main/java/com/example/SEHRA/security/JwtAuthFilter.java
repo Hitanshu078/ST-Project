@@ -42,6 +42,30 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         // 3. Extract token (remove "Bearer " prefix)
         String token = authHeader.substring(7);
 
+///////////////////////FOR TESTING FRONTEND ENDPOINTS//////////////////////////
+        // --- DEVELOPMENT BYPASS ---
+        if ("test-pi-token".equals(token)) {
+            UUID dummyUserId = UUID.fromString("11111111-1111-1111-1111-111111111111");
+            SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_PI");
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    dummyUserId, null, List.of(authority));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if ("test-coordinator-token".equals(token)) {
+            // Using a dummy coordinator UUID
+            UUID dummyUserId = UUID.fromString("44444444-4444-4444-4444-444444444444");
+            SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_COORDINATOR");
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    dummyUserId, null, List.of(authority));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            filterChain.doFilter(request, response);
+            return;
+        }
+        // --------------------------
+
         // 4. Validate token
         if (!jwtService.validateToken(token)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);

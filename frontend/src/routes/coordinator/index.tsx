@@ -1,5 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { getUnclaimedProposals, claimProposal, viewAssignedProposals, getAllPecMembers, assignPECMembers } from '@/lib/api/coordinator'
+import type { UnclaimedProposalDTO } from '@/lib/api/DTO/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
+import { toast } from 'sonner'
+import type { PecMemberDTO } from '@/lib/api/DTO/Coordinator/getAllPecMembers/PecMemberDTO'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -57,107 +61,7 @@ interface PecMember {
 /*  Dummy data                                                         */
 /* ------------------------------------------------------------------ */
 
-const initialProposals: Array<Proposal> = [
-  {
-    id: 'prop-1',
-    piName: 'Dr. Aisha Patel',
-    title: 'Diabetic Retinopathy Screening via Deep Learning',
-    abstractText:
-      'This study proposes a convolutional neural network pipeline to detect early-stage diabetic retinopathy from fundus images, aiming to reduce diagnostic turnaround time in rural clinics by 60 %.',
-    version: 1,
-    status: 'UNDER_COORDINATOR_REVIEW',
-    createdAt: '2026-02-20',
-    assignedPecMemberIds: [],
-    pecFeedback: [],
-  },
-  {
-    id: 'prop-2',
-    piName: 'Dr. Rohan Mehta',
-    title: 'Cardiac Readmission Risk Forecasting',
-    abstractText:
-      'A gradient-boosted ensemble model trained on 5 years of EHR data to predict 30-day cardiac readmission risk, enabling targeted post-discharge interventions.',
-    version: 2,
-    status: 'UNDER_PEC_REVIEW',
-    createdAt: '2026-01-15',
-    assignedPecMemberIds: ['pec-1', 'pec-3'],
-    pecFeedback: [
-      {
-        pecMemberName: 'Dr. Neha Sharma',
-        decision: 'APPROVE',
-        remarks:
-          'Strong methodology. The sample size is adequate and the validation strategy is sound.',
-      },
-    ],
-  },
-  {
-    id: 'prop-3',
-    piName: 'Dr. Fatima Khan',
-    title: 'Maternal Health Outcome Prediction Model',
-    abstractText:
-      'Leveraging longitudinal maternal health records to build a predictive model for high-risk pregnancies, with the goal of reducing maternal mortality rates in underserved regions.',
-    version: 1,
-    status: 'PEC_APPROVED',
-    createdAt: '2025-12-10',
-    assignedPecMemberIds: ['pec-1', 'pec-2', 'pec-4'],
-    pecFeedback: [
-      {
-        pecMemberName: 'Dr. Neha Sharma',
-        decision: 'APPROVE',
-        remarks: 'Excellent proposal. Data access plan is well justified.',
-      },
-      {
-        pecMemberName: 'Prof. Arjun Desai',
-        decision: 'APPROVE',
-        remarks:
-          'Methodology is rigorous. Recommend proceeding with data access.',
-      },
-      {
-        pecMemberName: 'Dr. Priya Nair',
-        decision: 'APPROVE',
-        remarks: 'No concerns. The ethical considerations section is thorough.',
-      },
-    ],
-  },
-  {
-    id: 'prop-4',
-    piName: 'Dr. Vikram Singh',
-    title: 'NLP-based Adverse Drug Event Detection',
-    abstractText:
-      'Developing a transformer-based NLP system to extract adverse drug event mentions from unstructured clinical notes, improving pharmacovigilance reporting speed.',
-    version: 1,
-    status: 'SUBMITTED',
-    createdAt: '2026-02-25',
-    assignedPecMemberIds: [],
-    pecFeedback: [],
-  },
-  {
-    id: 'prop-5',
-    piName: 'Dr. Kavita Joshi',
-    title: 'Genomic Biomarker Discovery for Lung Cancer',
-    abstractText:
-      'A multi-omics study integrating genomic, transcriptomic, and proteomic data to identify novel biomarkers for early-stage non-small cell lung cancer detection.',
-    version: 1,
-    status: 'UNDER_PEC_REVIEW',
-    createdAt: '2026-02-05',
-    assignedPecMemberIds: ['pec-2'],
-    pecFeedback: [],
-  },
-]
-
-const availablePecMembers: Array<PecMember> = [
-  { id: 'pec-1', name: 'Dr. Neha Sharma', expertiseArea: 'Biostatistics' },
-  {
-    id: 'pec-2',
-    name: 'Prof. Arjun Desai',
-    expertiseArea: 'Clinical Informatics',
-  },
-  { id: 'pec-3', name: 'Dr. Ravi Kulkarni', expertiseArea: 'Epidemiology' },
-  {
-    id: 'pec-4',
-    name: 'Dr. Priya Nair',
-    expertiseArea: 'Medical Ethics',
-  },
-]
+// No initial proposals needed (fetched from API)
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
@@ -221,7 +125,7 @@ function StatusBadge({ status }: { status: ProposalStatus }) {
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
-type Tab = 'needs-review' | 'in-review' | 'completed'
+type Tab = 'unclaimed' | 'needs-review' | 'in-review' | 'completed'
 
 function belongsToTab(status: ProposalStatus): Tab {
   if (
@@ -235,15 +139,60 @@ function belongsToTab(status: ProposalStatus): Tab {
 }
 
 function CoordinatorDashboardPage() {
-  const [proposals, setProposals] = useState<Array<Proposal>>(initialProposals)
+  const [proposals, setProposals] = useState<Array<Proposal>>([])
+  const [unclaimed, setUnclaimed] = useState<Array<UnclaimedProposalDTO>>([])
+  const [pecMembers, setPecMembers] = useState<Array<PecMember>>([])
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [feedbackText, setFeedbackText] = useState<Record<string, string>>({})
-  const [pendingPec, setPendingPec] = useState<Record<string, Array<string>>>(
-    {},
-  )
+  const [pendingPec, setPendingPec] = useState<Record<string, Array<string>>>({})
+  const [claiming, setClaiming] = useState<string | null>(null)
+
+  const fetchUnclaimed = () => {
+    getUnclaimedProposals()
+      .then(res => setUnclaimed(res || []))
+      .catch(err => console.error("Failed to fetch unclaimed proposals", err))
+  }
+
+  const fetchAssigned = () => {
+    viewAssignedProposals()
+      .then(res => {
+        const mapped: Proposal[] = (res || []).map(dto => ({
+          id: dto.proposalId,
+          title: dto.title,
+          abstractText: dto.abstractText,
+          status: dto.status as ProposalStatus,
+          version: dto.currentVersion,
+          piName: "N/A", // We'll add this to DTO later
+          createdAt: new Date(dto.assignedAt).toLocaleDateString(),
+          assignedPecMemberIds: dto.assignedPecMemberIds || [],
+          pecFeedback: []
+        }))
+        setProposals(mapped)
+      })
+      .catch(err => console.error("Failed to fetch assigned proposals", err))
+  }
+
+  const fetchPecMembers = () => {
+    getAllPecMembers()
+      .then((res: PecMemberDTO[]) => {
+        const mapped: PecMember[] = (res || []).map((dto: PecMemberDTO) => ({
+          id: dto.pecMemberId,
+          name: dto.name,
+          expertiseArea: dto.expertiseArea,
+        }))
+        setPecMembers(mapped)
+      })
+      .catch((err: any) => console.error('Failed to fetch PEC members', err))
+  }
+
+  useEffect(() => {
+    fetchUnclaimed()
+    fetchAssigned()
+    fetchPecMembers()
+  }, [])
 
   /* ---- derived ---- */
-  const grouped: Record<Tab, Array<Proposal>> = {
+  const grouped: Record<Exclude<Tab, 'unclaimed'>, Array<Proposal>> = {
     'needs-review': proposals.filter(
       (p) => belongsToTab(p.status) === 'needs-review',
     ),
@@ -277,26 +226,29 @@ function CoordinatorDashboardPage() {
     setPendingPec((prev) => ({ ...prev, [proposalId]: next }))
   }
 
-  function savePecAssignments(proposalId: string) {
+  async function savePecAssignments(proposalId: string) {
     const selections = pendingPec[proposalId]
+    if (!selections || selections.length === 0) return
 
-    setProposals((prev) =>
-      prev.map((p) => {
-        if (p.id !== proposalId) return p
-        const newStatus: ProposalStatus =
-          selections.length > 0 && p.status === 'UNDER_COORDINATOR_REVIEW'
-            ? 'UNDER_PEC_REVIEW'
-            : p.status
-        return { ...p, assignedPecMemberIds: selections, status: newStatus }
-      }),
-    )
-    setPendingPec((prev) => {
-      const next = { ...prev }
-      delete next[proposalId]
-      return next
-    })
-    /* collapse the card since it will move tabs */
-    setExpandedId(null)
+    try {
+      const res = await assignPECMembers({
+        proposalId,
+        pecMemberIds: selections,
+      })
+
+      fetchAssigned()
+
+      setPendingPec((prev) => {
+        const next = { ...prev }
+        delete next[proposalId]
+        return next
+      })
+      /* collapse the card since it will move tabs */
+      setExpandedId(null)
+      toast.success(res.message)
+    } catch (err: any) {
+      toast.error(`Error assigning PEC members: ${err.message}`)
+    }
   }
 
   function handleDecision(
@@ -329,6 +281,54 @@ function CoordinatorDashboardPage() {
   const isTerminal = (status: ProposalStatus) =>
     status === 'COORDINATOR_APPROVED' || status === 'REJECTED'
 
+  const handleClaimProposal = async (proposalId: string) => {
+    setClaiming(proposalId)
+    try {
+      const res = await claimProposal({ proposalId })
+      fetchUnclaimed()
+      fetchAssigned()
+      toast.success(res.message)
+    } catch (err: any) {
+      toast.error(`Error claiming proposal: ${err.message}`)
+    } finally {
+      setClaiming(null)
+    }
+  }
+
+  function renderUnclaimedList(items: Array<UnclaimedProposalDTO>) {
+    if (items.length === 0) {
+      return (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          No unclaimed proposals currently.
+        </p>
+      )
+    }
+
+    return (
+      <div className="space-y-3">
+        {items.map((proposal) => (
+          <div key={proposal.proposalId} className="rounded-lg border p-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium leading-snug font-mono">
+                Proposal ID: {proposal.proposalId}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                PI ID: {proposal.piId} · v{proposal.currentVersion} · {new Date(proposal.createdAt).toLocaleDateString()}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              onClick={() => handleClaimProposal(proposal.proposalId)}
+              disabled={claiming === proposal.proposalId}
+            >
+              {claiming === proposal.proposalId ? 'Claiming...' : 'Claim Proposal'}
+            </Button>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
   function renderProposalList(items: Array<Proposal>) {
     if (items.length === 0) {
       return (
@@ -347,6 +347,7 @@ function CoordinatorDashboardPage() {
             proposal.assignedPecMemberIds,
           )
           const hasPendingPecChanges = proposal.id in pendingPec
+          const isReadOnlyAssignment = proposal.status !== 'UNDER_COORDINATOR_REVIEW'
           const terminal = isTerminal(proposal.status)
 
           return (
@@ -393,21 +394,20 @@ function CoordinatorDashboardPage() {
                       Delegate PEC Members
                     </p>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      {availablePecMembers.map((member) => {
+                      {pecMembers.map((member) => {
                         const checked = pecSelections.includes(member.id)
                         return (
                           <label
                             key={member.id}
-                            className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${
-                              checked
-                                ? 'border-primary bg-primary/5'
-                                : 'hover:bg-muted/50'
-                            } ${terminal ? 'pointer-events-none opacity-60' : ''}`}
+                            className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${checked
+                              ? 'border-primary bg-primary/5'
+                              : 'hover:bg-muted/50'
+                              } ${isReadOnlyAssignment ? 'pointer-events-none opacity-60' : ''}`}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
-                              disabled={terminal}
+                              disabled={isReadOnlyAssignment}
                               onChange={() =>
                                 togglePecMember(
                                   proposal.id,
@@ -425,7 +425,7 @@ function CoordinatorDashboardPage() {
                         )
                       })}
                     </div>
-                    {hasPendingPecChanges && (
+                    {hasPendingPecChanges && !isReadOnlyAssignment && (
                       <Button
                         size="sm"
                         onClick={() => savePecAssignments(proposal.id)}
@@ -549,10 +549,13 @@ function CoordinatorDashboardPage() {
         </CardHeader>
         <CardContent>
           <Tabs
-            defaultValue="needs-review"
+            defaultValue="unclaimed"
             onValueChange={() => setExpandedId(null)}
           >
             <TabsList>
+              <TabsTrigger value="unclaimed">
+                Unclaimed ({unclaimed.length || 0})
+              </TabsTrigger>
               <TabsTrigger value="needs-review">
                 Needs Review ({grouped['needs-review'].length})
               </TabsTrigger>
@@ -563,6 +566,9 @@ function CoordinatorDashboardPage() {
                 Completed ({grouped.completed.length})
               </TabsTrigger>
             </TabsList>
+            <TabsContent value="unclaimed">
+              {renderUnclaimedList(unclaimed)}
+            </TabsContent>
             <TabsContent value="needs-review">
               {renderProposalList(grouped['needs-review'])}
             </TabsContent>

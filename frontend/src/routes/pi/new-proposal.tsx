@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { toast } from 'sonner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+
+import { uploadProposal } from '@/lib/api/pi'
 
 const proposalSchema = z.object({
   title: z.string().min(2, 'Project title is required.'),
@@ -28,8 +30,6 @@ export const Route = createFileRoute('/pi/new-proposal')({
 })
 
 function PiNewProposalPage() {
-  const [message, setMessage] = useState<string | null>(null)
-
   const {
     register,
     handleSubmit,
@@ -45,10 +45,17 @@ function PiNewProposalPage() {
     },
   })
 
-  const onSubmit = (values: ProposalFormValues) => {
-    void values
-    setMessage('Dummy submit successful. Proposal captured locally only.')
-    reset()
+  const onSubmit = async (values: ProposalFormValues) => {
+    try {
+      const response = await uploadProposal({
+        title: values.title,
+        abstractText: values.description,
+      })
+      toast.success(response.message)
+      reset()
+    } catch (error: any) {
+      toast.error(error.message)
+    }
   }
 
   return (
@@ -110,10 +117,6 @@ function PiNewProposalPage() {
                 </p>
               ) : null}
             </div>
-
-            {message ? (
-              <p className="text-sm text-muted-foreground">{message}</p>
-            ) : null}
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               Submit Proposal

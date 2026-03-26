@@ -21,6 +21,7 @@ import { Route as PiIndexRouteImport } from './routes/pi/index'
 import { Route as PecIndexRouteImport } from './routes/pec/index'
 import { Route as CoordinatorIndexRouteImport } from './routes/coordinator/index'
 import { Route as PiNewProposalRouteImport } from './routes/pi/new-proposal'
+import { Route as PiProposalIdRouteImport } from './routes/pi/$proposalId'
 
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
   id: '/unauthorized',
@@ -82,6 +83,11 @@ const PiNewProposalRoute = PiNewProposalRouteImport.update({
   path: '/new-proposal',
   getParentRoute: () => PiRouteRoute,
 } as any)
+const PiProposalIdRoute = PiProposalIdRouteImport.update({
+  id: '/$proposalId',
+  path: '/$proposalId',
+  getParentRoute: () => PiRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/pi/$proposalId': typeof PiProposalIdRoute
   '/pi/new-proposal': typeof PiNewProposalRoute
   '/coordinator/': typeof CoordinatorIndexRoute
   '/pec/': typeof PecIndexRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/pi/$proposalId': typeof PiProposalIdRoute
   '/pi/new-proposal': typeof PiNewProposalRoute
   '/coordinator': typeof CoordinatorIndexRoute
   '/pec': typeof PecIndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/pi/$proposalId': typeof PiProposalIdRoute
   '/pi/new-proposal': typeof PiNewProposalRoute
   '/coordinator/': typeof CoordinatorIndexRoute
   '/pec/': typeof PecIndexRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/unauthorized'
+    | '/pi/$proposalId'
     | '/pi/new-proposal'
     | '/coordinator/'
     | '/pec/'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/unauthorized'
+    | '/pi/$proposalId'
     | '/pi/new-proposal'
     | '/coordinator'
     | '/pec'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/unauthorized'
+    | '/pi/$proposalId'
     | '/pi/new-proposal'
     | '/coordinator/'
     | '/pec/'
@@ -262,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PiNewProposalRouteImport
       parentRoute: typeof PiRouteRoute
     }
+    '/pi/$proposalId': {
+      id: '/pi/$proposalId'
+      path: '/$proposalId'
+      fullPath: '/pi/$proposalId'
+      preLoaderRoute: typeof PiProposalIdRouteImport
+      parentRoute: typeof PiRouteRoute
+    }
   }
 }
 
@@ -289,11 +308,13 @@ const PecRouteRouteWithChildren = PecRouteRoute._addFileChildren(
 )
 
 interface PiRouteRouteChildren {
+  PiProposalIdRoute: typeof PiProposalIdRoute
   PiNewProposalRoute: typeof PiNewProposalRoute
   PiIndexRoute: typeof PiIndexRoute
 }
 
 const PiRouteRouteChildren: PiRouteRouteChildren = {
+  PiProposalIdRoute: PiProposalIdRoute,
   PiNewProposalRoute: PiNewProposalRoute,
   PiIndexRoute: PiIndexRoute,
 }

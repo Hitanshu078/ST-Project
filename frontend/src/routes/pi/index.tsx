@@ -1,5 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
+import { viewProposals } from '@/lib/api/pi'
+import type { ProposalData } from '@/lib/api/DTO/PI/viewProposals/ProposalData'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -31,18 +33,20 @@ function PiDashboardPage() {
     },
   ]
 
-  const pendingProposals = [
-    {
-      id: 'pp-1',
-      title: 'Diabetic Retinopathy Screening',
-      status: 'Pending Coordinator',
-    },
-    {
-      id: 'pp-2',
-      title: 'Cardiac Readmission Forecasting',
-      status: 'Pending PEC Review',
-    },
-  ]
+  const [realProposals, setRealProposals] = useState<ProposalData[]>([])
+  const [loadingProposals, setLoadingProposals] = useState(true)
+
+  useEffect(() => {
+    viewProposals()
+      .then((res) => {
+        setRealProposals(res.proposals)
+        setLoadingProposals(false)
+      })
+      .catch((err) => {
+        console.error('Failed to load proposals', err)
+        setLoadingProposals(false)
+      })
+  }, [])
 
   const datasets = [
     {
@@ -103,14 +107,29 @@ function PiDashboardPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {pendingProposals.map((proposal) => (
-              <div key={proposal.id} className="rounded-md border p-3">
-                <p className="text-sm font-medium">{proposal.title}</p>
-                <p className="text-xs text-muted-foreground">
-                  {proposal.status}
-                </p>
-              </div>
-            ))}
+            {loadingProposals ? (
+              <p className="text-sm text-muted-foreground">Loading proposals...</p>
+            ) : realProposals.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No proposals found.</p>
+            ) : (
+              realProposals.map((proposal) => (
+                <div key={proposal.proposalId} className="rounded-md border p-3">
+                  <Link 
+                    to="/pi/$proposalId" 
+                    params={{ proposalId: String(proposal.proposalId) }}
+                    className="text-sm font-medium hover:underline text-primary"
+                  >
+                    View Proposal Details {proposal.proposalId.slice(0, 8)}... (v{proposal.currentVersion})
+                  </Link>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Status: {proposal.status}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Created: {new Date(proposal.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
       </div>
