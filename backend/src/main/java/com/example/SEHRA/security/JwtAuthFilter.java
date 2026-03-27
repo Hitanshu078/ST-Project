@@ -55,8 +55,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         if ("test-coordinator-token".equals(token)) {
-            // Using a dummy coordinator UUID (restored for visibility of all test assignments)
+            // Coordinator 1
             UUID dummyUserId = UUID.fromString("44444444-4444-4444-4444-444444444444");
+            SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_COORDINATOR");
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    dummyUserId, null, List.of(authority));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if ("test-coordinator-2-token".equals(token)) {
+            // Coordinator 2
+            UUID dummyUserId = UUID.fromString("22222222-2222-2222-2222-222222222222");
             SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_COORDINATOR");
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                     dummyUserId, null, List.of(authority));

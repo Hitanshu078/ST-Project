@@ -21,6 +21,10 @@ public interface ProposalCoordinatorAssignmentRepository extends JpaRepository<P
             ORDER BY pca.assignedAt DESC
             """)
     List<ProposalCoordinatorAssignment> findByCoordinatorId(@Param("coordinatorId") UUID coordinatorId);
+    
+    boolean existsByProposalId(UUID proposalId);
+    
+    boolean existsByProposalIdAndCoordinatorId(UUID proposalId, UUID coordinatorId);
 
     // using the save() to create a new assignment
 

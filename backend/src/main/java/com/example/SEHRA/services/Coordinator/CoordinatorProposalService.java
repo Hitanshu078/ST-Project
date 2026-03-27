@@ -37,25 +37,34 @@ public class CoordinatorProposalService {
 
     @Transactional
     public void claimProposal(UUID proposalId, UUID coordinatorId) {
+        // 1. Check if already claimed (defensive)
+        if (assignmentRepo.existsByProposalId(proposalId)) {
+            throw new IllegalStateException("Proposal " + proposalId + " is already claimed by another coordinator.");
+        }
+
         // Fetch the proposal to get its current version
         Proposals currentProposal = proposalRepo.findById(proposalId)
                 .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
 
-        // 1. Create assignment
+        // 2. Create assignment
         ProposalCoordinatorAssignment assignment = ProposalCoordinatorAssignment.builder()
             .proposalId(proposalId)
             .coordinatorId(coordinatorId)
             .build();
         
-        // If this violates unique constraint, DB throws DataIntegrityViolationException (Bubbles to Handler!)
         assignmentRepo.save(assignment);
         
-        // 2. Update status to UNDER_COORDINATOR_REVIEW for the LATEST version, not version 1!
+        // 3. Update status
         int rowsUpdated = versionRepo.updateStatus(proposalId, currentProposal.getCurrentVersion(), ProposalStatus.UNDER_COORDINATOR_REVIEW);
         
         if (rowsUpdated == 0) {
             throw new RuntimeException("Proposal version not found: " + proposalId);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isProposalClaimedBy(UUID proposalId, UUID coordinatorId) {
+        return assignmentRepo.existsByProposalIdAndCoordinatorId(proposalId, coordinatorId);
     }
     
     @Transactional(readOnly = true)
@@ -77,11 +86,16 @@ public class CoordinatorProposalService {
 
     @Transactional
     public void recordCoordinatorDecision(UUID proposalId, UUID coordinatorId, ReviewDecision decision, String remarks) {
-        // 1. Fetch current proposal
+        // 1. STRICT OWNERSHIP CHECK
+        if (!isProposalClaimedBy(proposalId, coordinatorId)) {
+            throw new IllegalStateException("Unauthorized: This proposal is not claimed by you.");
+        }
+
+        // 2. Fetch current proposal
         Proposals proposal = proposalRepo.findById(proposalId)
                 .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
         
-        // 2. Map decision to status
+        // 3. Map decision to status
         ProposalStatus nextStatus;
         switch (decision) {
             case APPROVE -> nextStatus = ProposalStatus.COORDINATOR_APPROVED;
@@ -90,14 +104,11 @@ public class CoordinatorProposalService {
             default -> throw new IllegalArgumentException("Unknown decision: " + decision);
         }
         
-        // 3. Update status for the latest version
+        // 4. Update status for the latest version
         int rowsUpdated = versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
         
         if (rowsUpdated == 0) {
             throw new RuntimeException("Failed to update proposal status for v" + proposal.getCurrentVersion());
         }
-
-        // 4. (Extension) In a real system, we might save the 'remarks' to a Review table here.
-        // For now, we are focusing on state transitions.
     }
 }

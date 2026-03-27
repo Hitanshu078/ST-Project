@@ -1,4 +1,5 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Loader2 } from 'lucide-react'
 
 import { uploadProposal } from '@/lib/api/pi'
 
@@ -30,6 +32,9 @@ export const Route = createFileRoute('/pi/new-proposal')({
 })
 
 function PiNewProposalPage() {
+  const navigate = useNavigate()
+  const [isRedirecting, setIsRedirecting] = useState(false)
+  
   const {
     register,
     handleSubmit,
@@ -45,6 +50,8 @@ function PiNewProposalPage() {
     },
   })
 
+  const isLoading = isSubmitting || isRedirecting
+
   const onSubmit = async (values: ProposalFormValues) => {
     try {
       const response = await uploadProposal({
@@ -53,13 +60,28 @@ function PiNewProposalPage() {
       })
       toast.success(response.message)
       reset()
+      
+      // Start redirecting state to keep spinner visible
+      setIsRedirecting(true)
+      
+      // Navigate back to dashboard after a short delay
+      setTimeout(() => {
+        navigate({ to: '/pi' })
+      }, 1500)
+      
     } catch (error: any) {
       toast.error(error.message)
     }
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8">
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 space-y-4">
+      <Link 
+        to="/pi" 
+        className="text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-2 transition-colors"
+      >
+        <span className="text-lg">←</span> Back to Dashboard
+      </Link>
       <Card>
         <CardHeader>
           <CardTitle>New Project Proposal</CardTitle>
@@ -118,8 +140,15 @@ function PiNewProposalPage() {
               ) : null}
             </div>
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              Submit Proposal
+            <Button type="submit" className="w-full shadow-lg" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {isRedirecting ? 'Redirecting to Dashboard...' : 'Submitting Proposal...'}
+                </>
+              ) : (
+                'Submit Proposal'
+              )}
             </Button>
           </form>
         </CardContent>

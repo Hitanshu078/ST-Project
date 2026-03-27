@@ -87,10 +87,15 @@ public class PIProposalService {
                     .map(v -> v.getStatus().name())
                     .orElse("UNKNOWN");
 
+            String title = latestVersion
+                    .map(v -> v.getTitle())
+                    .orElse("No Title Found");
+
             response.add(
                     new ProposalData(
                             proposal.getId(),
                             proposal.getCurrentVersion(),
+                            title,
                             status,
                             proposal.getCreatedAt().toString()
                     )
