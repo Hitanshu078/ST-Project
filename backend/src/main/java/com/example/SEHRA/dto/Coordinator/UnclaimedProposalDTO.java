@@ -17,6 +17,8 @@ import java.util.UUID;
 public class UnclaimedProposalDTO {
     private UUID proposalId;
     private UUID piId;
+    private String title;
+    private String abstractText;
     private Integer currentVersion;
     private LocalDateTime createdAt;
 }

@@ -50,9 +50,14 @@ public class CoordinatorController {
         List<Proposals> proposals = proposalService.getUnclaimedProposals();
         List<UnclaimedProposalDTO> response = new ArrayList<>();
         for (Proposals p : proposals) {
+            // Fetch metadata from the latest version
+            ProposalVersions v = proposalService.getLatestVersion(p.getId(), p.getCurrentVersion());
+
             UnclaimedProposalDTO dto = UnclaimedProposalDTO.builder()
                     .proposalId(p.getId())
                     .piId(p.getPiId())
+                    .title(v.getTitle())
+                    .abstractText(v.getAbstractText())
                     .currentVersion(p.getCurrentVersion())
                     .createdAt(p.getCreatedAt())
                     .build();

@@ -179,7 +179,7 @@ function CoordinatorDashboardPage() {
           abstractText: dto.abstractText,
           status: dto.status as ProposalStatus,
           version: dto.currentVersion,
-          piName: "N/A", 
+          piName: "N/A",
           createdAt: new Date(dto.assignedAt).toLocaleDateString(),
           assignedPecMemberIds: dto.assignedPecMemberIds || [],
           pecFeedbacks: dto.pecFeedbacks || []
@@ -282,10 +282,10 @@ function CoordinatorDashboardPage() {
       else res = await requestRevision(data)
 
       toast.success(res.message)
-      
+
       // Refresh both lists to ensure consistent state
-      fetchAssigned() 
-      
+      fetchAssigned()
+
       // Clear feedback and collapse
       setFeedbackText((prev) => {
         const next = { ...prev }
@@ -328,25 +328,55 @@ function CoordinatorDashboardPage() {
 
     return (
       <div className="space-y-3">
-        {items.map((proposal) => (
-          <div key={proposal.proposalId} className="rounded-lg border p-4 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium leading-snug font-mono">
-                Proposal ID: {proposal.proposalId}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                PI ID: {proposal.piId} · v{proposal.currentVersion} · {new Date(proposal.createdAt).toLocaleDateString()}
-              </p>
+        {items.map((proposal) => {
+          const isExpanded = expandedId === proposal.proposalId
+          return (
+            <div key={proposal.proposalId} className="rounded-lg border">
+              <div className="flex w-full items-center justify-between gap-4 p-4">
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(proposal.proposalId)}
+                  className="flex-1 text-left space-y-1"
+                >
+                  <p className="text-sm font-medium leading-snug">
+                    {proposal.title}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    PI ID: {proposal.piId.substring(0, 8)}... · v{proposal.currentVersion} · {new Date(proposal.createdAt).toLocaleDateString()}
+                  </p>
+                </button>
+                <div className="flex items-center gap-3">
+                  <span className="text-muted-foreground text-xs">
+                    {isExpanded ? '▲' : '▼'}
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={() => handleClaimProposal(proposal.proposalId)}
+                    disabled={claiming === proposal.proposalId}
+                  >
+                    {claiming === proposal.proposalId ? 'Claiming...' : 'Claim Proposal'}
+                  </Button>
+                </div>
+              </div>
+
+              {isExpanded && (
+                <div className="border-t px-4 pb-4 pt-3 space-y-3">
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      Abstract
+                    </p>
+                    <p className="text-sm leading-relaxed text-foreground/90">
+                      {proposal.abstractText}
+                    </p>
+                  </div>
+                  <div className="pt-2 border-t text-[10px] text-muted-foreground font-mono">
+                    Proposal ID: {proposal.proposalId}
+                  </div>
+                </div>
+              )}
             </div>
-            <Button
-              size="sm"
-              onClick={() => handleClaimProposal(proposal.proposalId)}
-              disabled={claiming === proposal.proposalId}
-            >
-              {claiming === proposal.proposalId ? 'Claiming...' : 'Claim Proposal'}
-            </Button>
-          </div>
-        ))}
+          )
+        })}
       </div>
     )
   }
@@ -473,25 +503,24 @@ function CoordinatorDashboardPage() {
                           >
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
-                                <div 
-                                  className={`h-2.5 w-2.5 rounded-full ${
-                                    fb.decision === 'APPROVE' ? 'bg-green-500' : 
-                                    fb.decision === 'REJECT' ? 'bg-red-500' : 'bg-slate-300'
-                                  }`} 
+                                <div
+                                  className={`h-2.5 w-2.5 rounded-full ${fb.decision === 'APPROVE' ? 'bg-green-500' :
+                                      fb.decision === 'REJECT' ? 'bg-red-500' : 'bg-slate-300'
+                                    }`}
                                 />
                                 <span className="text-sm font-semibold">{fb.pecMemberName}</span>
                               </div>
                               <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                                {fb.decision === 'APPROVE' ? 'Accepted' : 
-                                 fb.decision === 'REJECT' ? 'Declined' : 'Pending'}
+                                {fb.decision === 'APPROVE' ? 'Accepted' :
+                                  fb.decision === 'REJECT' ? 'Declined' : 'Pending'}
                               </span>
                             </div>
                             {fb.remarks ? (
-                                <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted">
-                                    "{fb.remarks}"
-                                </p>
+                              <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted">
+                                "{fb.remarks}"
+                              </p>
                             ) : (
-                                <p className="text-xs text-muted-foreground/50 italic">Waiting for feedback...</p>
+                              <p className="text-xs text-muted-foreground/50 italic">Waiting for feedback...</p>
                             )}
                           </div>
                         ))}
