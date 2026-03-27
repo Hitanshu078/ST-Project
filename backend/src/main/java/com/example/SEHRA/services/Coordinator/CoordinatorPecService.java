@@ -52,10 +52,12 @@ public class CoordinatorPecService {
         ProposalVersions version = versionRepo.findByProposalIdAndVersion(proposalId, currentVersion)
             .orElseThrow(() -> new RuntimeException("Proposal version not found: " + proposalId + ", v" + currentVersion));
         
-        // 3. Check if status is UNDER_COORDINATOR_REVIEW
-        if (version.getStatus() != ProposalStatus.UNDER_COORDINATOR_REVIEW) {
+        // 3. Check if status allows PEC delegation
+        if (version.getStatus() != ProposalStatus.UNDER_COORDINATOR_REVIEW &&
+            version.getStatus() != ProposalStatus.RESUBMITTED &&
+            version.getStatus() != ProposalStatus.SUBMITTED) {
             throw new IllegalStateException(
-                "Cannot assign PEC members - proposal must be UNDER_COORDINATOR_REVIEW."
+                "Cannot assign PEC members - proposal must be in an active review state (UNDER_COORDINATOR_REVIEW, RESUBMITTED, or SUBMITTED)."
             );
         }
         

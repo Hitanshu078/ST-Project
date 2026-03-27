@@ -1,3 +1,5 @@
+import type { PecFeedbackData } from './PecFeedbackData'
+
 export interface AssignedProposalDTO {
   assignmentId: string
   proposalId: string
@@ -7,5 +9,6 @@ export interface AssignedProposalDTO {
   status: string
   currentVersion: number
   assignedPecMemberIds: string[]
+  pecFeedbacks: PecFeedbackData[]
   assignedAt: string
 }

@@ -4,6 +4,7 @@ import com.example.SEHRA.constants.ApiEndpoints.PecEndpoints;
 
 import com.example.SEHRA.dto.Pec.getProposalDetails.getProposalDetailsResponse;
 import com.example.SEHRA.dto.Pec.submitReview.SubmitReviewRequest;
+import com.example.SEHRA.dto.Pec.submitReview.SubmitReviewResponse;
 import com.example.SEHRA.dto.Pec.viewAssignedProposals.ViewAssignedProposalsResponse;
 import com.example.SEHRA.dto.Pec.viewAssignedProposals.AssignedProposalDetailsData;
 import com.example.SEHRA.dto.Pec.ProposalDetailsRequestDTO;
@@ -40,7 +41,7 @@ public class PecController {
     }
 
     @PostMapping(PecEndpoints.SUBMIT_REVIEW)
-    public ResponseEntity<String> submitReview(
+    public ResponseEntity<SubmitReviewResponse> submitReview(
             @Valid @RequestBody SubmitReviewRequest request,
             @AuthenticationPrincipal UUID currentPecId) {
             
@@ -59,24 +60,14 @@ public class PecController {
                 request.getRemarks()
         );
 
-        return ResponseEntity.ok("Review submitted successfully");
+        return ResponseEntity.ok(new SubmitReviewResponse("Review submitted successfully"));
     }
 
-    @PostMapping(PecEndpoints.VIEW_ASSIGNED_PROPOSALS)
+    @GetMapping(PecEndpoints.VIEW_ASSIGNED_PROPOSALS)
     public ResponseEntity<List<AssignedProposalDetailsData>> viewAssignedProposals(
             @AuthenticationPrincipal UUID currentPecId) {
             
-        List<AssignedProposalDetailsData> response = proposalService.getAssignedProposals(currentPecId);
-        // List<AssignedProposalDetailsData> response = new ArrayList<>();
-        
-        // for (ProposalPecAssignment assignment : assignments) {
-        //     response.add(AssignedProposalDetailsData.builder()
-        //             .assignmentId(assignment.getId())
-        //             .proposalId(assignment.getProposalId())
-        //             .pecMemberId(assignment.getPecMemberId())
-        //             .assignedAt(assignment.getAssignedAt())
-        //             .build());
-        // }
+        List<AssignedProposalDetailsData> response = proposalService.viewAssignedProposals(currentPecId);
         return ResponseEntity.ok(response);
     }
 

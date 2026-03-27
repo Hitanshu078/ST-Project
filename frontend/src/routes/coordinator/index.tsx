@@ -35,12 +35,12 @@ type ProposalStatus =
   | 'DTA_SIGNED'
   | 'DATA_ACCESS_GRANTED'
 
-type ReviewDecision = 'APPROVE' | 'REJECT' | 'REVISION'
 
 interface PecFeedback {
+  pecMemberId: string
   pecMemberName: string
-  decision: ReviewDecision
-  remarks: string
+  decision: 'APPROVE' | 'REJECT' | null
+  remarks: string | null
 }
 
 interface Proposal {
@@ -52,7 +52,7 @@ interface Proposal {
   status: ProposalStatus
   createdAt: string
   assignedPecMemberIds: Array<string>
-  pecFeedback: Array<PecFeedback>
+  pecFeedbacks: Array<PecFeedback>
 }
 
 interface PecMember {
@@ -121,14 +121,6 @@ const statusConfig: Record<
   },
 }
 
-const decisionConfig: Record<
-  ReviewDecision,
-  { label: string; className: string }
-> = {
-  APPROVE: { label: 'Approved', className: 'text-green-700' },
-  REJECT: { label: 'Rejected', className: 'text-red-700' },
-  REVISION: { label: 'Revision Needed', className: 'text-orange-700' },
-}
 
 function StatusBadge({ status }: { status: ProposalStatus }) {
   const config = statusConfig[status] || {
@@ -187,10 +179,10 @@ function CoordinatorDashboardPage() {
           abstractText: dto.abstractText,
           status: dto.status as ProposalStatus,
           version: dto.currentVersion,
-          piName: "N/A", // We'll add this to DTO later
+          piName: "N/A", 
           createdAt: new Date(dto.assignedAt).toLocaleDateString(),
           assignedPecMemberIds: dto.assignedPecMemberIds || [],
-          pecFeedback: []
+          pecFeedbacks: dto.pecFeedbacks || []
         }))
         setProposals(mapped)
       })
@@ -468,35 +460,41 @@ function CoordinatorDashboardPage() {
                   </div>
 
                   {/* ---- PEC feedback ---- */}
-                  {proposal.pecFeedback.length > 0 && (
-                    <div className="space-y-2">
+                  {proposal.pecFeedbacks.length > 0 && (
+                    <div className="space-y-3">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        PEC Feedback
+                        PEC Member Reviews
                       </p>
-                      <div className="space-y-2">
-                        {proposal.pecFeedback.map((fb, idx) => {
-                          const dc = decisionConfig[fb.decision]
-                          return (
-                            <div
-                              key={idx}
-                              className="rounded-md border bg-muted/30 p-3 space-y-1"
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium">
-                                  {fb.pecMemberName}
-                                </span>
-                                <span
-                                  className={`text-xs font-semibold ${dc.className}`}
-                                >
-                                  {dc.label}
-                                </span>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {proposal.pecFeedbacks.map((fb) => (
+                          <div
+                            key={fb.pecMemberId}
+                            className="rounded-lg border bg-muted/20 p-3 space-y-2"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <div 
+                                  className={`h-2.5 w-2.5 rounded-full ${
+                                    fb.decision === 'APPROVE' ? 'bg-green-500' : 
+                                    fb.decision === 'REJECT' ? 'bg-red-500' : 'bg-slate-300'
+                                  }`} 
+                                />
+                                <span className="text-sm font-semibold">{fb.pecMemberName}</span>
                               </div>
-                              <p className="text-sm text-muted-foreground">
-                                {fb.remarks}
-                              </p>
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                {fb.decision === 'APPROVE' ? 'Accepted' : 
+                                 fb.decision === 'REJECT' ? 'Declined' : 'Pending'}
+                              </span>
                             </div>
-                          )
-                        })}
+                            {fb.remarks ? (
+                                <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted">
+                                    "{fb.remarks}"
+                                </p>
+                            ) : (
+                                <p className="text-xs text-muted-foreground/50 italic">Waiting for feedback...</p>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     </div>
                   )}
@@ -530,33 +528,32 @@ function CoordinatorDashboardPage() {
                           className="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         />
                         <div className="flex flex-wrap gap-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() =>
-                              handleDecision(proposal.id, 'APPROVE')
-                            }
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() =>
-                              handleDecision(proposal.id, 'REVISION')
-                            }
-                          >
-                            Request Revision
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() =>
-                              handleDecision(proposal.id, 'REJECT')
-                            }
-                          >
-                            Reject
-                          </Button>
+                          {proposal.status === 'UNDER_PEC_REVIEW' ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() => handleDecision(proposal.id, 'APPROVE')}
+                              >
+                                Approve
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                onClick={() => handleDecision(proposal.id, 'REJECT')}
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleDecision(proposal.id, 'REVISION')}
+                            >
+                              Request Revision
+                            </Button>
+                          )}
                         </div>
                       </>
                     )}

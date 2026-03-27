@@ -3,7 +3,12 @@ export const apiClient = async <T>(
   options: RequestInit = {}
 ): Promise<T> => {
   // Dynamically select the token based on the endpoint!
-  const token = endpoint.startsWith('/coordinator') ? 'test-coordinator-token' : 'test-pi-token'
+  let token = 'test-pi-token'
+  if (endpoint.startsWith('/coordinator')) {
+    token = 'test-coordinator-token'
+  } else if (endpoint.startsWith('/pec')) {
+    token = 'test-pec-token'
+  }
 
   const headers = new Headers(options.headers)
   headers.set('Content-Type', 'application/json')

@@ -5,8 +5,11 @@ import com.example.SEHRA.dto.Coordinator.*;
 import com.example.SEHRA.entities.*;
 import com.example.SEHRA.services.Coordinator.CoordinatorPecService;
 import com.example.SEHRA.services.Coordinator.CoordinatorProposalService;
+import com.example.SEHRA.repositories.PecMemberRepository;
 import com.example.SEHRA.repositories.ProposalRepository;
+import com.example.SEHRA.repositories.ProposalReviewRepository;
 import com.example.SEHRA.repositories.ProposalVersionsRepository;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,14 +26,18 @@ public class CoordinatorController {
 
     private final CoordinatorProposalService proposalService;
     private final CoordinatorPecService pecService;
+    private final PecMemberRepository pecMemberRepository;
+    private final ProposalReviewRepository reviewRepository;
 
     public CoordinatorController(
             CoordinatorProposalService proposalService,
             CoordinatorPecService pecService,
-            ProposalRepository proposalRepo,
-            ProposalVersionsRepository versionRepo) {
+            PecMemberRepository pecMemberRepository,
+            ProposalReviewRepository reviewRepository) {
         this.proposalService = proposalService;
         this.pecService = pecService;
+        this.pecMemberRepository = pecMemberRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     /**
@@ -97,8 +104,29 @@ public class CoordinatorController {
 
                 // Fetch existing PEC assignments for this proposal
                 List<ProposalPecAssignment> pecAssignments = pecService.getPecAssignmentsForProposal(a.getProposalId());
-                List<UUID> pecMemberIds = pecAssignments.stream()
-                        .map(ProposalPecAssignment::getPecMemberId)
+                // Fetch detailed feedback for each PEC assignment
+                List<PecFeedbackData> feedbacks = new ArrayList<>();
+                for (ProposalPecAssignment ppa : pecAssignments) {
+                    String name = pecMemberRepository.findById(ppa.getPecMemberId())
+                            .map(PecMember::getName)
+                            .orElse("Unknown");
+
+                    Optional<ProposalReviews> review = reviewRepository.findByProposalIdAndVersionAndReviewerId(
+                            a.getProposalId(),
+                            p.getCurrentVersion(),
+                            ppa.getPecMemberId()
+                    );
+
+                    feedbacks.add(PecFeedbackData.builder()
+                            .pecMemberId(ppa.getPecMemberId())
+                            .pecMemberName(name)
+                            .decision(review.map(r -> r.getDecision().name()).orElse(null))
+                            .remarks(review.map(ProposalReviews::getRemarks).orElse(null))
+                            .build());
+                }
+
+                List<UUID> pecMemberIds = feedbacks.stream()
+                        .map(PecFeedbackData::getPecMemberId)
                         .toList();
 
                 AssignedProposalDTO dto = AssignedProposalDTO.builder()
@@ -110,6 +138,7 @@ public class CoordinatorController {
                         .status(v.getStatus().name())
                         .currentVersion(p.getCurrentVersion())
                         .assignedPecMemberIds(pecMemberIds)
+                        .pecFeedbacks(feedbacks)
                         .assignedAt(a.getAssignedAt())
                         .build();
                 response.add(dto);

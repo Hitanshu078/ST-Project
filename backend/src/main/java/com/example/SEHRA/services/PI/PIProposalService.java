@@ -178,13 +178,16 @@ public class PIProposalService {
 
         int newVersionNumber = proposal.getCurrentVersion() + 1;
 
+        // Determine next status: All resubmissions return to the coordinator for review.
+        ProposalStatus nextStatus = ProposalStatus.UNDER_COORDINATOR_REVIEW;
+
         // 1️⃣ Create new version
         ProposalVersions newVersion = ProposalVersions.builder()
                 .proposalId(proposalUUID)
                 .version(newVersionNumber)
                 .title(title)
                 .abstractText(abstractText)
-                .status(ProposalStatus.RESUBMITTED)
+                .status(nextStatus)
                 .updatedAt(LocalDateTime.now())
                 .build();
 

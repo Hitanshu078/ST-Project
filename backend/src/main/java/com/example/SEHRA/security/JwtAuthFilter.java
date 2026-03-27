@@ -55,9 +55,20 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         if ("test-coordinator-token".equals(token)) {
-            // Using a dummy coordinator UUID
+            // Using a dummy coordinator UUID (restored for visibility of all test assignments)
             UUID dummyUserId = UUID.fromString("44444444-4444-4444-4444-444444444444");
             SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_COORDINATOR");
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                    dummyUserId, null, List.of(authority));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if ("test-pec-token".equals(token)) {
+            // Using a real PEC member UUID for testing
+            UUID dummyUserId = UUID.fromString("4bb1b082-6f2c-4ed2-9b85-55f55f2c5168");
+            SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_PEC");
             UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                     dummyUserId, null, List.of(authority));
             SecurityContextHolder.getContext().setAuthentication(authentication);

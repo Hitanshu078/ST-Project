@@ -23,5 +23,6 @@ public class AssignedProposalDTO {
     private String status;
     private Integer currentVersion;
     private List<UUID> assignedPecMemberIds;
+    private List<PecFeedbackData> pecFeedbacks;
     private LocalDateTime assignedAt;
 }

@@ -1,5 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { viewAssignedProposals, submitPecReview } from '@/lib/api/pec'
+import type { AssignedProposalDetailsData } from '@/lib/api/DTO/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import { toast } from 'sonner'
 import { useAuth } from '@/auth/context'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,101 +18,75 @@ export const Route = createFileRoute('/pec/')({
   component: PecDashboardPage,
 })
 
-type PecDecision = 'PENDING' | 'APPROVED' | 'REJECTED'
-
-interface AssignedProposal {
-  id: string
-  title: string
-  piName: string
-  version: number
-  assignedAt: string
-  abstractText: string
-  coordinatorComments?: string
-  pecDecision: PecDecision
-  pecFeedback?: string
-}
-
-const initialAssignedProposals: Array<AssignedProposal> = [
-  {
-    id: 'pec-prop-1',
-    title: 'Cardiac Readmission Risk Forecasting',
-    piName: 'Dr. Rohan Mehta',
-    version: 2,
-    assignedAt: '2026-02-22',
-    abstractText:
-      'A gradient-boosted model on longitudinal EHR data to estimate 30-day readmission risk and support targeted post-discharge intervention planning.',
-    coordinatorComments:
-      'Please validate generalizability across both metro and rural cohorts before final recommendation.',
-    pecDecision: 'PENDING',
-  },
-  {
-    id: 'pec-prop-2',
-    title: 'Genomic Biomarker Discovery for Lung Cancer',
-    piName: 'Dr. Kavita Joshi',
-    version: 1,
-    assignedAt: '2026-02-24',
-    abstractText:
-      'Multi-omics integration to identify biomarkers for early-stage NSCLC detection with explainable feature attribution.',
-    pecDecision: 'PENDING',
-  },
-  {
-    id: 'pec-prop-3',
-    title: 'Maternal Health Outcome Prediction Model',
-    piName: 'Dr. Fatima Khan',
-    version: 1,
-    assignedAt: '2026-02-10',
-    abstractText:
-      'Using maternal longitudinal records to predict high-risk pregnancy outcomes and enable proactive care pathways.',
-    coordinatorComments:
-      'Ethics section looked solid. Focus your review on data representativeness and confounding risk.',
-    pecDecision: 'APPROVED',
-    pecFeedback:
-      'Methodology and ethical controls are appropriate. Recommend approval for next workflow step.',
-  },
-]
-
 function PecDashboardPage() {
   const { user } = useAuth()
-  const [proposals, setProposals] = useState<Array<AssignedProposal>>(
-    initialAssignedProposals,
-  )
+  const [proposals, setProposals] = useState<Array<AssignedProposalDetailsData>>([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
-  const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>(
-    {},
-  )
+  const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({})
 
-  const pendingProposals = proposals.filter((p) => p.pecDecision === 'PENDING')
-  const reviewedProposals = proposals.filter((p) => p.pecDecision !== 'PENDING')
+  const fetchAssigned = async () => {
+    try {
+      setLoading(true)
+      const data = await viewAssignedProposals()
+      setProposals(data)
+    } catch (err: any) {
+      toast.error(`Error fetching assignments: ${err.message}`)
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  function submitDecision(
+  useEffect(() => {
+    fetchAssigned()
+  }, [])
+
+  const pendingProposals = proposals.filter((p) => !p.reviewed)
+  const reviewedProposals = proposals.filter((p) => p.reviewed)
+
+  async function handleDecision(
     proposalId: string,
-    decision: Exclude<PecDecision, 'PENDING'>,
+    version: number,
+    decision: 'APPROVE' | 'REJECT',
   ) {
-    const feedback = (feedbackDrafts[proposalId] ?? '').trim()
+    const remarks = (feedbackDrafts[proposalId] ?? '').trim()
+    if (!remarks) {
+      toast.error('Please provide some remarks for your decision.')
+      return
+    }
 
-    setProposals((prev) =>
-      prev.map((proposal) =>
-        proposal.id === proposalId
-          ? {
-              ...proposal,
-              pecDecision: decision,
-              pecFeedback: feedback,
-            }
-          : proposal,
-      ),
-    )
+    try {
+      setSubmitting(proposalId)
+      const res = await submitPecReview({
+        proposalId,
+        version,
+        decision,
+        remarks,
+      })
 
-    setFeedbackDrafts((prev) => {
-      const next = { ...prev }
-      delete next[proposalId]
-      return next
-    })
-    setExpandedId(null)
+      toast.success(res.message)
+      
+      // Refresh list from server
+      await fetchAssigned()
+
+      // Clear draft and collapse
+      setFeedbackDrafts((prev) => {
+        const next = { ...prev }
+        delete next[proposalId]
+        return next
+      })
+      setExpandedId(null)
+    } catch (err: any) {
+      toast.error(`Submission failed: ${err.message}`)
+    } finally {
+      setSubmitting(null)
+    }
   }
 
   function renderProposalItems(
-    items: Array<AssignedProposal>,
-    readonlyFeedback = false,
+    items: Array<AssignedProposalDetailsData>,
+    readonly = false,
   ) {
     if (items.length === 0) {
       return (
@@ -122,15 +99,15 @@ function PecDashboardPage() {
     return (
       <div className="space-y-3">
         {items.map((proposal) => {
-          const isExpanded = expandedId === proposal.id
+          const isExpanded = expandedId === proposal.proposalId
 
           return (
-            <div key={proposal.id} className="rounded-lg border">
+            <div key={proposal.proposalId} className="rounded-lg border">
               <button
                 type="button"
                 onClick={() =>
                   setExpandedId((prev) =>
-                    prev === proposal.id ? null : proposal.id,
+                    prev === proposal.proposalId ? null : proposal.proposalId,
                   )
                 }
                 className="flex w-full items-start justify-between gap-4 p-4 text-left hover:bg-muted/50"
@@ -140,8 +117,8 @@ function PecDashboardPage() {
                     {proposal.title}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    PI: {proposal.piName} · v{proposal.version} · Assigned{' '}
-                    {proposal.assignedAt}
+                    PI: {proposal.piName} · v{proposal.currentVersion} · Assigned{' '}
+                    {new Date(proposal.assignedAt).toLocaleDateString()}
                   </p>
                 </div>
                 <span className="text-xs text-muted-foreground">
@@ -160,28 +137,13 @@ function PecDashboardPage() {
                     </p>
                   </div>
 
-                  <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Coordinator Comments
-                    </p>
-                    {proposal.coordinatorComments ? (
-                      <p className="rounded-md border bg-muted/30 p-3 text-sm">
-                        {proposal.coordinatorComments}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        No coordinator comments yet.
-                      </p>
-                    )}
-                  </div>
-
-                  {readonlyFeedback ? (
+                  {readonly && proposal.reviewed ? (
                     <div className="space-y-1">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Your Feedback
+                        Your Feedback ({proposal.reviewerDecision})
                       </p>
                       <p className="rounded-md border bg-muted/30 p-3 text-sm">
-                        {proposal.pecFeedback || 'No feedback submitted.'}
+                        {proposal.reviewerRemarks || 'No feedback provided.'}
                       </p>
                     </div>
                   ) : (
@@ -191,34 +153,32 @@ function PecDashboardPage() {
                       </p>
                       <textarea
                         rows={3}
-                        placeholder="Add PEC feedback before submitting your decision..."
-                        value={feedbackDrafts[proposal.id] ?? ''}
-                        onChange={(event) =>
+                        placeholder="Add your review comments here..."
+                        value={feedbackDrafts[proposal.proposalId] ?? ''}
+                        onChange={(e) =>
                           setFeedbackDrafts((prev) => ({
                             ...prev,
-                            [proposal.id]: event.target.value,
+                            [proposal.proposalId]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="w-full rounded-md border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       />
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex gap-2">
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() =>
-                            submitDecision(proposal.id, 'APPROVED')
-                          }
+                          disabled={submitting === proposal.proposalId}
+                          onClick={() => handleDecision(proposal.proposalId, proposal.currentVersion, 'APPROVE')}
                         >
-                          Accept
+                          {submitting === proposal.proposalId ? 'Submitting...' : 'Accept'}
                         </Button>
                         <Button
                           size="sm"
                           variant="destructive"
-                          onClick={() =>
-                            submitDecision(proposal.id, 'REJECTED')
-                          }
+                          disabled={submitting === proposal.proposalId}
+                          onClick={() => handleDecision(proposal.proposalId, proposal.currentVersion, 'REJECT')}
                         >
-                          Reject
+                          {submitting === proposal.proposalId ? 'Submitting...' : 'Reject'}
                         </Button>
                       </div>
                     </div>
@@ -238,7 +198,7 @@ function PecDashboardPage() {
         <CardHeader>
           <CardTitle>Welcome, {user?.name ?? 'PEC Member'}</CardTitle>
           <CardDescription>
-            PEC Reviewer · Review assigned proposals and record your decision.
+            Review assigned proposals and provide your expert feedback.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -246,31 +206,30 @@ function PecDashboardPage() {
       <Card>
         <CardHeader>
           <CardTitle>Assigned Proposals</CardTitle>
-          <CardDescription>
-            View coordinator comments, add your feedback, and accept or reject
-            proposals.
-          </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs
-            defaultValue="pending"
-            onValueChange={() => setExpandedId(null)}
-          >
-            <TabsList>
-              <TabsTrigger value="pending">
-                Pending ({pendingProposals.length})
-              </TabsTrigger>
-              <TabsTrigger value="reviewed">
-                Reviewed ({reviewedProposals.length})
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="pending" className="pt-4">
-              {renderProposalItems(pendingProposals)}
-            </TabsContent>
-            <TabsContent value="reviewed" className="pt-4">
-              {renderProposalItems(reviewedProposals, true)}
-            </TabsContent>
-          </Tabs>
+          {loading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+            </div>
+          ) : (
+            <Tabs defaultValue="pending" onValueChange={() => setExpandedId(null)}>
+              <TabsList>
+                <TabsTrigger value="pending">
+                  Pending ({pendingProposals.length})
+                </TabsTrigger>
+                <TabsTrigger value="reviewed">
+                  Reviewed ({reviewedProposals.length})
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="pending" className="pt-4">
+                {renderProposalItems(pendingProposals)}
+              </TabsContent>
+              <TabsContent value="reviewed" className="pt-4">
+                {renderProposalItems(reviewedProposals, true)}
+              </TabsContent>
+            </Tabs>
+          )}
         </CardContent>
       </Card>
     </main>
