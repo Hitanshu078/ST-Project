@@ -41,6 +41,15 @@ const signupSchema = z.object({
       message: 'Password must contain at least one special character.',
     }),
   role: z.enum(ROLE_OPTIONS),
+  expertiseArea: z.string().optional()
+}).superRefine((data, ctx) => {
+  if (data.role === 'PEC' && (!data.expertiseArea || data.expertiseArea.trim() === '')) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Expertise Area is required for PEC members.',
+      path: ['expertiseArea'],
+    })
+  }
 })
 
 type SignupFormValues = z.infer<typeof signupSchema>
@@ -68,6 +77,7 @@ function SignupPage() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -76,8 +86,11 @@ function SignupPage() {
       email: '',
       password: '',
       role: 'PI',
+      expertiseArea: '',
     },
   })
+
+  const watchedRole = watch('role')
 
   useEffect(() => {
     if (!user) {
@@ -90,14 +103,15 @@ function SignupPage() {
     })
   }, [navigate, user])
 
-  const onSubmit = (values: SignupFormValues) => {
+  const onSubmit = async (values: SignupFormValues) => {
     setError(null)
 
-    const result = signup({
+    const result = await signup({
       name: values.name,
       email: values.email,
       password: values.password,
       role: values.role,
+      expertiseArea: values.expertiseArea,
     })
 
     if (!result.ok) {
@@ -168,6 +182,18 @@ function SignupPage() {
                 </p>
               ) : null}
             </div>
+
+            {watchedRole === 'PEC' && (
+              <div className="space-y-2">
+                <Label htmlFor="expertiseArea">Expertise Area</Label>
+                <Input id="expertiseArea" type="text" {...register('expertiseArea')} placeholder="e.g. Geotechnical Engineering" />
+                {errors.expertiseArea ? (
+                  <p className="text-sm text-destructive">
+                    {errors.expertiseArea.message}
+                  </p>
+                ) : null}
+              </div>
+            )}
 
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
 

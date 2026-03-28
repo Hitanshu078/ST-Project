@@ -15,6 +15,7 @@ export interface LoginInput {
 export interface SignupInput extends LoginInput {
   name: string
   role: Role
+  expertiseArea?: string
 }
 
 export const ROLE_OPTIONS: Array<Role> = ['Admin', 'Coordinator', 'PEC', 'PI']

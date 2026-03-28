@@ -80,7 +80,7 @@ const statusConfig: Record<
     className: 'bg-blue-100 text-blue-800',
   },
   UNDER_COORDINATOR_REVIEW: {
-    label: 'Under Review',
+    label: 'Coordinator Review',
     className: 'bg-yellow-100 text-yellow-800',
   },
   UNDER_PEC_REVIEW: {
@@ -505,7 +505,7 @@ function CoordinatorDashboardPage() {
                               <div className="flex items-center gap-2">
                                 <div
                                   className={`h-2.5 w-2.5 rounded-full ${fb.decision === 'APPROVE' ? 'bg-green-500' :
-                                      fb.decision === 'REJECT' ? 'bg-red-500' : 'bg-slate-300'
+                                    fb.decision === 'REJECT' ? 'bg-red-500' : 'bg-slate-300'
                                     }`}
                                 />
                                 <span className="text-sm font-semibold">{fb.pecMemberName}</span>

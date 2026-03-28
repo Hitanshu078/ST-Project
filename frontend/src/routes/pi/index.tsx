@@ -31,7 +31,7 @@ export const Route = createFileRoute('/pi/')({
 const statusConfig: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" | "info" | "purple" }> = {
   SUBMITTED: { label: 'Submitted', variant: 'info' },
   RESUBMITTED: { label: 'Resubmitted', variant: 'info' },
-  UNDER_COORDINATOR_REVIEW: { label: 'Admin Review', variant: 'warning' },
+  UNDER_COORDINATOR_REVIEW: { label: 'Coordinator Review', variant: 'warning' },
   UNDER_PEC_REVIEW: { label: 'PEC Review', variant: 'purple' },
   PEC_APPROVED: { label: 'PEC Cleared', variant: 'success' },
   COORDINATOR_APPROVED: { label: 'Approved', variant: 'success' },

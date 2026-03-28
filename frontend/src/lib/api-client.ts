@@ -2,17 +2,14 @@ export const apiClient = async <T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> => {
-  // Dynamically select the token based on the endpoint!
-  let token = 'test-pi-token'
-  if (endpoint.startsWith('/coordinator')) {
-    token = 'test-coordinator-token'
-  } else if (endpoint.startsWith('/pec')) {
-    token = 'test-pec-token'
-  }
+  // Use the live JWT from Auth Service
+  const token = window.localStorage.getItem('sehra.auth.token')
 
   const headers = new Headers(options.headers)
   headers.set('Content-Type', 'application/json')
-  headers.set('Authorization', `Bearer ${token}`)
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`)
+  }
 
   const response = await fetch(`/api${endpoint}`, {
     ...options,

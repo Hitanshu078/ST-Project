@@ -2,20 +2,7 @@ import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 import type { AuthUser, LoginInput, Role, SignupInput } from './types'
 
 const SESSION_KEY = 'sehra.auth.session'
-const USERS_KEY = 'sehra.auth.users'
 
-interface StoredUser extends AuthUser {
-  password: string
-}
-
-function toAuthUser(user: StoredUser): AuthUser {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-  }
-}
 
 let hydrated = false
 let currentUser: AuthUser | null = null
@@ -25,22 +12,6 @@ function emitAuthChange() {
   listeners.forEach((listener) => listener())
 }
 
-function loadUsers(): Array<StoredUser> {
-  const rawUsers = window.localStorage.getItem(USERS_KEY)
-  if (!rawUsers) {
-    return []
-  }
-
-  try {
-    return JSON.parse(rawUsers) as Array<StoredUser>
-  } catch {
-    return []
-  }
-}
-
-function saveUsers(users: Array<StoredUser>) {
-  window.localStorage.setItem(USERS_KEY, JSON.stringify(users))
-}
 
 function saveSession(user: AuthUser | null) {
   if (user) {
@@ -113,70 +84,137 @@ function hasAnyRole(roles: Array<Role>) {
   return roles.includes(userRole)
 }
 
-function signup(input: SignupInput) {
-  const normalizedEmail = input.email.trim().toLowerCase()
-  const users = loadUsers()
+async function signup(input: SignupInput) {
+  try {
+    const res = await fetch('/auth/signup', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: input.name.trim(),
+        email: input.email.trim().toLowerCase(),
+        password: input.password,
+        role: input.role.toUpperCase(),
+        expertiseArea: input.expertiseArea || undefined,
+      }),
+    })
 
-  if (users.some((user) => user.email === normalizedEmail)) {
-    return {
-      ok: false as const,
-      error: 'User already exists for this email.',
+    if (!res.ok) {
+      let errorMessage = 'Failed to create account.'
+      try {
+        const errBody = await res.json()
+        if (errBody.error) {
+            errorMessage = errBody.error
+        } else if (typeof errBody === 'object' && Object.keys(errBody).length > 0) {
+            // Concatenate all field-level validation errors from Spring Boot
+            const messages = Object.values(errBody).filter(msg => typeof msg === 'string')
+            if (messages.length > 0) {
+                errorMessage = messages.join(', ')
+            }
+        }
+      } catch (e) {
+        // Ignored
+      }
+      return {
+        ok: false as const,
+        error: errorMessage,
+      }
     }
-  }
 
-  const newUser: StoredUser = {
-    id:
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? crypto.randomUUID()
-        : String(Date.now()),
-    name: input.name.trim(),
-    email: normalizedEmail,
-    password: input.password,
-    role: input.role,
-  }
+    const data = await res.json()
 
-  users.push(newUser)
-  saveUsers(users)
+    let formattedRole: Role = 'PI'
+    if (data.role === 'COORDINATOR') formattedRole = 'Coordinator'
+    else if (data.role === 'ADMIN') formattedRole = 'Admin'
+    else if (data.role === 'PEC') formattedRole = 'PEC'
 
-  currentUser = toAuthUser(newUser)
-  saveSession(currentUser)
-  emitAuthChange()
+    currentUser = {
+      id: data.userId || String(Date.now()),
+      name: data.name,
+      email: input.email,
+      role: formattedRole,
+    }
 
-  return {
-    ok: true as const,
-    user: currentUser,
+    window.localStorage.setItem('sehra.auth.token', data.token)
+    saveSession(currentUser)
+    emitAuthChange()
+
+    return {
+      ok: true as const,
+      user: currentUser,
+    }
+  } catch (err) {
+    return {
+        ok: false as const,
+        error: 'Network error. Could not reach the authentication server.',
+    }
   }
 }
 
-function login(input: LoginInput) {
-  const normalizedEmail = input.email.trim().toLowerCase()
-  const users = loadUsers()
+async function login(input: LoginInput) {
+  try {
+    const res = await fetch('/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: input.email.trim().toLowerCase(),
+        password: input.password,
+      }),
+    })
 
-  const matchedUser = users.find(
-    (user) =>
-      user.email === normalizedEmail && user.password === input.password,
-  )
-
-  if (!matchedUser) {
-    return {
-      ok: false as const,
-      error: 'Invalid email or password.',
+    if (!res.ok) {
+      let errorMessage = 'Invalid email or password.'
+      try {
+        const errBody = await res.json()
+        if (errBody.error) {
+            errorMessage = errBody.error
+        }
+      } catch (e) {
+        // Ignored
+      }
+      return {
+        ok: false as const,
+        error: errorMessage,
+      }
     }
-  }
 
-  currentUser = toAuthUser(matchedUser)
-  saveSession(currentUser)
-  emitAuthChange()
+    const data = await res.json()
 
-  return {
-    ok: true as const,
-    user: currentUser,
+    let formattedRole: Role = 'PI'
+    if (data.role === 'COORDINATOR') formattedRole = 'Coordinator'
+    else if (data.role === 'ADMIN') formattedRole = 'Admin'
+    else if (data.role === 'PEC') formattedRole = 'PEC'
+
+    currentUser = {
+      id: data.userId || String(Date.now()),
+      name: data.name,
+      email: input.email,
+      role: formattedRole,
+    }
+
+    window.localStorage.setItem('sehra.auth.token', data.token)
+    saveSession(currentUser)
+    emitAuthChange()
+
+    return {
+      ok: true as const,
+      user: currentUser,
+    }
+  } catch (err) {
+    return {
+        ok: false as const,
+        error: 'Network error. Could not reach the authentication server.',
+    }
   }
 }
 
 function logout() {
   currentUser = null
   saveSession(null)
+  window.localStorage.removeItem('sehra.auth.token')
   emitAuthChange()
 }
 
@@ -187,7 +225,7 @@ export interface AuthApi {
   getUser: () => AuthUser | null
   hasRole: (role: Role) => boolean
   hasAnyRole: (roles: Array<Role>) => boolean
-  signup: (input: SignupInput) =>
+  signup: (input: SignupInput) => Promise<
     | {
         ok: true
         user: AuthUser
@@ -196,7 +234,8 @@ export interface AuthApi {
         ok: false
         error: string
       }
-  login: (input: LoginInput) =>
+  >
+  login: (input: LoginInput) => Promise<
     | {
         ok: true
         user: AuthUser
@@ -205,6 +244,7 @@ export interface AuthApi {
         ok: false
         error: string
       }
+  >
   logout: () => void
 }
 

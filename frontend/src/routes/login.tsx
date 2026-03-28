@@ -79,10 +79,10 @@ function LoginPage() {
     })
   }, [navigate, user])
 
-  const onSubmit = (values: LoginFormValues) => {
+  const onSubmit = async (values: LoginFormValues) => {
     setError(null)
 
-    const result = login({
+    const result = await login({
       email: values.email,
       password: values.password,
     })

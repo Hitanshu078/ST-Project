@@ -19,6 +19,10 @@ const config = defineConfig({
         target: 'http://localhost:8081',
         changeOrigin: true,
       },
+      '/auth': {
+        target: 'http://localhost:8082',
+        changeOrigin: true,
+      },
     },
   },
   plugins: [
