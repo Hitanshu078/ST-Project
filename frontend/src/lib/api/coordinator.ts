@@ -1,13 +1,13 @@
 import { apiClient } from '../api-client'
-import type { UnclaimedProposalDTO } from './DTO/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
-import type { ClaimProposalRequestDTO } from './DTO/Coordinator/claimProposal/ClaimProposalRequestDTO'
-import type { ClaimProposalResponseDTO } from './DTO/Coordinator/claimProposal/ClaimProposalResponseDTO'
-import type { AssignedProposalDTO } from './DTO/Coordinator/viewAssignedProposals/AssignedProposalDTO'
-import type { PecMemberDTO } from './DTO/Coordinator/getAllPecMembers/PecMemberDTO'
-import type { AssignPecMembersRequestDTO } from './DTO/Coordinator/assignPECMembers/AssignPecMembersRequestDTO'
-import type { AssignPecMembersResponseDTO } from './DTO/Coordinator/assignPECMembers/AssignPecMembersResponseDTO'
-import type { ReviewDecisionRequestDTO } from './DTO/Coordinator/reviewDecision/ReviewDecisionRequestDTO'
-import type { ReviewDecisionResponseDTO } from './DTO/Coordinator/reviewDecision/ReviewDecisionResponseDTO'
+import type { UnclaimedProposalDTO } from './types/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
+import type { ClaimProposalRequestDTO } from './types/Coordinator/claimProposal/ClaimProposalRequestDTO'
+import type { ClaimProposalResponseDTO } from './types/Coordinator/claimProposal/ClaimProposalResponseDTO'
+import type { AssignedProposalDTO } from './types/Coordinator/viewAssignedProposals/AssignedProposalDTO'
+import type { PecMemberDTO } from './types/Coordinator/getAllPecMembers/PecMemberDTO'
+import type { AssignPecMembersRequestDTO } from './types/Coordinator/assignPECMembers/AssignPecMembersRequestDTO'
+import type { AssignPecMembersResponseDTO } from './types/Coordinator/assignPECMembers/AssignPecMembersResponseDTO'
+import type { ReviewDecisionRequestDTO } from './types/Coordinator/reviewDecision/ReviewDecisionRequestDTO'
+import type { ReviewDecisionResponseDTO } from './types/Coordinator/reviewDecision/ReviewDecisionResponseDTO'
 
 export const getUnclaimedProposals = () => {
   return apiClient<UnclaimedProposalDTO[]>('/coordinator/getUnclaimedProposals', {

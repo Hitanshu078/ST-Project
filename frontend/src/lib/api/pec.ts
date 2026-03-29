@@ -1,7 +1,7 @@
 import { apiClient } from '../api-client'
-import type { AssignedProposalDetailsData } from './DTO/Pec/viewAssignedProposals/AssignedProposalDetailsData'
-import type { SubmitReviewRequest } from './DTO/Pec/submitReveiw/submitReview'
-import type { SubmitReviewResponse } from './DTO/Pec/submitReveiw/submitReviewResponse'
+import type { AssignedProposalDetailsData } from './types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import type { SubmitReviewRequest } from './types/Pec/submitReveiw/submitReview'
+import type { SubmitReviewResponse } from './types/Pec/submitReveiw/submitReviewResponse'
 
 export const viewAssignedProposals = () => {
   return apiClient<AssignedProposalDetailsData[]>('/pec/viewAssignedProposals', {

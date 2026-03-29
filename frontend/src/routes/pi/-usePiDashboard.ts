@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react'
 import { viewProposals } from '@/lib/api/pi'
-import type { ProposalData } from '@/lib/api/DTO/PI/viewProposals/ProposalData'
+import type { ProposalData } from '@/lib/api/types/PI/viewProposals/ProposalData'
 import { isActionRequired, isActiveReview, isFinalized } from '@/components/pi/utils'
 
 export function usePiDashboard() {

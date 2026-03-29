@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { viewAssignedProposals, submitPecReview } from '@/lib/api/pec'
-import type { AssignedProposalDetailsData } from '@/lib/api/DTO/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import type { AssignedProposalDetailsData } from '@/lib/api/types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/context'
 

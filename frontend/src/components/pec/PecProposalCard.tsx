@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import type { AssignedProposalDetailsData } from '@/lib/api/DTO/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import type { AssignedProposalDetailsData } from '@/lib/api/types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
 
 interface PecProposalCardProps {
   proposal: AssignedProposalDetailsData

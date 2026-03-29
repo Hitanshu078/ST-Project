@@ -9,9 +9,10 @@ import {
   rejectProposal,
   requestRevision,
 } from '@/lib/api/coordinator'
-import type { UnclaimedProposalDTO } from '@/lib/api/DTO/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
 import { toast } from 'sonner'
-import type { PecMemberDTO } from '@/lib/api/DTO/Coordinator/getAllPecMembers/PecMemberDTO'
+
+import type { UnclaimedProposalDTO } from '@/lib/api/types/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
+import type { PecMemberDTO } from '@/lib/api/types/Coordinator/getAllPecMembers/PecMemberDTO'
 import type { Proposal, PecMember, ProposalStatus } from '@/components/coordinator/types'
 import { belongsToTab, type Tab } from '@/components/coordinator/utils'
 

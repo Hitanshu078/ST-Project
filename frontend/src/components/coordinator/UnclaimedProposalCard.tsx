@@ -1,4 +1,4 @@
-import type { UnclaimedProposalDTO } from '@/lib/api/DTO/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
+import type { UnclaimedProposalDTO } from '@/lib/api/types/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
 import { Button } from '@/components/ui/button'
 
 interface UnclaimedProposalCardProps {

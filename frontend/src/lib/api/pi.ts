@@ -1,12 +1,12 @@
 import { apiClient } from '../api-client'
 
-import type { UploadProposalRequest } from './DTO/PI/uploadProposal/UploadProposalRequest'
-import type { UploadProposalResponse } from './DTO/PI/uploadProposal/UploadProposalResponse'
-import type { ViewProposalsResponse } from './DTO/PI/viewProposals/ViewProposalsResponse'
-import type { GetProposalDetailsResponse } from './DTO/PI/getProposalDetails/GetProposalDetailsResponse'
-import type { ViewVersionHistoryResponse } from './DTO/PI/viewVersionHistory/ViewVersionHistoryResponse'
-import type { ResubmitProposalRequest } from './DTO/PI/resubmitProposal/ResubmitProposalRequest'
-import type { ResubmitProposalResponse } from './DTO/PI/resubmitProposal/ResubmitProposalResponse'
+import type { UploadProposalRequest } from './types/PI/uploadProposal/UploadProposalRequest'
+import type { UploadProposalResponse } from './types/PI/uploadProposal/UploadProposalResponse'
+import type { ViewProposalsResponse } from './types/PI/viewProposals/ViewProposalsResponse'
+import type { GetProposalDetailsResponse } from './types/PI/getProposalDetails/GetProposalDetailsResponse'
+import type { ViewVersionHistoryResponse } from './types/PI/viewVersionHistory/ViewVersionHistoryResponse'
+import type { ResubmitProposalRequest } from './types/PI/resubmitProposal/ResubmitProposalRequest'
+import type { ResubmitProposalResponse } from './types/PI/resubmitProposal/ResubmitProposalResponse'
 
 export const uploadProposal = (data: UploadProposalRequest) => {
   return apiClient<UploadProposalResponse>('/pi/uploadProposal', {

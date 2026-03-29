@@ -5,8 +5,8 @@ import {
   viewVersionHistory,
   resubmitProposal,
 } from '@/lib/api/pi'
-import type { ProposalDetailsData } from '@/lib/api/DTO/PI/getProposalDetails/ProposalDetailsData'
-import type { VersionHistoryData } from '@/lib/api/DTO/PI/viewVersionHistory/VersionHistoryData'
+import type { ProposalDetailsData } from '@/lib/api/types/PI/getProposalDetails/ProposalDetailsData'
+import type { VersionHistoryData } from '@/lib/api/types/PI/viewVersionHistory/VersionHistoryData'
 
 import { canEditProposal } from '@/components/pi/utils'
 

@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { FileText } from 'lucide-react'
-import type { ProposalData } from '@/lib/api/DTO/PI/viewProposals/ProposalData'
+import type { ProposalData } from '@/lib/api/types/PI/viewProposals/ProposalData'
 import { StatusBadge } from './StatusBadge'
 
 export function PiProposalCard({ proposal }: { proposal: ProposalData }) {
