@@ -1,0 +1,54 @@
+import { useState, useEffect, useMemo } from 'react'
+import { viewProposals } from '@/lib/api/pi'
+import type { ProposalData } from '@/lib/api/DTO/PI/viewProposals/ProposalData'
+import { isActionRequired, isActiveReview, isFinalized } from '@/components/pi/utils'
+
+export function usePiDashboard() {
+  const [realProposals, setRealProposals] = useState<ProposalData[]>([])
+  const [loadingProposals, setLoadingProposals] = useState(true)
+
+  useEffect(() => {
+    viewProposals()
+      .then((res) => {
+        setRealProposals(res.proposals || [])
+        setLoadingProposals(false)
+      })
+      .catch((err) => {
+        console.error('Failed to load proposals', err)
+        setLoadingProposals(false)
+      })
+  }, [])
+
+  const grouped = useMemo(() => {
+    const action: ProposalData[] = []
+    const active: ProposalData[] = []
+    const finalized: ProposalData[] = []
+
+    realProposals.forEach((p) => {
+      if (isActionRequired(p.status)) action.push(p)
+      else if (isActiveReview(p.status)) active.push(p)
+      else if (isFinalized(p.status)) finalized.push(p)
+    })
+
+    return { action, active, finalized }
+  }, [realProposals])
+
+  const datasets = [
+    { id: 'ds-1', name: 'Clinical Encounters 2024', source: 'Hospital Records' },
+    { id: 'ds-2', name: 'Regional Lab Reports', source: 'Diagnostics Network' },
+    { id: 'ds-3', name: 'Public Health Cohort', source: 'Survey Program' },
+  ]
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredDatasets = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase()
+    if (!normalizedQuery) return datasets
+    return datasets.filter(
+      (dataset) =>
+        dataset.name.toLowerCase().includes(normalizedQuery) ||
+        dataset.source.toLowerCase().includes(normalizedQuery),
+    )
+  }, [searchQuery])
+
+  return { loadingProposals, grouped, searchQuery, setSearchQuery, filteredDatasets }
+}

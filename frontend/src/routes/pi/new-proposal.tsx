@@ -1,9 +1,4 @@
-import { useState } from 'react'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
-import { toast } from 'sonner'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -16,69 +11,20 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Loader2 } from 'lucide-react'
 
-import { uploadProposal } from '@/lib/api/pi'
-
-const proposalSchema = z.object({
-  title: z.string().min(2, 'Project title is required.'),
-  description: z.string().min(2, 'Description is required.'),
-  teamLead: z.string().min(2, 'Team lead is required.'),
-  teamMembers: z.string().min(1, 'Team details are required.'),
-})
-
-type ProposalFormValues = z.infer<typeof proposalSchema>
+import { useNewProposal } from './-useNewProposal'
 
 export const Route = createFileRoute('/pi/new-proposal')({
   component: PiNewProposalPage,
 })
 
 function PiNewProposalPage() {
-  const navigate = useNavigate()
-  const [isRedirecting, setIsRedirecting] = useState(false)
-  
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<ProposalFormValues>({
-    resolver: zodResolver(proposalSchema),
-    defaultValues: {
-      title: '',
-      description: '',
-      teamLead: '',
-      teamMembers: '',
-    },
-  })
-
-  const isLoading = isSubmitting || isRedirecting
-
-  const onSubmit = async (values: ProposalFormValues) => {
-    try {
-      const response = await uploadProposal({
-        title: values.title,
-        abstractText: values.description,
-      })
-      toast.success(response.message)
-      reset()
-      
-      // Start redirecting state to keep spinner visible
-      setIsRedirecting(true)
-      
-      // Navigate back to dashboard after a short delay
-      setTimeout(() => {
-        navigate({ to: '/pi' })
-      }, 1500)
-      
-    } catch (error: any) {
-      toast.error(error.message)
-    }
-  }
+  const { register, handleSubmit, onSubmit, errors, isLoading, isRedirecting } = useNewProposal()
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-8 space-y-4">
-      <Link 
-        to="/pi" 
-        className="text-sm font-medium text-muted-foreground hover:text-primary flex items-center gap-2 transition-colors"
+    <main className="mx-auto w-full max-w-3xl space-y-4 px-4 py-8">
+      <Link
+        to="/pi"
+        className="flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
         <span className="text-lg">←</span> Back to Dashboard
       </Link>
@@ -94,11 +40,9 @@ function PiNewProposalPage() {
             <div className="space-y-2">
               <Label htmlFor="title">Project Title</Label>
               <Input id="title" type="text" {...register('title')} />
-              {errors.title ? (
-                <p className="text-sm text-destructive">
-                  {errors.title.message}
-                </p>
-              ) : null}
+              {errors.title && (
+                <p className="text-sm text-destructive">{errors.title.message}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -107,37 +51,27 @@ function PiNewProposalPage() {
                 id="description"
                 rows={4}
                 {...register('description')}
-                className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm shadow-xs focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background"
               />
-              {errors.description ? (
-                <p className="text-sm text-destructive">
-                  {errors.description.message}
-                </p>
-              ) : null}
+              {errors.description && (
+                <p className="text-sm text-destructive">{errors.description.message}</p>
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="teamLead">Team Lead</Label>
               <Input id="teamLead" type="text" {...register('teamLead')} />
-              {errors.teamLead ? (
-                <p className="text-sm text-destructive">
-                  {errors.teamLead.message}
-                </p>
-              ) : null}
+              {errors.teamLead && (
+                <p className="text-sm text-destructive">{errors.teamLead.message}</p>
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="teamMembers">Team Details</Label>
-              <Input
-                id="teamMembers"
-                type="text"
-                {...register('teamMembers')}
-              />
-              {errors.teamMembers ? (
-                <p className="text-sm text-destructive">
-                  {errors.teamMembers.message}
-                </p>
-              ) : null}
+              <Input id="teamMembers" type="text" {...register('teamMembers')} />
+              {errors.teamMembers && (
+                <p className="text-sm text-destructive">{errors.teamMembers.message}</p>
+              )}
             </div>
 
             <Button type="submit" className="w-full shadow-lg" disabled={isLoading}>
