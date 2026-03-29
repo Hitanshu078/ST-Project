@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-export const Route = createFileRoute('/unauthorized')({
+export const Route = createFileRoute('/unauthorizedPage/unauthorized')({
   component: UnauthorizedPage,
 })
 

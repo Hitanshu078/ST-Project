@@ -1,9 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
-import { useAuth } from '@/auth/context'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { roleHomePath } from '@/auth/types'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,24 +11,13 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
+import { useLogin } from './-useLogin'
+
 type LoginSearch = {
   redirect?: string
 }
 
-const loginSchema = z.object({
-  email: z.email('Please enter a valid email.').refine(
-    (email) => {
-      const domain = email.split('@')[1]
-      return domain && domain.includes('.')
-    },
-    { message: 'Please enter a valid email with a proper domain.' },
-  ),
-  password: z.string().min(1, 'Password is required.'),
-})
-
-type LoginFormValues = z.infer<typeof loginSchema>
-
-export const Route = createFileRoute('/login')({
+export const Route = createFileRoute('/login/')({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     redirect: typeof search.redirect === 'string' ? search.redirect : undefined,
   }),
@@ -51,55 +35,15 @@ export const Route = createFileRoute('/login')({
 })
 
 function LoginPage() {
-  const { login, user } = useAuth()
-  const navigate = useNavigate()
   const search = Route.useSearch()
-  const [error, setError] = useState<string | null>(null)
-
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  })
-
-  useEffect(() => {
-    if (!user) {
-      return
-    }
-
-    void navigate({
-      to: roleHomePath[user.role],
-      replace: true,
-    })
-  }, [navigate, user])
-
-  const onSubmit = async (values: LoginFormValues) => {
-    setError(null)
-
-    const result = await login({
-      email: values.email,
-      password: values.password,
-    })
-
-    if (!result.ok) {
-      setError(result.error)
-      return
-    }
-
-    const redirectTo = search.redirect
-    if (redirectTo && redirectTo.startsWith('/')) {
-      window.location.assign(redirectTo)
-      return
-    }
-
-    window.location.assign(roleHomePath[result.user.role])
-  }
+    onSubmit,
+    errors,
+    isSubmitting,
+    error,
+  } = useLogin(search.redirect)
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-57px)] w-full max-w-5xl items-center justify-center px-4 py-8">
@@ -114,28 +58,28 @@ function LoginPage() {
           <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" {...register('email')} />
-              {errors.email ? (
+              <Input id="email" type="email" {...register("email")} />
+              {errors.email && (
                 <p className="text-sm text-destructive">
                   {errors.email.message}
                 </p>
-              ) : null}
+              )}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" {...register('password')} />
-              {errors.password ? (
+              <Input id="password" type="password" {...register("password")} />
+              {errors.password && (
                 <p className="text-sm text-destructive">
                   {errors.password.message}
                 </p>
-              ) : null}
+              )}
             </div>
 
             {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              Sign in
+              {isSubmitting ? 'Signing in...' : 'Sign in'}
             </Button>
 
             <p className="text-sm text-muted-foreground">

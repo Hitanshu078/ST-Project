@@ -9,40 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
-import { Route as SignupRouteImport } from './routes/signup'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as PiRouteRouteImport } from './routes/pi/route'
 import { Route as PecRouteRouteImport } from './routes/pec/route'
 import { Route as CoordinatorRouteRouteImport } from './routes/coordinator/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as PiIndexRouteImport } from './routes/pi/index'
 import { Route as PecIndexRouteImport } from './routes/pec/index'
+import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as CoordinatorIndexRouteImport } from './routes/coordinator/index'
+import { Route as UnauthorizedPageUnauthorizedRouteImport } from './routes/unauthorizedPage/unauthorized'
 import { Route as PiNewProposalRouteImport } from './routes/pi/new-proposal'
 import { Route as PiProposalIdRouteImport } from './routes/pi/$proposalId'
+import { Route as AdminAdminRouteImport } from './routes/admin/admin'
 
-const UnauthorizedRoute = UnauthorizedRouteImport.update({
-  id: '/unauthorized',
-  path: '/unauthorized',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PiRouteRoute = PiRouteRouteImport.update({
   id: '/pi',
   path: '/pi',
@@ -63,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignupIndexRoute = SignupIndexRouteImport.update({
+  id: '/signup/',
+  path: '/signup/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PiIndexRoute = PiIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -73,11 +58,22 @@ const PecIndexRoute = PecIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PecRouteRoute,
 } as any)
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: '/login/',
+  path: '/login/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CoordinatorIndexRoute = CoordinatorIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => CoordinatorRouteRoute,
 } as any)
+const UnauthorizedPageUnauthorizedRoute =
+  UnauthorizedPageUnauthorizedRouteImport.update({
+    id: '/unauthorizedPage/unauthorized',
+    path: '/unauthorizedPage/unauthorized',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PiNewProposalRoute = PiNewProposalRouteImport.update({
   id: '/new-proposal',
   path: '/new-proposal',
@@ -88,33 +84,38 @@ const PiProposalIdRoute = PiProposalIdRouteImport.update({
   path: '/$proposalId',
   getParentRoute: () => PiRouteRoute,
 } as any)
+const AdminAdminRoute = AdminAdminRouteImport.update({
+  id: '/admin/admin',
+  path: '/admin/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/coordinator': typeof CoordinatorRouteRouteWithChildren
   '/pec': typeof PecRouteRouteWithChildren
   '/pi': typeof PiRouteRouteWithChildren
-  '/admin': typeof AdminRoute
-  '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
-  '/unauthorized': typeof UnauthorizedRoute
+  '/admin/admin': typeof AdminAdminRoute
   '/pi/$proposalId': typeof PiProposalIdRoute
   '/pi/new-proposal': typeof PiNewProposalRoute
+  '/unauthorizedPage/unauthorized': typeof UnauthorizedPageUnauthorizedRoute
   '/coordinator/': typeof CoordinatorIndexRoute
+  '/login/': typeof LoginIndexRoute
   '/pec/': typeof PecIndexRoute
   '/pi/': typeof PiIndexRoute
+  '/signup/': typeof SignupIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin': typeof AdminRoute
-  '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
-  '/unauthorized': typeof UnauthorizedRoute
+  '/admin/admin': typeof AdminAdminRoute
   '/pi/$proposalId': typeof PiProposalIdRoute
   '/pi/new-proposal': typeof PiNewProposalRoute
+  '/unauthorizedPage/unauthorized': typeof UnauthorizedPageUnauthorizedRoute
   '/coordinator': typeof CoordinatorIndexRoute
+  '/login': typeof LoginIndexRoute
   '/pec': typeof PecIndexRoute
   '/pi': typeof PiIndexRoute
+  '/signup': typeof SignupIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,15 +123,15 @@ export interface FileRoutesById {
   '/coordinator': typeof CoordinatorRouteRouteWithChildren
   '/pec': typeof PecRouteRouteWithChildren
   '/pi': typeof PiRouteRouteWithChildren
-  '/admin': typeof AdminRoute
-  '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
-  '/unauthorized': typeof UnauthorizedRoute
+  '/admin/admin': typeof AdminAdminRoute
   '/pi/$proposalId': typeof PiProposalIdRoute
   '/pi/new-proposal': typeof PiNewProposalRoute
+  '/unauthorizedPage/unauthorized': typeof UnauthorizedPageUnauthorizedRoute
   '/coordinator/': typeof CoordinatorIndexRoute
+  '/login/': typeof LoginIndexRoute
   '/pec/': typeof PecIndexRoute
   '/pi/': typeof PiIndexRoute
+  '/signup/': typeof SignupIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,42 +140,42 @@ export interface FileRouteTypes {
     | '/coordinator'
     | '/pec'
     | '/pi'
-    | '/admin'
-    | '/login'
-    | '/signup'
-    | '/unauthorized'
+    | '/admin/admin'
     | '/pi/$proposalId'
     | '/pi/new-proposal'
+    | '/unauthorizedPage/unauthorized'
     | '/coordinator/'
+    | '/login/'
     | '/pec/'
     | '/pi/'
+    | '/signup/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
-    | '/login'
-    | '/signup'
-    | '/unauthorized'
+    | '/admin/admin'
     | '/pi/$proposalId'
     | '/pi/new-proposal'
+    | '/unauthorizedPage/unauthorized'
     | '/coordinator'
+    | '/login'
     | '/pec'
     | '/pi'
+    | '/signup'
   id:
     | '__root__'
     | '/'
     | '/coordinator'
     | '/pec'
     | '/pi'
-    | '/admin'
-    | '/login'
-    | '/signup'
-    | '/unauthorized'
+    | '/admin/admin'
     | '/pi/$proposalId'
     | '/pi/new-proposal'
+    | '/unauthorizedPage/unauthorized'
     | '/coordinator/'
+    | '/login/'
     | '/pec/'
     | '/pi/'
+    | '/signup/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -182,42 +183,14 @@ export interface RootRouteChildren {
   CoordinatorRouteRoute: typeof CoordinatorRouteRouteWithChildren
   PecRouteRoute: typeof PecRouteRouteWithChildren
   PiRouteRoute: typeof PiRouteRouteWithChildren
-  AdminRoute: typeof AdminRoute
-  LoginRoute: typeof LoginRoute
-  SignupRoute: typeof SignupRoute
-  UnauthorizedRoute: typeof UnauthorizedRoute
+  AdminAdminRoute: typeof AdminAdminRoute
+  UnauthorizedPageUnauthorizedRoute: typeof UnauthorizedPageUnauthorizedRoute
+  LoginIndexRoute: typeof LoginIndexRoute
+  SignupIndexRoute: typeof SignupIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/unauthorized': {
-      id: '/unauthorized'
-      path: '/unauthorized'
-      fullPath: '/unauthorized'
-      preLoaderRoute: typeof UnauthorizedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/pi': {
       id: '/pi'
       path: '/pi'
@@ -246,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/signup/': {
+      id: '/signup/'
+      path: '/signup'
+      fullPath: '/signup/'
+      preLoaderRoute: typeof SignupIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pi/': {
       id: '/pi/'
       path: '/'
@@ -260,12 +240,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PecIndexRouteImport
       parentRoute: typeof PecRouteRoute
     }
+    '/login/': {
+      id: '/login/'
+      path: '/login'
+      fullPath: '/login/'
+      preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/coordinator/': {
       id: '/coordinator/'
       path: '/'
       fullPath: '/coordinator/'
       preLoaderRoute: typeof CoordinatorIndexRouteImport
       parentRoute: typeof CoordinatorRouteRoute
+    }
+    '/unauthorizedPage/unauthorized': {
+      id: '/unauthorizedPage/unauthorized'
+      path: '/unauthorizedPage/unauthorized'
+      fullPath: '/unauthorizedPage/unauthorized'
+      preLoaderRoute: typeof UnauthorizedPageUnauthorizedRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/pi/new-proposal': {
       id: '/pi/new-proposal'
@@ -280,6 +274,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/pi/$proposalId'
       preLoaderRoute: typeof PiProposalIdRouteImport
       parentRoute: typeof PiRouteRoute
+    }
+    '/admin/admin': {
+      id: '/admin/admin'
+      path: '/admin/admin'
+      fullPath: '/admin/admin'
+      preLoaderRoute: typeof AdminAdminRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -327,10 +328,10 @@ const rootRouteChildren: RootRouteChildren = {
   CoordinatorRouteRoute: CoordinatorRouteRouteWithChildren,
   PecRouteRoute: PecRouteRouteWithChildren,
   PiRouteRoute: PiRouteRouteWithChildren,
-  AdminRoute: AdminRoute,
-  LoginRoute: LoginRoute,
-  SignupRoute: SignupRoute,
-  UnauthorizedRoute: UnauthorizedRoute,
+  AdminAdminRoute: AdminAdminRoute,
+  UnauthorizedPageUnauthorizedRoute: UnauthorizedPageUnauthorizedRoute,
+  LoginIndexRoute: LoginIndexRoute,
+  SignupIndexRoute: SignupIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
