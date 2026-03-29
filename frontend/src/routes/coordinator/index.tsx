@@ -536,10 +536,12 @@ function CoordinatorDashboardPage() {
 
                     {terminal ? (
                       <p className="text-sm text-muted-foreground italic">
-                        Decision already recorded — this proposal has been{' '}
+                        Decision recorded — this proposal has been{' '}
                         {proposal.status === 'COORDINATOR_APPROVED'
                           ? 'approved'
-                          : 'rejected'}
+                          : proposal.status === 'REVISION_REQUESTED'
+                            ? 'flagged for revision, waiting for PI to resubmit'
+                            : 'rejected'}
                         .
                       </p>
                     ) : (

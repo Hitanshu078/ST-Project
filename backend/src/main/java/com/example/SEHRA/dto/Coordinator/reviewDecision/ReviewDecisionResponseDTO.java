@@ -1,4 +1,4 @@
-package com.example.SEHRA.dto.Coordinator;
+package com.example.SEHRA.dto.Coordinator.reviewDecision;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,7 +11,6 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class ClaimProposalResponseDTO {
+public class ReviewDecisionResponseDTO {
     private String message;
-    private String proposalId;
 }

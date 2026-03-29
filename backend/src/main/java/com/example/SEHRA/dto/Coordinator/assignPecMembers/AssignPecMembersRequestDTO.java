@@ -1,4 +1,4 @@
-package com.example.SEHRA.dto.Coordinator;
+package com.example.SEHRA.dto.Coordinator.assignPecMembers;
 
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

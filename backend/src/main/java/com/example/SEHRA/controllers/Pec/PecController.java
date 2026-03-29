@@ -1,14 +1,12 @@
 package com.example.SEHRA.controllers.Pec;
 
 import com.example.SEHRA.constants.ApiEndpoints.PecEndpoints;
-
+import com.example.SEHRA.dto.Pec.getProposalDetails.ProposalDetailsResponseDTO;
 import com.example.SEHRA.dto.Pec.getProposalDetails.getProposalDetailsResponse;
 import com.example.SEHRA.dto.Pec.submitReview.SubmitReviewRequest;
 import com.example.SEHRA.dto.Pec.submitReview.SubmitReviewResponse;
 import com.example.SEHRA.dto.Pec.viewAssignedProposals.ViewAssignedProposalsResponse;
 import com.example.SEHRA.dto.Pec.viewAssignedProposals.AssignedProposalDetailsData;
-import com.example.SEHRA.dto.Pec.ProposalDetailsRequestDTO;
-
 import com.example.SEHRA.entities.ProposalPecAssignment;
 import com.example.SEHRA.entities.UserRole;
 import com.example.SEHRA.entities.ProposalVersions;
@@ -73,7 +71,7 @@ public class PecController {
 
     @PostMapping(PecEndpoints.GET_PROPOSAL_DETAILS)
     public ResponseEntity<getProposalDetailsResponse> getProposalDetails(
-            @Valid @RequestBody ProposalDetailsRequestDTO request) {
+            @Valid @RequestBody ProposalDetailsResponseDTO request) {
             
         // getProposalDetailsResponse details = proposalService.getProposalDetails(request.getProposalId());
         Proposals proposal = proposalService.getProposal(request.getProposalId());

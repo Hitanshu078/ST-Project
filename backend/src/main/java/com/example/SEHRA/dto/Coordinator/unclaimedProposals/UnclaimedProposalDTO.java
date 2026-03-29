@@ -1,4 +1,4 @@
-package com.example.SEHRA.dto.Coordinator;
+package com.example.SEHRA.dto.Coordinator.unclaimedProposals;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

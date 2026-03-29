@@ -183,8 +183,16 @@ public class PIProposalService {
 
         int newVersionNumber = proposal.getCurrentVersion() + 1;
 
-        // Determine next status: All resubmissions return to the coordinator for review.
-        ProposalStatus nextStatus = ProposalStatus.UNDER_COORDINATOR_REVIEW;
+        // Determine next status based on current proposal state
+        ProposalStatus nextStatus;
+        if (currentVersion.getStatus() == ProposalStatus.SUBMITTED || currentVersion.getStatus() == ProposalStatus.RESUBMITTED) {
+            nextStatus = ProposalStatus.RESUBMITTED;
+        } else if (currentVersion.getStatus() == ProposalStatus.REVISION_REQUESTED) {
+            nextStatus = ProposalStatus.UNDER_COORDINATOR_REVIEW;
+        } else {
+            // Fallback for unexpected states
+            throw new RuntimeException("Cannot resubmit at this stage.");
+        }
 
         // 1️⃣ Create new version
         ProposalVersions newVersion = ProposalVersions.builder()

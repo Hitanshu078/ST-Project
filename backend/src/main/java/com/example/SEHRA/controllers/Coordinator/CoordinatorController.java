@@ -1,7 +1,17 @@
 package com.example.SEHRA.controllers.Coordinator;
 
 import com.example.SEHRA.constants.ApiEndpoints.CoordinatorEndpoints;
-import com.example.SEHRA.dto.Coordinator.*;
+
+import com.example.SEHRA.dto.Coordinator.assignPecMembers.AssignPecMembersRequestDTO;
+import com.example.SEHRA.dto.Coordinator.assignPecMembers.AssignPecMembersResponseDTO;
+import com.example.SEHRA.dto.Coordinator.claimProposal.ClaimProposalRequestDTO;
+import com.example.SEHRA.dto.Coordinator.claimProposal.ClaimProposalResponseDTO;
+import com.example.SEHRA.dto.Coordinator.getAssignedProposals.AssignedProposalDTO;
+import com.example.SEHRA.dto.Coordinator.getAssignedProposals.PecFeedbackData;
+import com.example.SEHRA.dto.Coordinator.getPECMembers.PecMemberDTO;
+import com.example.SEHRA.dto.Coordinator.reviewDecision.ReviewDecisionRequestDTO;
+import com.example.SEHRA.dto.Coordinator.reviewDecision.ReviewDecisionResponseDTO;
+import com.example.SEHRA.dto.Coordinator.unclaimedProposals.UnclaimedProposalDTO;
 import com.example.SEHRA.entities.*;
 import com.example.SEHRA.services.Coordinator.CoordinatorPecService;
 import com.example.SEHRA.services.Coordinator.CoordinatorProposalService;
@@ -24,287 +34,229 @@ import jakarta.validation.Valid;
 @RequestMapping(CoordinatorEndpoints.COORDINATOR_BASE)
 public class CoordinatorController {
 
-    private final CoordinatorProposalService proposalService;
-    private final CoordinatorPecService pecService;
-    private final PecMemberRepository pecMemberRepository;
-    private final ProposalReviewRepository reviewRepository;
+        private final CoordinatorProposalService proposalService;
+        private final CoordinatorPecService pecService;
+        private final PecMemberRepository pecMemberRepository;
+        private final ProposalReviewRepository reviewRepository;
 
-    public CoordinatorController(
-            CoordinatorProposalService proposalService,
-            CoordinatorPecService pecService,
-            PecMemberRepository pecMemberRepository,
-            ProposalReviewRepository reviewRepository) {
-        this.proposalService = proposalService;
-        this.pecService = pecService;
-        this.pecMemberRepository = pecMemberRepository;
-        this.reviewRepository = reviewRepository;
-    }
-
-    /**
-     * 1. Get all unclaimed proposals (v1, no coordinator assigned)
-     * GET /api/coordinator/getUnclaimedProposals
-     */
-    @GetMapping(CoordinatorEndpoints.GET_UNCLAIMED_PROPOSALS)
-    public ResponseEntity<List<UnclaimedProposalDTO>> getUnclaimedProposals() {
-        
-        List<Proposals> proposals = proposalService.getUnclaimedProposals();
-        List<UnclaimedProposalDTO> response = new ArrayList<>();
-        for (Proposals p : proposals) {
-            // Fetch metadata from the latest version
-            ProposalVersions v = proposalService.getLatestVersion(p.getId(), p.getCurrentVersion());
-
-            UnclaimedProposalDTO dto = UnclaimedProposalDTO.builder()
-                    .proposalId(p.getId())
-                    .piId(p.getPiId())
-                    .title(v.getTitle())
-                    .abstractText(v.getAbstractText())
-                    .currentVersion(p.getCurrentVersion())
-                    .createdAt(p.getCreatedAt())
-                    .build();
-            response.add(dto);
+        public CoordinatorController(
+                        CoordinatorProposalService proposalService,
+                        CoordinatorPecService pecService,
+                        PecMemberRepository pecMemberRepository,
+                        ProposalReviewRepository reviewRepository) {
+                this.proposalService = proposalService;
+                this.pecService = pecService;
+                this.pecMemberRepository = pecMemberRepository;
+                this.reviewRepository = reviewRepository;
         }
-        return ResponseEntity.ok(response);
 
-        
-    }
+        /**
+         * 1. Get all unclaimed proposals (v1, no coordinator assigned)
+         * GET /api/coordinator/getUnclaimedProposals
+         */
+        @GetMapping(CoordinatorEndpoints.GET_UNCLAIMED_PROPOSALS)
+        public ResponseEntity<List<UnclaimedProposalDTO>> getUnclaimedProposals() {
 
-    /**
-     * 2. Claim a proposal
-     * POST /api/coordinator/claimProposal
-     * Body: { "proposalId": "uuid" }
-     */
-    @PostMapping(CoordinatorEndpoints.CLAIM_PROPOSAL)
-    public ResponseEntity<ClaimProposalResponseDTO> claimProposal(
-            @Valid @RequestBody ClaimProposalRequestDTO request,
-            @AuthenticationPrincipal UUID currentCoordinatorId) {
-        
-        proposalService.claimProposal(
-                request.getProposalId(),
-                currentCoordinatorId); 
-        
-        ClaimProposalResponseDTO response = ClaimProposalResponseDTO.builder()
-                .message("Proposal claimed successfully")
-                .proposalId(request.getProposalId().toString())
-                .build();
+                List<Proposals> proposals = proposalService.getUnclaimedProposals();
+                List<UnclaimedProposalDTO> response = new ArrayList<>();
+                for (Proposals p : proposals) {
+                        // Fetch metadata from the latest version
+                        ProposalVersions v = proposalService.getLatestVersion(p.getId(), p.getCurrentVersion());
 
-        return ResponseEntity.ok(response);
-    }    
-
-    /**
-     * 3. View proposals assigned to coordinator
-     * GET /api/coordinator/viewAssignedProposals
-     */
-    @GetMapping(CoordinatorEndpoints.VIEW_ASSIGNED_PROPOSALS)
-    public ResponseEntity<List<AssignedProposalDTO>> getAssignedProposals(
-            @AuthenticationPrincipal UUID currentCoordinatorId) {
-        
-        List<ProposalCoordinatorAssignment> assignments = proposalService.getMyAssignedProposals(currentCoordinatorId);
-        List<AssignedProposalDTO> response = new ArrayList<>();
-
-        for (ProposalCoordinatorAssignment a : assignments) {
-            // Fetch proposal metadata for the UI
-            try {
-                Proposals p = proposalService.getProposalById(a.getProposalId());
-                ProposalVersions v = proposalService.getLatestVersion(a.getProposalId(), p.getCurrentVersion());
-
-                // Fetch existing PEC assignments for this proposal
-                List<ProposalPecAssignment> pecAssignments = pecService.getPecAssignmentsForProposal(a.getProposalId());
-                // Fetch detailed feedback for each PEC assignment
-                List<PecFeedbackData> feedbacks = new ArrayList<>();
-                for (ProposalPecAssignment ppa : pecAssignments) {
-                    String name = pecMemberRepository.findById(ppa.getPecMemberId())
-                            .map(PecMember::getName)
-                            .orElse("Unknown");
-
-                    Optional<ProposalReviews> review = reviewRepository.findByProposalIdAndVersionAndReviewerId(
-                            a.getProposalId(),
-                            p.getCurrentVersion(),
-                            ppa.getPecMemberId()
-                    );
-
-                    feedbacks.add(PecFeedbackData.builder()
-                            .pecMemberId(ppa.getPecMemberId())
-                            .pecMemberName(name)
-                            .decision(review.map(r -> r.getDecision().name()).orElse(null))
-                            .remarks(review.map(ProposalReviews::getRemarks).orElse(null))
-                            .build());
+                        UnclaimedProposalDTO dto = UnclaimedProposalDTO.builder()
+                                        .proposalId(p.getId())
+                                        .piId(p.getPiId())
+                                        .title(v.getTitle())
+                                        .abstractText(v.getAbstractText())
+                                        .currentVersion(p.getCurrentVersion())
+                                        .createdAt(p.getCreatedAt())
+                                        .build();
+                        response.add(dto);
                 }
+                return ResponseEntity.ok(response);
 
-                List<UUID> pecMemberIds = feedbacks.stream()
-                        .map(PecFeedbackData::getPecMemberId)
-                        .toList();
-
-                AssignedProposalDTO dto = AssignedProposalDTO.builder()
-                        .assignmentId(a.getId())
-                        .proposalId(a.getProposalId())
-                        .coordinatorId(a.getCoordinatorId())
-                        .title(v.getTitle())
-                        .abstractText(v.getAbstractText())
-                        .status(v.getStatus().name())
-                        .currentVersion(p.getCurrentVersion())
-                        .assignedPecMemberIds(pecMemberIds)
-                        .pecFeedbacks(feedbacks)
-                        .assignedAt(a.getAssignedAt())
-                        .build();
-                response.add(dto);
-            } catch (Exception e) {
-                // Skip if proposal not found (edge case)
-                System.err.println("Warning: Could not fetch metadata for assigned proposal " + a.getProposalId());
-            }
         }
-        return ResponseEntity.ok(response);
-    }      
-    
 
-    // /**
-    // * 4. View a particular proposal with all versions
-    // * GET /api/coordinator/getProposalDetails?proposalId=uuid
-    // */
-    // @GetMapping(CoordinatorEndpoints.GET_PROPOSAL_DETAILS)
-    // public ResponseEntity<ProposalDetailsDTO> getProposalDetails(
-    // @RequestParam UUID proposalId) {
-    // try {
-    // // Get proposal
-    // Proposals proposal = proposalRepo.findById(proposalId)
-    // .orElseThrow(() -> new RuntimeException("Proposal not found"));
+        /**
+         * 2. Claim a proposal
+         * POST /api/coordinator/claimProposal
+         * Body: { "proposalId": "uuid" }
+         */
+        @PostMapping(CoordinatorEndpoints.CLAIM_PROPOSAL)
+        public ResponseEntity<ClaimProposalResponseDTO> claimProposal(
+                        @Valid @RequestBody ClaimProposalRequestDTO request,
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
 
-    // // Get all versions
-    // List<ProposalVersions> versions =
-    // versionRepo.findAllVersionsByProposalId(proposalId);
+                proposalService.claimProposal(
+                                request.getProposalId(),
+                                currentCoordinatorId);
 
-    // List<ProposalVersionDTO> versionDTOs = new ArrayList<>();
-    // for (ProposalVersions v : versions) {
-    // ProposalVersionDTO dto = ProposalVersionDTO.builder()
-    // .versionId(v.getId())
-    // .version(v.getVersion())
-    // .title(v.getTitle())
-    // .abstractText(v.getAbstractText())
-    // .status(v.getStatus())
-    // .updatedAt(v.getUpdatedAt())
-    // .build();
-    // versionDTOs.add(dto);
-    // }
+                ClaimProposalResponseDTO response = ClaimProposalResponseDTO.builder()
+                                .message("Proposal claimed successfully")
+                                .proposalId(request.getProposalId().toString())
+                                .build();
 
-    // ProposalDetailsDTO response = ProposalDetailsDTO.builder()
-    // .proposalId(proposal.getId())
-    // .piId(proposal.getPiId())
-    // .currentVersion(proposal.getCurrentVersion())
-    // .createdAt(proposal.getCreatedAt())
-    // .versions(versionDTOs)
-    // .build();
-
-    // return ResponseEntity.ok(response);
-
-    // }
-    // catch (RuntimeException e) {
-    // System.err.println("Error fetching proposal details: " + e.getMessage());
-    // return ResponseEntity.status(HttpStatus.NOT_FOUND)
-    // .body(null);
-    // }
-    // catch (Exception e) {
-    // System.err.println("Unexpected error fetching proposal details: " +
-    // e.getMessage());
-    // return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
-    // }
-    // }
-    
-    /**
-     * 5. Assign PEC members to a proposal
-     * POST /api/coordinator/assignPECMembers
-     * Body: { "proposalId": "uuid", "pecMemberIds": ["uuid1", "uuid2"] }
-     */
-    @PostMapping(CoordinatorEndpoints.ASSIGN_PEC_MEMBERS)
-    public ResponseEntity<AssignPecMembersResponseDTO> assignPecMembers(
-            @Valid @RequestBody AssignPecMembersRequestDTO request) {
-        
-        pecService.assignPecMembers(
-                request.getProposalId(),
-                request.getPecMemberIds());
-        
-        AssignPecMembersResponseDTO response = AssignPecMembersResponseDTO.builder()
-                .message("PEC members assigned successfully")
-                .build();
-
-        return ResponseEntity.ok(response);
-    }
-
-    /**
-     * GET /api/coordinator/getAllPecMembers
-     */
-    @GetMapping(CoordinatorEndpoints.GET_ALL_PEC_MEMBERS)
-    public ResponseEntity<List<PecMemberDTO>> getAllPecMembers() {
-
-        List<PecMember> pecMembers = pecService.getAllPecMembers();
-        List<PecMemberDTO> response = new ArrayList<>();
-        for (PecMember pm : pecMembers) {
-            PecMemberDTO dto = PecMemberDTO.builder()
-                    .pecMemberId(pm.getId())
-                    .userId(pm.getUserId())
-                    .name(pm.getName())
-                    .expertiseArea(pm.getExpertiseArea())
-                    .build();
-            response.add(dto);
+                return ResponseEntity.ok(response);
         }
-        return ResponseEntity.ok(response);
 
-        
-    }
+        /**
+         * 3. View proposals assigned to coordinator
+         * GET /api/coordinator/viewAssignedProposals
+         */
+        @GetMapping(CoordinatorEndpoints.VIEW_ASSIGNED_PROPOSALS)
+        public ResponseEntity<List<AssignedProposalDTO>> getAssignedProposals(
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
 
-    /**
-     * 6. Coordinator final decision: Approve
-     */
-    @PostMapping(CoordinatorEndpoints.ACCEPT_PROPOSAL)
-    public ResponseEntity<ReviewDecisionResponseDTO> acceptProposal(
-            @Valid @RequestBody ReviewDecisionRequestDTO request,
-            @AuthenticationPrincipal UUID currentCoordinatorId) {
-        
-        proposalService.recordCoordinatorDecision(
-                request.getProposalId(), 
-                currentCoordinatorId, 
-                ReviewDecision.APPROVE, 
-                request.getRemarks());
-        
-        return ResponseEntity.ok(new ReviewDecisionResponseDTO("Proposal approved successfully"));
-    }
+                List<ProposalCoordinatorAssignment> assignments = proposalService
+                                .getMyAssignedProposals(currentCoordinatorId);
+                List<AssignedProposalDTO> response = new ArrayList<>();
 
-    /**
-     * 7. Coordinator final decision: Reject
-     */
-    @PostMapping(CoordinatorEndpoints.REJECT_PROPOSAL)
-    public ResponseEntity<ReviewDecisionResponseDTO> rejectProposal(
-            @Valid @RequestBody ReviewDecisionRequestDTO request,
-            @AuthenticationPrincipal UUID currentCoordinatorId) {
-        
-        proposalService.recordCoordinatorDecision(
-                request.getProposalId(), 
-                currentCoordinatorId, 
-                ReviewDecision.REJECT, 
-                request.getRemarks());
-        
-        return ResponseEntity.ok(new ReviewDecisionResponseDTO("Proposal rejected successfully"));
-    }
+                for (ProposalCoordinatorAssignment a : assignments) {
+                        // Fetch proposal metadata for the UI
+                        try {
+                                Proposals p = proposalService.getProposalById(a.getProposalId());
+                                ProposalVersions v = proposalService.getLatestVersion(a.getProposalId(),
+                                                p.getCurrentVersion());
 
-    /**
-     * 8. Coordinator final decision: Request Revision
-     */
-    @PostMapping(CoordinatorEndpoints.REQUEST_REVISION)
-    public ResponseEntity<ReviewDecisionResponseDTO> requestRevision(
-            @Valid @RequestBody ReviewDecisionRequestDTO request,
-            @AuthenticationPrincipal UUID currentCoordinatorId) {
-        
-        proposalService.recordCoordinatorDecision(
-                request.getProposalId(), 
-                currentCoordinatorId, 
-                ReviewDecision.REVISION, 
-                request.getRemarks());
-        
-        return ResponseEntity.ok(new ReviewDecisionResponseDTO("Revision requested successfully"));
-    }
+                                // Fetch existing PEC assignments for this proposal
+                                List<ProposalPecAssignment> pecAssignments = pecService
+                                                .getPecAssignmentsForProposal(a.getProposalId());
+                                // Fetch detailed feedback for each PEC assignment
+                                List<PecFeedbackData> feedbacks = new ArrayList<>();
+                                for (ProposalPecAssignment ppa : pecAssignments) {
+                                        String name = pecMemberRepository.findById(ppa.getPecMemberId())
+                                                        .map(PecMember::getName)
+                                                        .orElse("Unknown");
+
+                                        Optional<ProposalReviews> review = reviewRepository
+                                                        .findByProposalIdAndVersionAndReviewerId(
+                                                                        a.getProposalId(),
+                                                                        p.getCurrentVersion(),
+                                                                        ppa.getPecMemberId());
+
+                                        feedbacks.add(PecFeedbackData.builder()
+                                                        .pecMemberId(ppa.getPecMemberId())
+                                                        .pecMemberName(name)
+                                                        .decision(review.map(r -> r.getDecision().name()).orElse(null))
+                                                        .remarks(review.map(ProposalReviews::getRemarks).orElse(null))
+                                                        .build());
+                                }
+
+                                List<UUID> pecMemberIds = feedbacks.stream()
+                                                .map(PecFeedbackData::getPecMemberId)
+                                                .toList();
+
+                                AssignedProposalDTO dto = AssignedProposalDTO.builder()
+                                                .assignmentId(a.getId())
+                                                .proposalId(a.getProposalId())
+                                                .coordinatorId(a.getCoordinatorId())
+                                                .title(v.getTitle())
+                                                .abstractText(v.getAbstractText())
+                                                .status(v.getStatus().name())
+                                                .currentVersion(p.getCurrentVersion())
+                                                .assignedPecMemberIds(pecMemberIds)
+                                                .pecFeedbacks(feedbacks)
+                                                .assignedAt(a.getAssignedAt())
+                                                .build();
+                                response.add(dto);
+                        } catch (Exception e) {
+                                // Skip if proposal not found (edge case)
+                                System.err.println("Warning: Could not fetch metadata for assigned proposal "
+                                                + a.getProposalId());
+                        }
+                }
+                return ResponseEntity.ok(response);
+        }
+
+        /**
+         * 5. Assign PEC members to a proposal
+         * POST /api/coordinator/assignPECMembers
+         * Body: { "proposalId": "uuid", "pecMemberIds": ["uuid1", "uuid2"] }
+         */
+        @PostMapping(CoordinatorEndpoints.ASSIGN_PEC_MEMBERS)
+        public ResponseEntity<AssignPecMembersResponseDTO> assignPecMembers(
+                        @Valid @RequestBody AssignPecMembersRequestDTO request) {
+
+                pecService.assignPecMembers(
+                                request.getProposalId(),
+                                request.getPecMemberIds());
+
+                AssignPecMembersResponseDTO response = AssignPecMembersResponseDTO.builder()
+                                .message("PEC members assigned successfully")
+                                .build();
+
+                return ResponseEntity.ok(response);
+        }
+
+        /**
+         * GET /api/coordinator/getAllPecMembers
+         */
+        @GetMapping(CoordinatorEndpoints.GET_ALL_PEC_MEMBERS)
+        public ResponseEntity<List<PecMemberDTO>> getAllPecMembers() {
+
+                List<PecMember> pecMembers = pecService.getAllPecMembers();
+                List<PecMemberDTO> response = new ArrayList<>();
+                for (PecMember pm : pecMembers) {
+                        PecMemberDTO dto = PecMemberDTO.builder()
+                                        .pecMemberId(pm.getId())
+                                        .userId(pm.getUserId())
+                                        .name(pm.getName())
+                                        .expertiseArea(pm.getExpertiseArea())
+                                        .build();
+                        response.add(dto);
+                }
+                return ResponseEntity.ok(response);
+
+        }
+
+        /**
+         * 6. Coordinator final decision: Approve
+         */
+        @PostMapping(CoordinatorEndpoints.ACCEPT_PROPOSAL)
+        public ResponseEntity<ReviewDecisionResponseDTO> acceptProposal(
+                        @Valid @RequestBody ReviewDecisionRequestDTO request,
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
+
+                proposalService.recordCoordinatorDecision(
+                                request.getProposalId(),
+                                currentCoordinatorId,
+                                ReviewDecision.APPROVE,
+                                request.getRemarks());
+
+                return ResponseEntity.ok(new ReviewDecisionResponseDTO("Proposal approved successfully"));
+        }
+
+        /**
+         * 7. Coordinator final decision: Reject
+         */
+        @PostMapping(CoordinatorEndpoints.REJECT_PROPOSAL)
+        public ResponseEntity<ReviewDecisionResponseDTO> rejectProposal(
+                        @Valid @RequestBody ReviewDecisionRequestDTO request,
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
+
+                proposalService.recordCoordinatorDecision(
+                                request.getProposalId(),
+                                currentCoordinatorId,
+                                ReviewDecision.REJECT,
+                                request.getRemarks());
+
+                return ResponseEntity.ok(new ReviewDecisionResponseDTO("Proposal rejected successfully"));
+        }
+
+        /**
+         * 8. Coordinator final decision: Request Revision
+         */
+        @PostMapping(CoordinatorEndpoints.REQUEST_REVISION)
+        public ResponseEntity<ReviewDecisionResponseDTO> requestRevision(
+                        @Valid @RequestBody ReviewDecisionRequestDTO request,
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
+
+                proposalService.recordCoordinatorDecision(
+                                request.getProposalId(),
+                                currentCoordinatorId,
+                                ReviewDecision.REVISION,
+                                request.getRemarks());
+
+                return ResponseEntity.ok(new ReviewDecisionResponseDTO("Revision requested successfully"));
+        }
 }
-
-
-
-
-
-
-
