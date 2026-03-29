@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { requireAuthenticated, requireRole } from '@/auth/route-guards'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-export const Route = createFileRoute('/admin/admin')({
+export const Route = createFileRoute('/admin/')({
   beforeLoad: ({ context, location }) => {
     requireAuthenticated(context.auth, location.href)
     requireRole(context.auth, 'Admin')
