@@ -46,7 +46,10 @@ public class SecurityConfig {
                 
                 // Secure PEC endpoints (Requires ROLE_PEC)
                 .requestMatchers("/api/pec/**").hasRole("PEC")
-                
+
+                // Secure Admin endpoints (Requires ROLE_ADMIN)
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                 // Require authentication for anything else
                 .anyRequest().authenticated()
             )

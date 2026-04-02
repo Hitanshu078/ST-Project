@@ -1,6 +1,7 @@
 package com.example.SEHRA.repositories;
 
 import com.example.SEHRA.entities.ProposalReviews;
+import com.example.SEHRA.entities.UserRole;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -35,4 +36,12 @@ public interface ProposalReviewRepository extends JpaRepository<ProposalReviews,
             @Param("proposalId") UUID proposalId,
             @Param("version") Integer version
     );
+
+    @Query("""
+        SELECT pr.reviewerId, pr.decision, COUNT(pr)
+        FROM ProposalReviews pr
+        WHERE pr.reviewerRole = :role
+        GROUP BY pr.reviewerId, pr.decision
+        """)
+    List<Object[]> countDecisionsByRole(@Param("role") UserRole role);
 }
