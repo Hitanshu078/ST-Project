@@ -47,42 +47,36 @@ public class AdminUserManagementService {
         List<UserSummaryDTO> users = new ArrayList<>();
 
         for (PI pi : piRepository.findAllPIs()) {
-            userRepository.findById(pi.getUserId()).ifPresent(user ->
-                users.add(UserSummaryDTO.builder()
-                        .userId(user.getId())
-                        .name(pi.getName())
-                        .email(user.getEmail())
-                        .role(user.getRole())
-                        .accessEnabled(user.getAccessEnabled())
-                        .createdAt(user.getCreatedAt())
-                        .build())
-            );
+            userRepository.findById(pi.getUserId()).ifPresent(user -> users.add(UserSummaryDTO.builder()
+                    .userId(user.getId())
+                    .name(pi.getName())
+                    .email(user.getEmail())
+                    .role(user.getRole())
+                    .accessEnabled(user.getAccessEnabled())
+                    .createdAt(user.getCreatedAt())
+                    .build()));
         }
 
         for (Coordinator coordinator : coordinatorRepository.findAllCoordinators()) {
-            userRepository.findById(coordinator.getUserId()).ifPresent(user ->
-                users.add(UserSummaryDTO.builder()
-                        .userId(user.getId())
-                        .name(coordinator.getName())
-                        .email(user.getEmail())
-                        .role(user.getRole())
-                        .accessEnabled(user.getAccessEnabled())
-                        .createdAt(user.getCreatedAt())
-                        .build())
-            );
+            userRepository.findById(coordinator.getUserId()).ifPresent(user -> users.add(UserSummaryDTO.builder()
+                    .userId(user.getId())
+                    .name(coordinator.getName())
+                    .email(user.getEmail())
+                    .role(user.getRole())
+                    .accessEnabled(user.getAccessEnabled())
+                    .createdAt(user.getCreatedAt())
+                    .build()));
         }
 
         for (PecMember pecMember : pecMemberRepository.findAllPecMembers()) {
-            userRepository.findById(pecMember.getUserId()).ifPresent(user ->
-                users.add(UserSummaryDTO.builder()
-                        .userId(user.getId())
-                        .name(pecMember.getName())
-                        .email(user.getEmail())
-                        .role(user.getRole())
-                        .accessEnabled(user.getAccessEnabled())
-                        .createdAt(user.getCreatedAt())
-                        .build())
-            );
+            userRepository.findById(pecMember.getUserId()).ifPresent(user -> users.add(UserSummaryDTO.builder()
+                    .userId(user.getId())
+                    .name(pecMember.getName())
+                    .email(user.getEmail())
+                    .role(user.getRole())
+                    .accessEnabled(user.getAccessEnabled())
+                    .createdAt(user.getCreatedAt())
+                    .build()));
         }
 
         return users;
@@ -96,16 +90,14 @@ public class AdminUserManagementService {
         List<PISummaryDTO> result = new ArrayList<>();
 
         for (PI pi : piRepository.findAllPIs()) {
-            userRepository.findById(pi.getUserId()).ifPresent(user ->
-                result.add(PISummaryDTO.builder()
-                        .userId(user.getId())
-                        .piId(pi.getId())
-                        .name(pi.getName())
-                        .email(user.getEmail())
-                        .accessEnabled(user.getAccessEnabled())
-                        .createdAt(user.getCreatedAt())
-                        .build())
-            );
+            userRepository.findById(pi.getUserId()).ifPresent(user -> result.add(PISummaryDTO.builder()
+                    .userId(user.getId())
+                    .piId(pi.getId())
+                    .name(pi.getName())
+                    .email(user.getEmail())
+                    .accessEnabled(user.getAccessEnabled())
+                    .createdAt(user.getCreatedAt())
+                    .build()));
         }
 
         return result;
@@ -119,16 +111,15 @@ public class AdminUserManagementService {
         List<CoordinatorSummaryDTO> result = new ArrayList<>();
 
         for (Coordinator coordinator : coordinatorRepository.findAllCoordinators()) {
-            userRepository.findById(coordinator.getUserId()).ifPresent(user ->
-                result.add(CoordinatorSummaryDTO.builder()
-                        .userId(user.getId())
-                        .coordinatorId(coordinator.getId())
-                        .name(coordinator.getName())
-                        .email(user.getEmail())
-                        .accessEnabled(user.getAccessEnabled())
-                        .createdAt(user.getCreatedAt())
-                        .build())
-            );
+            userRepository.findById(coordinator.getUserId())
+                    .ifPresent(user -> result.add(CoordinatorSummaryDTO.builder()
+                            .userId(user.getId())
+                            .coordinatorId(coordinator.getId())
+                            .name(coordinator.getName())
+                            .email(user.getEmail())
+                            .accessEnabled(user.getAccessEnabled())
+                            .createdAt(user.getCreatedAt())
+                            .build()));
         }
 
         return result;
@@ -142,17 +133,15 @@ public class AdminUserManagementService {
         List<PecMemberSummaryDTO> result = new ArrayList<>();
 
         for (PecMember pecMember : pecMemberRepository.findAllPecMembers()) {
-            userRepository.findById(pecMember.getUserId()).ifPresent(user ->
-                result.add(PecMemberSummaryDTO.builder()
-                        .userId(user.getId())
-                        .pecMemberId(pecMember.getId())
-                        .name(pecMember.getName())
-                        .expertiseArea(pecMember.getExpertiseArea())
-                        .email(user.getEmail())
-                        .accessEnabled(user.getAccessEnabled())
-                        .createdAt(user.getCreatedAt())
-                        .build())
-            );
+            userRepository.findById(pecMember.getUserId()).ifPresent(user -> result.add(PecMemberSummaryDTO.builder()
+                    .userId(user.getId())
+                    .pecMemberId(pecMember.getId())
+                    .name(pecMember.getName())
+                    .expertiseArea(pecMember.getExpertiseArea())
+                    .email(user.getEmail())
+                    .accessEnabled(user.getAccessEnabled())
+                    .createdAt(user.getCreatedAt())
+                    .build()));
         }
 
         return result;
@@ -167,21 +156,28 @@ public class AdminUserManagementService {
      */
     @Transactional(readOnly = true)
     public List<PecReviewStatsDTO> getPecReviewStats() {
-        List<Object[]> rows = reviewRepository.countDecisionsByRole(UserRole.PEC);
+        List<Object[]> rows = reviewRepository.countDecisionsByRole(UserRole.PEC.name());
 
         // Aggregate counts keyed by reviewerId
         Map<UUID, long[]> countsMap = new LinkedHashMap<>();
         for (Object[] row : rows) {
             UUID reviewerId = (UUID) row[0];
-            ReviewDecision decision = (ReviewDecision) row[1];
-            long count = (long) row[2];
+            ReviewDecision decision = parseReviewDecision(row[1]);
+            long count = toLong(row[2]);
+
+            if (decision == null) {
+                continue;
+            }
 
             countsMap.putIfAbsent(reviewerId, new long[3]); // [approve, reject, revision]
             long[] counts = countsMap.get(reviewerId);
 
-            if (decision == ReviewDecision.APPROVE)   counts[0] += count;
-            if (decision == ReviewDecision.REJECT)    counts[1] += count;
-            if (decision == ReviewDecision.REVISION)  counts[2] += count;
+            if (decision == ReviewDecision.APPROVE)
+                counts[0] += count;
+            if (decision == ReviewDecision.REJECT)
+                counts[1] += count;
+            if (decision == ReviewDecision.REVISION)
+                counts[2] += count;
         }
 
         List<PecReviewStatsDTO> result = new ArrayList<>();
@@ -191,17 +187,15 @@ public class AdminUserManagementService {
             long[] counts = entry.getValue();
 
             // reviewerId here is the userId of the PEC member
-            pecMemberRepository.findByUserId(reviewerId).ifPresent(pecMember ->
-                result.add(PecReviewStatsDTO.builder()
-                        .userId(reviewerId)
-                        .pecMemberId(pecMember.getId())
-                        .name(pecMember.getName())
-                        .expertiseArea(pecMember.getExpertiseArea())
-                        .approveCount(counts[0])
-                        .rejectCount(counts[1])
-                        .revisionCount(counts[2])
-                        .build())
-            );
+            pecMemberRepository.findByUserId(reviewerId).ifPresent(pecMember -> result.add(PecReviewStatsDTO.builder()
+                    .userId(reviewerId)
+                    .pecMemberId(pecMember.getId())
+                    .name(pecMember.getName())
+                    .expertiseArea(pecMember.getExpertiseArea())
+                    .approveCount(counts[0])
+                    .rejectCount(counts[1])
+                    .revisionCount(counts[2])
+                    .build()));
         }
 
         return result;
@@ -212,20 +206,27 @@ public class AdminUserManagementService {
      */
     @Transactional(readOnly = true)
     public List<CoordinatorReviewStatsDTO> getCoordinatorReviewStats() {
-        List<Object[]> rows = reviewRepository.countDecisionsByRole(UserRole.COORDINATOR);
+        List<Object[]> rows = reviewRepository.countDecisionsByRole(UserRole.COORDINATOR.name());
 
         Map<UUID, long[]> countsMap = new LinkedHashMap<>();
         for (Object[] row : rows) {
             UUID reviewerId = (UUID) row[0];
-            ReviewDecision decision = (ReviewDecision) row[1];
-            long count = (long) row[2];
+            ReviewDecision decision = parseReviewDecision(row[1]);
+            long count = toLong(row[2]);
+
+            if (decision == null) {
+                continue;
+            }
 
             countsMap.putIfAbsent(reviewerId, new long[3]);
             long[] counts = countsMap.get(reviewerId);
 
-            if (decision == ReviewDecision.APPROVE)   counts[0] += count;
-            if (decision == ReviewDecision.REJECT)    counts[1] += count;
-            if (decision == ReviewDecision.REVISION)  counts[2] += count;
+            if (decision == ReviewDecision.APPROVE)
+                counts[0] += count;
+            if (decision == ReviewDecision.REJECT)
+                counts[1] += count;
+            if (decision == ReviewDecision.REVISION)
+                counts[2] += count;
         }
 
         List<CoordinatorReviewStatsDTO> result = new ArrayList<>();
@@ -234,16 +235,15 @@ public class AdminUserManagementService {
             UUID reviewerId = entry.getKey();
             long[] counts = entry.getValue();
 
-            coordinatorRepository.findByUserId(reviewerId).ifPresent(coordinator ->
-                result.add(CoordinatorReviewStatsDTO.builder()
-                        .userId(reviewerId)
-                        .coordinatorId(coordinator.getId())
-                        .name(coordinator.getName())
-                        .approveCount(counts[0])
-                        .rejectCount(counts[1])
-                        .revisionCount(counts[2])
-                        .build())
-            );
+            coordinatorRepository.findByUserId(reviewerId)
+                    .ifPresent(coordinator -> result.add(CoordinatorReviewStatsDTO.builder()
+                            .userId(reviewerId)
+                            .coordinatorId(coordinator.getId())
+                            .name(coordinator.getName())
+                            .approveCount(counts[0])
+                            .rejectCount(counts[1])
+                            .revisionCount(counts[2])
+                            .build()));
         }
 
         return result;
@@ -284,7 +284,8 @@ public class AdminUserManagementService {
     }
 
     /**
-     * Revokes access for a coordinator. Validates the user holds the COORDINATOR role.
+     * Revokes access for a coordinator. Validates the user holds the COORDINATOR
+     * role.
      */
     @Transactional
     public void revokeCoordinator(UUID targetUserId) {
@@ -311,5 +312,25 @@ public class AdminUserManagementService {
         }
 
         userRepository.updateAccessEnabled(targetUserId, false);
+    }
+
+    private ReviewDecision parseReviewDecision(Object rawDecision) {
+        if (rawDecision == null) {
+            return null;
+        }
+
+        if (rawDecision instanceof ReviewDecision decision) {
+            return decision;
+        }
+
+        return ReviewDecision.valueOf(rawDecision.toString());
+    }
+
+    private long toLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+
+        return Long.parseLong(value.toString());
     }
 }

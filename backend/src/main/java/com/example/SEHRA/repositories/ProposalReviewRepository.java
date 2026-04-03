@@ -1,7 +1,6 @@
 package com.example.SEHRA.repositories;
 
 import com.example.SEHRA.entities.ProposalReviews;
-import com.example.SEHRA.entities.UserRole;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -26,22 +25,20 @@ public interface ProposalReviewRepository extends JpaRepository<ProposalReviews,
             @Param("version") Integer version,
             @Param("reviewerId") UUID reviewerId);
 
-
     @Query("""
-        SELECT pr FROM ProposalReviews pr
-        WHERE pr.proposalId = :proposalId
-        AND pr.version = :version
-    """)
+                SELECT pr FROM ProposalReviews pr
+                WHERE pr.proposalId = :proposalId
+                AND pr.version = :version
+            """)
     List<ProposalReviews> findByProposalIdAndVersion(
             @Param("proposalId") UUID proposalId,
-            @Param("version") Integer version
-    );
+            @Param("version") Integer version);
 
-    @Query("""
-        SELECT pr.reviewerId, pr.decision, COUNT(pr)
-        FROM ProposalReviews pr
-        WHERE pr.reviewerRole = :role
-        GROUP BY pr.reviewerId, pr.decision
-        """)
-    List<Object[]> countDecisionsByRole(@Param("role") UserRole role);
+    @Query(value = """
+            SELECT pr.reviewer_id, pr.decision, COUNT(pr.id)
+            FROM proposal_reviews pr
+            WHERE CAST(pr.reviewer_role AS TEXT) = :role
+            GROUP BY pr.reviewer_id, pr.decision
+            """, nativeQuery = true)
+    List<Object[]> countDecisionsByRole(@Param("role") String role);
 }
