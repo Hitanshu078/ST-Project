@@ -1,16 +1,20 @@
-import { useState, useEffect, useMemo } from 'react'
-import { viewProposals } from '@/lib/api/pi'
+import { useEffect, useMemo, useState } from 'react'
 import type { ProposalData } from '@/lib/api/types/PI/viewProposals/ProposalData'
-import { isActionRequired, isActiveReview, isFinalized } from '@/components/pi/utils'
+import { viewProposals } from '@/lib/api/pi'
+import {
+  isActionRequired,
+  isActiveReview,
+  isFinalized,
+} from '@/components/pi/utils'
 
 export function usePiDashboard() {
-  const [realProposals, setRealProposals] = useState<ProposalData[]>([])
+  const [realProposals, setRealProposals] = useState<Array<ProposalData>>([])
   const [loadingProposals, setLoadingProposals] = useState(true)
 
   useEffect(() => {
     viewProposals()
       .then((res) => {
-        setRealProposals(res.proposals || [])
+        setRealProposals(res.proposals)
         setLoadingProposals(false)
       })
       .catch((err) => {
@@ -20,9 +24,9 @@ export function usePiDashboard() {
   }, [])
 
   const grouped = useMemo(() => {
-    const action: ProposalData[] = []
-    const active: ProposalData[] = []
-    const finalized: ProposalData[] = []
+    const action: Array<ProposalData> = []
+    const active: Array<ProposalData> = []
+    const finalized: Array<ProposalData> = []
 
     realProposals.forEach((p) => {
       if (isActionRequired(p.status)) action.push(p)
@@ -34,7 +38,11 @@ export function usePiDashboard() {
   }, [realProposals])
 
   const datasets = [
-    { id: 'ds-1', name: 'Clinical Encounters 2024', source: 'Hospital Records' },
+    {
+      id: 'ds-1',
+      name: 'Clinical Encounters 2024',
+      source: 'Hospital Records',
+    },
     { id: 'ds-2', name: 'Regional Lab Reports', source: 'Diagnostics Network' },
     { id: 'ds-3', name: 'Public Health Cohort', source: 'Survey Program' },
   ]
@@ -50,5 +58,11 @@ export function usePiDashboard() {
     )
   }, [searchQuery])
 
-  return { loadingProposals, grouped, searchQuery, setSearchQuery, filteredDatasets }
+  return {
+    loadingProposals,
+    grouped,
+    searchQuery,
+    setSearchQuery,
+    filteredDatasets,
+  }
 }

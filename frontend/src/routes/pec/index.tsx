@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { usePecDashboard } from './-usePecDashboard'
 import {
   Card,
   CardContent,
@@ -8,7 +9,6 @@ import {
 } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
-import { usePecDashboard } from './-usePecDashboard'
 import { PecProposalCard } from '@/components/pec/PecProposalCard'
 
 export const Route = createFileRoute('/pec/')({
@@ -50,7 +50,10 @@ function PecDashboardPage() {
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
             </div>
           ) : (
-            <Tabs defaultValue="pending" onValueChange={() => setExpandedId(null)}>
+            <Tabs
+              defaultValue="pending"
+              onValueChange={() => setExpandedId(null)}
+            >
               <TabsList>
                 <TabsTrigger value="pending">
                   Pending ({pendingProposals.length})
@@ -59,7 +62,7 @@ function PecDashboardPage() {
                   Reviewed ({reviewedProposals.length})
                 </TabsTrigger>
               </TabsList>
-              
+
               <TabsContent value="pending" className="pt-4">
                 {pendingProposals.length === 0 ? (
                   <p className="py-6 text-center text-sm text-muted-foreground">
@@ -74,10 +77,14 @@ function PecDashboardPage() {
                         isExpanded={expandedId === proposal.proposalId}
                         onToggle={() =>
                           setExpandedId((prev) =>
-                            prev === proposal.proposalId ? null : proposal.proposalId,
+                            prev === proposal.proposalId
+                              ? null
+                              : proposal.proposalId,
                           )
                         }
-                        feedbackDraft={feedbackDrafts[proposal.proposalId] ?? ''}
+                        feedbackDraft={
+                          feedbackDrafts[proposal.proposalId] ?? ''
+                        }
                         onFeedbackChange={(text) =>
                           setFeedbackDrafts((prev) => ({
                             ...prev,
@@ -85,7 +92,11 @@ function PecDashboardPage() {
                           }))
                         }
                         onDecision={(type) =>
-                          handleDecision(proposal.proposalId, proposal.currentVersion, type)
+                          handleDecision(
+                            proposal.proposalId,
+                            proposal.currentVersion,
+                            type,
+                          )
                         }
                         isSubmitting={submitting === proposal.proposalId}
                       />
@@ -93,7 +104,7 @@ function PecDashboardPage() {
                   </div>
                 )}
               </TabsContent>
-              
+
               <TabsContent value="reviewed" className="pt-4">
                 {reviewedProposals.length === 0 ? (
                   <p className="py-6 text-center text-sm text-muted-foreground">
@@ -109,7 +120,9 @@ function PecDashboardPage() {
                         isExpanded={expandedId === proposal.proposalId}
                         onToggle={() =>
                           setExpandedId((prev) =>
-                            prev === proposal.proposalId ? null : proposal.proposalId,
+                            prev === proposal.proposalId
+                              ? null
+                              : proposal.proposalId,
                           )
                         }
                         feedbackDraft=""

@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { roleHomePath, ROLE_OPTIONS } from '@/auth/types'
+import { useSignup } from './-useSignup'
+import { ROLE_OPTIONS, roleHomePath } from '@/auth/types'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -10,8 +11,6 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-
-import { useSignup } from './-useSignup'
 
 export const Route = createFileRoute('/signup/')({
   beforeLoad: ({ context }) => {
@@ -51,15 +50,17 @@ function SignupPage() {
           <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" type="text" {...register("name")} />
+              <Input id="name" type="text" {...register('name')} />
               {errors.name ? (
-                <p className="text-sm text-destructive">{errors.name.message}</p>
+                <p className="text-sm text-destructive">
+                  {errors.name.message}
+                </p>
               ) : null}
             </div>
 
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" {...register("email")} />
+              <Input id="email" type="email" {...register('email')} />
               {errors.email ? (
                 <p className="text-sm text-destructive">
                   {errors.email.message}
@@ -69,7 +70,7 @@ function SignupPage() {
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" {...register("password")} />
+              <Input id="password" type="password" {...register('password')} />
               {errors.password ? (
                 <p className="text-sm text-destructive">
                   {errors.password.message}
@@ -91,7 +92,9 @@ function SignupPage() {
                 ))}
               </select>
               {errors.role ? (
-                <p className="text-sm text-destructive">{errors.role.message}</p>
+                <p className="text-sm text-destructive">
+                  {errors.role.message}
+                </p>
               ) : null}
             </div>
 

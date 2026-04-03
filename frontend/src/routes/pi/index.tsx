@@ -1,4 +1,14 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import {
+  Activity,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  History,
+  Plus,
+  Search,
+} from 'lucide-react'
+import { usePiDashboard } from './-usePiDashboard'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -10,17 +20,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  AlertCircle,
-  Clock,
-  CheckCircle2,
-  Plus,
-  History,
-  Activity,
-  Search,
-} from 'lucide-react'
 
-import { usePiDashboard } from './-usePiDashboard'
 import { PiProposalCard } from '@/components/pi/PiProposalCard'
 
 export const Route = createFileRoute('/pi/')({
@@ -28,14 +28,22 @@ export const Route = createFileRoute('/pi/')({
 })
 
 function PiDashboardPage() {
-  const { loadingProposals, grouped, searchQuery, setSearchQuery, filteredDatasets } = usePiDashboard()
+  const {
+    loadingProposals,
+    grouped,
+    searchQuery,
+    setSearchQuery,
+    filteredDatasets,
+  } = usePiDashboard()
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-8 px-4 py-10 animate-in fade-in duration-500">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">PI Dashboard</h1>
-          <p className="text-muted-foreground">Manage your research proposals and track progress.</p>
+          <p className="text-muted-foreground">
+            Manage your research proposals and track progress.
+          </p>
         </div>
         <Button asChild className="shadow-lg shadow-primary/20">
           <Link to="/pi/new-proposal" className="flex items-center gap-2">
@@ -63,17 +71,23 @@ function PiDashboardPage() {
         <Tabs defaultValue="active" className="w-full">
           <div className="flex items-center justify-between">
             <TabsList className="bg-muted/50 p-1">
-              <TabsTrigger value="active" className="flex items-center gap-2 px-4 py-2">
+              <TabsTrigger
+                value="active"
+                className="flex items-center gap-2 px-4 py-2"
+              >
                 <Activity size={16} />
                 <span>Active Review</span>
-                <Badge variant="secondary" className="ml-1 min-w-[1.25rem] px-1.5 py-0">
+                <Badge variant="secondary" className="ml-1 min-w-5 px-1.5 py-0">
                   {grouped.active.length}
                 </Badge>
               </TabsTrigger>
-              <TabsTrigger value="history" className="flex items-center gap-2 px-4 py-2">
+              <TabsTrigger
+                value="history"
+                className="flex items-center gap-2 px-4 py-2"
+              >
                 <History size={16} />
                 <span>History</span>
-                <Badge variant="secondary" className="ml-1 min-w-[1.25rem] px-1.5 py-0">
+                <Badge variant="secondary" className="ml-1 min-w-5 px-1.5 py-0">
                   {grouped.finalized.length}
                 </Badge>
               </TabsTrigger>
@@ -127,7 +141,10 @@ function PiDashboardPage() {
         </CardHeader>
         <CardContent className="space-y-6 px-6 pb-8">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              size={18}
+            />
             <Input
               id="dataset-search"
               placeholder="Search by dataset name, source, or area..."
@@ -145,7 +162,9 @@ function PiDashboardPage() {
               >
                 <p className="text-sm font-semibold">{dataset.name}</p>
                 <div className="mt-1 flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">{dataset.source}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {dataset.source}
+                  </p>
                   <Button
                     variant="ghost"
                     size="sm"

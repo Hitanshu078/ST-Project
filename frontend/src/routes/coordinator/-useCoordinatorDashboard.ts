@@ -1,20 +1,25 @@
-import { useState, useEffect } from 'react'
-import {
-  getUnclaimedProposals,
-  claimProposal,
-  viewAssignedProposals,
-  getAllPecMembers,
-  assignPECMembers,
-  acceptProposal,
-  rejectProposal,
-  requestRevision,
-} from '@/lib/api/coordinator'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 import type { UnclaimedProposalDTO } from '@/lib/api/types/Coordinator/getUnclaimedProposals/UnclaimedProposalDTO'
 import type { PecMemberDTO } from '@/lib/api/types/Coordinator/getAllPecMembers/PecMemberDTO'
-import type { Proposal, PecMember, ProposalStatus } from '@/components/coordinator/types'
-import { belongsToTab, type Tab } from '@/components/coordinator/utils'
+import type {
+  PecMember,
+  Proposal,
+  ProposalStatus,
+} from '@/components/coordinator/types'
+import type { Tab } from '@/components/coordinator/utils'
+import {
+  acceptProposal,
+  assignPECMembers,
+  claimProposal,
+  getAllPecMembers,
+  getUnclaimedProposals,
+  rejectProposal,
+  requestRevision,
+  viewAssignedProposals,
+} from '@/lib/api/coordinator'
+import { belongsToTab } from '@/components/coordinator/utils'
 
 export function useCoordinatorDashboard() {
   const [proposals, setProposals] = useState<Array<Proposal>>([])
@@ -22,19 +27,21 @@ export function useCoordinatorDashboard() {
   const [pecMembers, setPecMembers] = useState<Array<PecMember>>([])
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [feedbackText, setFeedbackText] = useState<Record<string, string>>({})
-  const [pendingPec, setPendingPec] = useState<Record<string, Array<string>>>({})
+  const [pendingPec, setPendingPec] = useState<
+    Partial<Record<string, Array<string>>>
+  >({})
   const [claiming, setClaiming] = useState<string | null>(null)
 
   const fetchUnclaimed = () => {
     getUnclaimedProposals()
-      .then((res) => setUnclaimed(res || []))
+      .then((res) => setUnclaimed(res))
       .catch((err) => console.error('Failed to fetch unclaimed proposals', err))
   }
 
   const fetchAssigned = () => {
     viewAssignedProposals()
       .then((res) => {
-        const mapped: Proposal[] = (res || []).map((dto: any) => ({
+        const mapped: Array<Proposal> = res.map((dto: any) => ({
           id: dto.proposalId,
           title: dto.title,
           abstractText: dto.abstractText,
@@ -52,8 +59,8 @@ export function useCoordinatorDashboard() {
 
   const fetchPecMembers = () => {
     getAllPecMembers()
-      .then((res: PecMemberDTO[]) => {
-        const mapped: PecMember[] = (res || []).map((dto: PecMemberDTO) => ({
+      .then((res: Array<PecMemberDTO>) => {
+        const mapped: Array<PecMember> = res.map((dto: PecMemberDTO) => ({
           id: dto.pecMemberId,
           name: dto.name,
           expertiseArea: dto.expertiseArea,
@@ -74,7 +81,9 @@ export function useCoordinatorDashboard() {
     'needs-review': proposals.filter(
       (p) => belongsToTab(p.status) === 'needs-review',
     ),
-    'in-review': proposals.filter((p) => belongsToTab(p.status) === 'in-review'),
+    'in-review': proposals.filter(
+      (p) => belongsToTab(p.status) === 'in-review',
+    ),
     completed: proposals.filter((p) => belongsToTab(p.status) === 'completed'),
   }
 

@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import {
-  getProposalDetails,
-  viewVersionHistory,
-  resubmitProposal,
-} from '@/lib/api/pi'
 import type { ProposalDetailsData } from '@/lib/api/types/PI/getProposalDetails/ProposalDetailsData'
 import type { VersionHistoryData } from '@/lib/api/types/PI/viewVersionHistory/VersionHistoryData'
+import {
+  getProposalDetails,
+  resubmitProposal,
+  viewVersionHistory,
+} from '@/lib/api/pi'
 
 import { canEditProposal } from '@/components/pi/utils'
 
 export function useProposalDetails(proposalId: string) {
   const [proposal, setProposal] = useState<ProposalDetailsData | null>(null)
-  const [versions, setVersions] = useState<VersionHistoryData[]>([])
+  const [versions, setVersions] = useState<Array<VersionHistoryData>>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [isEditing, setIsEditing] = useState(false)
@@ -22,7 +22,10 @@ export function useProposalDetails(proposalId: string) {
 
   const fetchData = () => {
     setLoading(true)
-    Promise.all([getProposalDetails(proposalId), viewVersionHistory(proposalId)])
+    Promise.all([
+      getProposalDetails(proposalId),
+      viewVersionHistory(proposalId),
+    ])
       .then(([detailsRes, versionsRes]) => {
         setProposal(detailsRes.proposal)
         setVersions(versionsRes.versions)

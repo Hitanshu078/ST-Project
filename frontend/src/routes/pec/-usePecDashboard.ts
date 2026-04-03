@@ -1,16 +1,20 @@
-import { useState, useEffect } from 'react'
-import { viewAssignedProposals, submitPecReview } from '@/lib/api/pec'
-import type { AssignedProposalDetailsData } from '@/lib/api/types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import type { AssignedProposalDetailsData } from '@/lib/api/types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import { submitPecReview, viewAssignedProposals } from '@/lib/api/pec'
 import { useAuth } from '@/auth/context'
 
 export function usePecDashboard() {
   const { user } = useAuth()
-  const [proposals, setProposals] = useState<Array<AssignedProposalDetailsData>>([])
+  const [proposals, setProposals] = useState<
+    Array<AssignedProposalDetailsData>
+  >([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
-  const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>({})
+  const [feedbackDrafts, setFeedbackDrafts] = useState<Record<string, string>>(
+    {},
+  )
 
   const fetchAssigned = async () => {
     try {
