@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 import { PecProposalCard } from '@/components/pec/PecProposalCard'
@@ -46,8 +47,10 @@ function PecDashboardPage() {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+            <div className="space-y-3 py-2">
+              <PecProposalSkeleton />
+              <PecProposalSkeleton />
+              <PecProposalSkeleton />
             </div>
           ) : (
             <Tabs
@@ -139,5 +142,21 @@ function PecDashboardPage() {
         </CardContent>
       </Card>
     </main>
+  )
+}
+
+function PecProposalSkeleton() {
+  return (
+    <div className="rounded-lg border p-4">
+      <div className="space-y-3">
+        <Skeleton className="h-5 w-2/5" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-11/12" />
+        <div className="flex gap-2 pt-1">
+          <Skeleton className="h-8 w-20" />
+          <Skeleton className="h-8 w-20" />
+        </div>
+      </div>
+    </div>
   )
 }

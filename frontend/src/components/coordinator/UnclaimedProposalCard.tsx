@@ -17,21 +17,24 @@ export function UnclaimedProposalCard({
   isClaiming,
 }: UnclaimedProposalCardProps) {
   return (
-    <div className="rounded-lg border">
+    <div className="rounded-lg border animate-in fade-in duration-200">
       <div className="flex w-full items-center justify-between gap-4 p-4">
         <button
           type="button"
           onClick={onToggle}
-          className="flex-1 text-left space-y-1"
+          className="flex-1 space-y-1 text-left transition-opacity hover:opacity-90"
         >
           <p className="text-sm font-medium leading-snug">{proposal.title}</p>
           <p className="text-xs text-muted-foreground">
-            PI ID: {proposal.piId.substring(0, 8)}... · v{proposal.currentVersion} ·{' '}
+            PI ID: {proposal.piId.substring(0, 8)}... · v
+            {proposal.currentVersion} ·{' '}
             {new Date(proposal.createdAt).toLocaleDateString()}
           </p>
         </button>
         <div className="flex items-center gap-3">
-          <span className="text-muted-foreground text-xs">{isExpanded ? '▲' : '▼'}</span>
+          <span className="text-muted-foreground text-xs">
+            {isExpanded ? '▲' : '▼'}
+          </span>
           <Button
             size="sm"
             onClick={() => onClaim(proposal.proposalId)}
@@ -43,7 +46,7 @@ export function UnclaimedProposalCard({
       </div>
 
       {isExpanded && (
-        <div className="border-t px-4 pb-4 pt-3 space-y-3">
+        <div className="space-y-3 border-t px-4 pb-4 pt-3 animate-in fade-in-50 slide-in-from-top-1 duration-200">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Abstract

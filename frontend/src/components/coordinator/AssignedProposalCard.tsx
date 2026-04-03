@@ -1,19 +1,21 @@
-import type { Proposal, PecMember } from './types'
 import { StatusBadge } from './StatusBadge'
+import type { PecMember, Proposal } from './types'
 import { Button } from '@/components/ui/button'
 
 interface AssignedProposalCardProps {
   proposal: Proposal
   isExpanded: boolean
   onToggle: () => void
-  pecMembers: PecMember[]
-  pecSelections: string[]
+  pecMembers: Array<PecMember>
+  pecSelections: Array<string>
   hasPendingPecChanges: boolean
   onTogglePec: (memberId: string) => void
   onSavePec: () => void
   feedbackText: string
   onFeedbackChange: (text: string) => void
-  onDecision: (type: 'APPROVE' | 'REJECT' | 'REVISION') => void
+  onDecision: (type: 'APPROVE' | 'REJECT' | 'REVISION') => Promise<void> | void
+  isSavingAssignment: boolean
+  isDeciding: boolean
   isTerminal: boolean
 }
 
@@ -29,6 +31,8 @@ export function AssignedProposalCard({
   feedbackText,
   onFeedbackChange,
   onDecision,
+  isSavingAssignment,
+  isDeciding,
   isTerminal,
 }: AssignedProposalCardProps) {
   const isReadOnlyAssignment =
@@ -36,7 +40,7 @@ export function AssignedProposalCard({
     proposal.status !== 'RESUBMITTED'
 
   return (
-    <div className="rounded-lg border">
+    <div className="rounded-lg border animate-in fade-in duration-200">
       {/* ---- collapsed row ---- */}
       <button
         type="button"
@@ -51,7 +55,9 @@ export function AssignedProposalCard({
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <StatusBadge status={proposal.status} />
-          <span className="text-muted-foreground text-xs">{isExpanded ? '▲' : '▼'}</span>
+          <span className="text-muted-foreground text-xs">
+            {isExpanded ? '▲' : '▼'}
+          </span>
         </div>
       </button>
 
@@ -78,7 +84,9 @@ export function AssignedProposalCard({
                   <label
                     key={member.id}
                     className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${
-                      checked ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
+                      checked
+                        ? 'border-primary bg-primary/5'
+                        : 'hover:bg-muted/50'
                     } ${isReadOnlyAssignment ? 'pointer-events-none opacity-60' : ''}`}
                   >
                     <input
@@ -97,8 +105,12 @@ export function AssignedProposalCard({
               })}
             </div>
             {hasPendingPecChanges && !isReadOnlyAssignment && (
-              <Button size="sm" onClick={onSavePec}>
-                Save Assignments
+              <Button
+                size="sm"
+                onClick={onSavePec}
+                disabled={isSavingAssignment}
+              >
+                {isSavingAssignment ? 'Saving...' : 'Save Assignments'}
               </Button>
             )}
           </div>
@@ -126,7 +138,9 @@ export function AssignedProposalCard({
                                 : 'bg-slate-300'
                           }`}
                         />
-                        <span className="text-sm font-semibold">{fb.pecMemberName}</span>
+                        <span className="text-sm font-semibold">
+                          {fb.pecMemberName}
+                        </span>
                       </div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                         {fb.decision === 'APPROVE'
@@ -182,25 +196,28 @@ export function AssignedProposalCard({
                       <Button
                         size="sm"
                         variant="secondary"
+                        disabled={isDeciding}
                         onClick={() => onDecision('APPROVE')}
                       >
-                        Approve
+                        {isDeciding ? 'Saving...' : 'Approve'}
                       </Button>
                       <Button
                         size="sm"
                         variant="destructive"
+                        disabled={isDeciding}
                         onClick={() => onDecision('REJECT')}
                       >
-                        Reject
+                        {isDeciding ? 'Saving...' : 'Reject'}
                       </Button>
                     </>
                   ) : (
                     <Button
                       size="sm"
                       variant="outline"
+                      disabled={isDeciding}
                       onClick={() => onDecision('REVISION')}
                     >
-                      Request Revision
+                      {isDeciding ? 'Saving...' : 'Request Revision'}
                     </Button>
                   )}
                 </div>

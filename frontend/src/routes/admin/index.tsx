@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export const Route = createFileRoute('/admin/')({
@@ -136,13 +137,35 @@ function AdminPage() {
       </Card>
 
       {loading ? (
-        <Card>
-          <CardContent className="py-12">
-            <p className="text-center text-sm text-muted-foreground">
-              Loading admin dashboard...
-            </p>
-          </CardContent>
-        </Card>
+        <>
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <AdminStatSkeleton />
+            <AdminStatSkeleton />
+            <AdminStatSkeleton />
+            <AdminStatSkeleton />
+          </section>
+
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-6 w-40" />
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Skeleton className="h-10 w-full" />
+              <div className="flex flex-wrap gap-2">
+                <Skeleton className="h-9 w-28" />
+                <Skeleton className="h-9 w-20" />
+                <Skeleton className="h-9 w-28" />
+                <Skeleton className="h-9 w-30" />
+                <Skeleton className="h-9 w-28" />
+              </div>
+              <div className="space-y-3">
+                <AdminUserSkeleton />
+                <AdminUserSkeleton />
+                <AdminUserSkeleton />
+              </div>
+            </CardContent>
+          </Card>
+        </>
       ) : (
         <>
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -230,7 +253,7 @@ function AdminPage() {
                         return (
                           <div
                             key={user.userId}
-                            className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-3 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="space-y-1">
                               <p className="font-medium">{user.name}</p>
@@ -300,7 +323,7 @@ function AdminPage() {
                         return (
                           <div
                             key={pi.piId}
-                            className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-3 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="space-y-1">
                               <p className="font-medium">{pi.name}</p>
@@ -371,7 +394,7 @@ function AdminPage() {
                         return (
                           <div
                             key={coordinator.coordinatorId}
-                            className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-3 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="space-y-1">
                               <p className="font-medium">{coordinator.name}</p>
@@ -453,7 +476,7 @@ function AdminPage() {
                         return (
                           <div
                             key={pec.pecMemberId}
-                            className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-3 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div className="space-y-1">
                               <p className="font-medium">{pec.name}</p>
@@ -526,7 +549,7 @@ function AdminPage() {
                         {coordinatorReviewStats.map((stat) => (
                           <div
                             key={stat.coordinatorId}
-                            className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-2 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
                           >
                             <p className="font-medium">{stat.name}</p>
                             <div className="flex flex-wrap gap-2">
@@ -563,7 +586,7 @@ function AdminPage() {
                         {pecReviewStats.map((stat) => (
                           <div
                             key={stat.pecMemberId}
-                            className="flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+                            className="flex flex-col gap-2 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between"
                           >
                             <div>
                               <p className="font-medium">{stat.name}</p>
@@ -595,6 +618,35 @@ function AdminPage() {
         </>
       )}
     </main>
+  )
+}
+
+function AdminStatSkeleton() {
+  return (
+    <Card>
+      <CardHeader className="space-y-2 pb-2">
+        <Skeleton className="h-3 w-22" />
+        <Skeleton className="h-8 w-14" />
+      </CardHeader>
+    </Card>
+  )
+}
+
+function AdminUserSkeleton() {
+  return (
+    <div className="rounded-lg border p-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2">
+          <Skeleton className="h-5 w-36" />
+          <Skeleton className="h-4 w-52" />
+          <div className="flex gap-2">
+            <Skeleton className="h-5 w-20" />
+            <Skeleton className="h-5 w-28" />
+          </div>
+        </div>
+        <Skeleton className="h-9 w-28" />
+      </div>
+    </div>
   )
 }
 

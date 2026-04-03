@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button'
 import type { AssignedProposalDetailsData } from '@/lib/api/types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
+import { Button } from '@/components/ui/button'
 
 interface PecProposalCardProps {
   proposal: AssignedProposalDetailsData
@@ -23,11 +23,11 @@ export function PecProposalCard({
   isSubmitting,
 }: PecProposalCardProps) {
   return (
-    <div className="rounded-lg border">
+    <div className="rounded-lg border animate-in fade-in duration-200">
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-start justify-between gap-4 p-4 text-left hover:bg-muted/50"
+        className="flex w-full items-start justify-between gap-4 p-4 text-left transition-colors hover:bg-muted/50"
       >
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-sm font-medium leading-snug">{proposal.title}</p>
@@ -42,7 +42,7 @@ export function PecProposalCard({
       </button>
 
       {isExpanded && (
-        <div className="space-y-4 border-t px-4 pb-4 pt-3">
+        <div className="space-y-4 border-t px-4 pb-4 pt-3 animate-in fade-in-50 slide-in-from-top-1 duration-200">
           <div className="space-y-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Proposal Summary

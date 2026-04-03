@@ -136,3 +136,88 @@ code {
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes route-progress-slide {
+  0% {
+    transform: translateX(-40%) scaleX(0.25);
+  }
+  50% {
+    transform: translateX(18%) scaleX(0.62);
+  }
+  100% {
+    transform: translateX(90%) scaleX(0.32);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    transform: translateX(-115%);
+  }
+  100% {
+    transform: translateX(115%);
+  }
+}
+
+.route-progress {
+  position: fixed;
+  top: 57px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+.route-progress--done {
+  opacity: 0;
+}
+
+.route-progress__bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  animation: route-progress-slide 1s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--primary) 55%, white 45%),
+    var(--primary),
+    transparent
+  );
+}
+
+.loading-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in oklab, var(--muted) 88%, var(--background));
+}
+
+.loading-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-115%);
+  background: linear-gradient(
+    95deg,
+    transparent,
+    color-mix(in oklab, var(--foreground) 6%, transparent),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-progress__bar {
+    animation: none;
+    background: var(--primary);
+    opacity: 0.7;
+  }
+
+  .loading-skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}

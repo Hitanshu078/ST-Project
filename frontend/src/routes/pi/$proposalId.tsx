@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export const Route = createFileRoute('/pi/$proposalId')({
   component: ProposalDetailsPage,
@@ -21,6 +22,7 @@ function ProposalDetailsPage() {
     proposal,
     versions,
     loading,
+    refreshing,
     error,
     isEditing,
     setIsEditing,
@@ -35,9 +37,35 @@ function ProposalDetailsPage() {
 
   if (loading)
     return (
-      <div className="p-8 text-muted-foreground">
-        Loading proposal details...
-      </div>
+      <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-9 w-36" />
+          <Skeleton className="h-9 w-28" />
+        </div>
+
+        <Card>
+          <CardHeader className="space-y-3">
+            <Skeleton className="h-7 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-4 w-1/3" />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="space-y-3">
+            <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-56" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Skeleton className="h-14 w-full" />
+            <Skeleton className="h-14 w-full" />
+          </CardContent>
+        </Card>
+      </main>
     )
   if (error) return <div className="p-8 text-destructive">Error: {error}</div>
   if (!proposal) return <div className="p-8">Proposal not found.</div>
@@ -48,9 +76,18 @@ function ProposalDetailsPage() {
         <Button asChild variant="outline">
           <Link to="/pi">← Back to Dashboard</Link>
         </Button>
-        {!isEditing && canEdit && (
-          <Button onClick={() => setIsEditing(true)}>Edit Proposal</Button>
-        )}
+        <div className="flex items-center gap-3">
+          {refreshing && (
+            <span className="text-xs font-medium text-muted-foreground animate-pulse">
+              Updating...
+            </span>
+          )}
+          {!isEditing && canEdit && (
+            <Button onClick={() => setIsEditing(true)} disabled={refreshing}>
+              Edit Proposal
+            </Button>
+          )}
+        </div>
       </div>
 
       <Card>

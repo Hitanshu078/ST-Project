@@ -25,55 +25,76 @@ export function useCoordinatorDashboard() {
   const [proposals, setProposals] = useState<Array<Proposal>>([])
   const [unclaimed, setUnclaimed] = useState<Array<UnclaimedProposalDTO>>([])
   const [pecMembers, setPecMembers] = useState<Array<PecMember>>([])
+  const [loading, setLoading] = useState(true)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [feedbackText, setFeedbackText] = useState<Record<string, string>>({})
   const [pendingPec, setPendingPec] = useState<
     Partial<Record<string, Array<string>>>
   >({})
   const [claiming, setClaiming] = useState<string | null>(null)
+  const [savingAssignmentsFor, setSavingAssignmentsFor] = useState<
+    string | null
+  >(null)
+  const [decidingFor, setDecidingFor] = useState<string | null>(null)
 
-  const fetchUnclaimed = () => {
-    getUnclaimedProposals()
-      .then((res) => setUnclaimed(res))
-      .catch((err) => console.error('Failed to fetch unclaimed proposals', err))
+  const fetchUnclaimed = async () => {
+    try {
+      const res = await getUnclaimedProposals()
+      setUnclaimed(res)
+    } catch (err) {
+      console.error('Failed to fetch unclaimed proposals', err)
+    }
   }
 
-  const fetchAssigned = () => {
-    viewAssignedProposals()
-      .then((res) => {
-        const mapped: Array<Proposal> = res.map((dto: any) => ({
-          id: dto.proposalId,
-          title: dto.title,
-          abstractText: dto.abstractText,
-          status: dto.status as ProposalStatus,
-          version: dto.currentVersion,
-          piName: 'N/A',
-          createdAt: new Date(dto.assignedAt).toLocaleDateString(),
-          assignedPecMemberIds: dto.assignedPecMemberIds || [],
-          pecFeedbacks: dto.pecFeedbacks || [],
-        }))
-        setProposals(mapped)
-      })
-      .catch((err) => console.error('Failed to fetch assigned proposals', err))
+  const fetchAssigned = async () => {
+    try {
+      const res = await viewAssignedProposals()
+      const mapped: Array<Proposal> = res.map((dto: any) => ({
+        id: dto.proposalId,
+        title: dto.title,
+        abstractText: dto.abstractText,
+        status: dto.status as ProposalStatus,
+        version: dto.currentVersion,
+        piName: 'N/A',
+        createdAt: new Date(dto.assignedAt).toLocaleDateString(),
+        assignedPecMemberIds: dto.assignedPecMemberIds || [],
+        pecFeedbacks: dto.pecFeedbacks || [],
+      }))
+      setProposals(mapped)
+    } catch (err) {
+      console.error('Failed to fetch assigned proposals', err)
+    }
   }
 
-  const fetchPecMembers = () => {
-    getAllPecMembers()
-      .then((res: Array<PecMemberDTO>) => {
-        const mapped: Array<PecMember> = res.map((dto: PecMemberDTO) => ({
-          id: dto.pecMemberId,
-          name: dto.name,
-          expertiseArea: dto.expertiseArea,
-        }))
-        setPecMembers(mapped)
-      })
-      .catch((err: any) => console.error('Failed to fetch PEC members', err))
+  const fetchPecMembers = async () => {
+    try {
+      const res: Array<PecMemberDTO> = await getAllPecMembers()
+      const mapped: Array<PecMember> = res.map((dto: PecMemberDTO) => ({
+        id: dto.pecMemberId,
+        name: dto.name,
+        expertiseArea: dto.expertiseArea,
+      }))
+      setPecMembers(mapped)
+    } catch (err) {
+      console.error('Failed to fetch PEC members', err)
+    }
   }
 
   useEffect(() => {
-    fetchUnclaimed()
-    fetchAssigned()
-    fetchPecMembers()
+    let active = true
+
+    setLoading(true)
+    void Promise.allSettled([
+      fetchUnclaimed(),
+      fetchAssigned(),
+      fetchPecMembers(),
+    ]).finally(() => {
+      if (active) setLoading(false)
+    })
+
+    return () => {
+      active = false
+    }
   }, [])
 
   /* ---- derived ---- */
@@ -111,17 +132,30 @@ export function useCoordinatorDashboard() {
     setPendingPec((prev) => ({ ...prev, [proposalId]: next }))
   }
 
-  async function savePecAssignments(proposalId: string) {
+  async function savePecAssignments(proposalId: string): Promise<boolean> {
     const selections = pendingPec[proposalId]
-    if (!selections || selections.length === 0) return
+    if (!selections || selections.length === 0) return false
 
     try {
+      setSavingAssignmentsFor(proposalId)
       const res = await assignPECMembers({
         proposalId,
         pecMemberIds: selections,
       })
 
-      fetchAssigned()
+      setProposals((prev) =>
+        prev.map((proposal) =>
+          proposal.id === proposalId
+            ? {
+                ...proposal,
+                assignedPecMemberIds: selections,
+                status: 'UNDER_PEC_REVIEW',
+              }
+            : proposal,
+        ),
+      )
+
+      void fetchAssigned()
 
       setPendingPec((prev) => {
         const next = { ...prev }
@@ -131,16 +165,21 @@ export function useCoordinatorDashboard() {
       /* collapse the card since it will move tabs */
       setExpandedId(null)
       toast.success(res.message)
+      return true
     } catch (err: any) {
       toast.error(`Error assigning PEC members: ${err.message}`)
+      return false
+    } finally {
+      setSavingAssignmentsFor(null)
     }
   }
 
   const handleDecision = async (
     proposalId: string,
     type: 'APPROVE' | 'REJECT' | 'REVISION',
-  ) => {
+  ): Promise<boolean> => {
     try {
+      setDecidingFor(proposalId)
       const remarks = feedbackText[proposalId] || ''
       const data = { proposalId, remarks }
 
@@ -149,10 +188,26 @@ export function useCoordinatorDashboard() {
       else if (type === 'REJECT') res = await rejectProposal(data)
       else res = await requestRevision(data)
 
+      setProposals((prev) =>
+        prev.map((proposal) => {
+          if (proposal.id !== proposalId) return proposal
+
+          if (type === 'APPROVE') {
+            return { ...proposal, status: 'COORDINATOR_APPROVED' }
+          }
+
+          if (type === 'REJECT') {
+            return { ...proposal, status: 'REJECTED' }
+          }
+
+          return { ...proposal, status: 'REVISION_REQUESTED' }
+        }),
+      )
+
       toast.success(res.message)
 
       // Refresh both lists to ensure consistent state
-      fetchAssigned()
+      void fetchAssigned()
 
       // Clear feedback and collapse
       setFeedbackText((prev) => {
@@ -161,26 +216,63 @@ export function useCoordinatorDashboard() {
         return next
       })
       setExpandedId(null)
+      return true
     } catch (err: any) {
       toast.error(`Decision failed: ${err.message}`)
+      return false
+    } finally {
+      setDecidingFor(null)
     }
   }
 
-  const handleClaimProposal = async (proposalId: string) => {
+  const handleClaimProposal = async (proposalId: string): Promise<boolean> => {
     setClaiming(proposalId)
     try {
       const res = await claimProposal({ proposalId })
-      fetchUnclaimed()
-      fetchAssigned()
+      const claimed = unclaimed.find(
+        (proposal) => proposal.proposalId === proposalId,
+      )
+
+      setUnclaimed((prev) =>
+        prev.filter((proposal) => proposal.proposalId !== proposalId),
+      )
+
+      if (claimed) {
+        setProposals((prev) => {
+          const withoutClaimed = prev.filter(
+            (proposal) => proposal.id !== proposalId,
+          )
+          return [
+            {
+              id: claimed.proposalId,
+              piName: 'N/A',
+              title: claimed.title,
+              abstractText: claimed.abstractText,
+              version: claimed.currentVersion,
+              status: 'UNDER_COORDINATOR_REVIEW',
+              createdAt: new Date(claimed.createdAt).toLocaleDateString(),
+              assignedPecMemberIds: [],
+              pecFeedbacks: [],
+            },
+            ...withoutClaimed,
+          ]
+        })
+      }
+
+      void fetchUnclaimed()
+      void fetchAssigned()
       toast.success(res.message)
+      return true
     } catch (err: any) {
       toast.error(`Error claiming proposal: ${err.message}`)
+      return false
     } finally {
       setClaiming(null)
     }
   }
 
   return {
+    loading,
     unclaimed,
     pecMembers,
     expandedId,
@@ -189,6 +281,8 @@ export function useCoordinatorDashboard() {
     setFeedbackText,
     pendingPec,
     claiming,
+    savingAssignmentsFor,
+    decidingFor,
     grouped,
     toggleExpand,
     getPecSelections,

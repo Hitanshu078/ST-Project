@@ -14,33 +14,42 @@ export function useProposalDetails(proposalId: string) {
   const [proposal, setProposal] = useState<ProposalDetailsData | null>(null)
   const [versions, setVersions] = useState<Array<VersionHistoryData>>([])
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [editTitle, setEditTitle] = useState('')
   const [editAbstract, setEditAbstract] = useState('')
   const [saving, setSaving] = useState(false)
 
-  const fetchData = () => {
-    setLoading(true)
-    Promise.all([
-      getProposalDetails(proposalId),
-      viewVersionHistory(proposalId),
-    ])
-      .then(([detailsRes, versionsRes]) => {
-        setProposal(detailsRes.proposal)
-        setVersions(versionsRes.versions)
-        setEditTitle(detailsRes.proposal.title || '')
-        setEditAbstract(detailsRes.proposal.abstractText || '')
-        setLoading(false)
-      })
-      .catch((err) => {
-        setError(err.message)
-        setLoading(false)
-      })
+  const fetchData = async ({ isInitialLoad }: { isInitialLoad: boolean }) => {
+    if (isInitialLoad) {
+      setLoading(true)
+      setError(null)
+    } else {
+      setRefreshing(true)
+    }
+
+    try {
+      const [detailsRes, versionsRes] = await Promise.all([
+        getProposalDetails(proposalId),
+        viewVersionHistory(proposalId),
+      ])
+
+      setProposal(detailsRes.proposal)
+      setVersions(versionsRes.versions)
+      setEditTitle(detailsRes.proposal.title || '')
+      setEditAbstract(detailsRes.proposal.abstractText || '')
+      setError(null)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      if (isInitialLoad) setLoading(false)
+      else setRefreshing(false)
+    }
   }
 
   useEffect(() => {
-    fetchData()
+    void fetchData({ isInitialLoad: true })
   }, [proposalId])
 
   const handleResubmit = async () => {
@@ -52,7 +61,7 @@ export function useProposalDetails(proposalId: string) {
         abstractText: editAbstract,
       })
       setIsEditing(false)
-      fetchData()
+      void fetchData({ isInitialLoad: false })
       toast.success('Proposal resubmitted successfully!')
     } catch (err: any) {
       toast.error(`Error resubmitting: ${err.message}`)
@@ -67,6 +76,7 @@ export function useProposalDetails(proposalId: string) {
     proposal,
     versions,
     loading,
+    refreshing,
     error,
     isEditing,
     setIsEditing,

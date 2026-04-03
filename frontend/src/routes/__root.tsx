@@ -2,7 +2,9 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  useRouterState,
 } from '@tanstack/react-router'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { Toaster } from 'sonner'
@@ -69,6 +71,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <TanStackQueryProvider>
           <AuthProvider>
             <Header />
+            <RouteTransitionIndicator />
             {children}
             <Toaster richColors closeButton position="top-right" />
           </AuthProvider>
@@ -88,5 +91,89 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function RouteTransitionIndicator() {
+  const isTransitioning = useRouterState({
+    select: (state) =>
+      Boolean(
+        state.isTransitioning || state.isLoading || state.status === 'pending',
+      ),
+  })
+
+  const [visible, setVisible] = useState(false)
+  const [isFinishing, setIsFinishing] = useState(false)
+  const visibleSinceRef = useRef<number | null>(null)
+  const showTimerRef = useRef<number | null>(null)
+  const hideTimerRef = useRef<number | null>(null)
+
+  const minimumVisibleDuration = useMemo(() => 500, [])
+  const showDelay = useMemo(() => 180, [])
+
+  useEffect(() => {
+    if (showTimerRef.current !== null) {
+      window.clearTimeout(showTimerRef.current)
+      showTimerRef.current = null
+    }
+
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current)
+      hideTimerRef.current = null
+    }
+
+    if (isTransitioning) {
+      if (visible) return
+
+      showTimerRef.current = window.setTimeout(() => {
+        setVisible(true)
+        setIsFinishing(false)
+        visibleSinceRef.current = Date.now()
+      }, showDelay)
+      return
+    }
+
+    if (!visible) return
+
+    const elapsed = visibleSinceRef.current
+      ? Date.now() - visibleSinceRef.current
+      : minimumVisibleDuration
+    const wait = Math.max(minimumVisibleDuration - elapsed, 0)
+
+    hideTimerRef.current = window.setTimeout(() => {
+      setIsFinishing(true)
+      hideTimerRef.current = window.setTimeout(() => {
+        setVisible(false)
+        setIsFinishing(false)
+        visibleSinceRef.current = null
+      }, 160)
+    }, wait)
+
+    return
+  }, [isTransitioning, minimumVisibleDuration, showDelay, visible])
+
+  useEffect(() => {
+    return () => {
+      if (showTimerRef.current !== null) {
+        window.clearTimeout(showTimerRef.current)
+      }
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current)
+      }
+    }
+  }, [])
+
+  if (!visible) return null
+
+  return (
+    <div
+      aria-label="Page loading"
+      role="status"
+      className={
+        isFinishing ? 'route-progress route-progress--done' : 'route-progress'
+      }
+    >
+      <div className="route-progress__bar" />
+    </div>
   )
 }
