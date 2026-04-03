@@ -140,6 +140,29 @@ public class AuthService {
             .build();
     }
 
+    public AuthResponseDTO getMe(String token) {
+        if (!jwtService.validateToken(token)) {
+            throw new RuntimeException("Invalid token");
+        }
+
+        UUID userId = UUID.fromString(jwtService.extractUserId(token));
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!Boolean.TRUE.equals(user.getAccessEnabled())) {
+            throw new RuntimeException("Account is disabled");
+        }
+
+        String name = getNameByRole(user);
+
+        return AuthResponseDTO.builder()
+            .token(token)
+            .userId(user.getId())
+            .role(user.getRole())
+            .name(name)
+            .build();
+    }
+
     private String getNameByRole(User user) {
         UUID userId = user.getId();
         String name = "Unknown";

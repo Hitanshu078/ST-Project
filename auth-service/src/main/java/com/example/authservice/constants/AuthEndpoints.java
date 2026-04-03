@@ -9,4 +9,10 @@ public class AuthEndpoints {
 
     /** POST : Login with email and password */
     public static final String LOGIN = "/login";
+
+    /** GET : Get current user details from cookie */
+    public static final String ME = "/me";
+
+    /** POST : Clear the cookie */
+    public static final String LOGOUT = "/logout";
 }

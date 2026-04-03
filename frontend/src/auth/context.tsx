@@ -1,10 +1,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
 import type { AuthUser, LoginInput, Role, SignupInput } from './types'
 
-const SESSION_KEY = 'sehra.auth.session'
-
-
-let hydrated = false
+let initialized = false
 let currentUser: AuthUser | null = null
 const listeners = new Set<() => void>()
 
@@ -12,45 +9,56 @@ function emitAuthChange() {
   listeners.forEach((listener) => listener())
 }
 
+/**
+ * Initialize auth state by checking the session cookie via /auth/me
+ */
+async function initializeAuth() {
+  if (initialized) return
+  
+  try {
+    const res = await fetch('/auth/me', {
+       credentials: 'include'
+    })
 
-function saveSession(user: AuthUser | null) {
-  if (user) {
-    window.localStorage.setItem(SESSION_KEY, JSON.stringify(user))
-  } else {
-    window.localStorage.removeItem(SESSION_KEY)
+    if (res.ok) {
+      const data = await res.json()
+      
+      let formattedRole: Role = 'PI'
+      if (data.role === 'COORDINATOR') formattedRole = 'Coordinator'
+      else if (data.role === 'ADMIN') formattedRole = 'Admin'
+      else if (data.role === 'PEC') formattedRole = 'PEC'
+
+      currentUser = {
+        id: data.userId || String(Date.now()),
+        name: data.name,
+        email: data.email || '',
+        role: formattedRole,
+      }
+    } else {
+      currentUser = null
+    }
+  } catch (err) {
+    console.error('Auth initialization failed:', err)
+    currentUser = null
+  } finally {
+    initialized = true
+    emitAuthChange()
   }
 }
 
-function hydrate() {
-  if (hydrated) {
-    return
-  }
-
-  hydrated = true
-  const rawSession = window.localStorage.getItem(SESSION_KEY)
-  if (!rawSession) {
-    currentUser = null
-    return
-  }
-
-  try {
-    currentUser = JSON.parse(rawSession) as AuthUser
-  } catch {
-    currentUser = null
-  }
+// Start initialization immediately
+if (typeof window !== 'undefined') {
+  initializeAuth()
 }
 
 function subscribe(listener: () => void) {
-  hydrate()
   listeners.add(listener)
-
   return () => {
     listeners.delete(listener)
   }
 }
 
 function getSnapshot() {
-  hydrate()
   return currentUser
 }
 
@@ -59,28 +67,20 @@ function getServerSnapshot() {
 }
 
 function isAuthenticated() {
-  hydrate()
   return currentUser !== null
 }
 
 function getUser() {
-  hydrate()
   return currentUser
 }
 
 function hasRole(role: Role) {
-  hydrate()
   return currentUser?.role === role
 }
 
 function hasAnyRole(roles: Array<Role>) {
-  hydrate()
   const userRole = currentUser?.role
-
-  if (!userRole) {
-    return false
-  }
-
+  if (!userRole) return false
   return roles.includes(userRole)
 }
 
@@ -91,6 +91,7 @@ async function signup(input: SignupInput) {
       headers: {
         'Content-Type': 'application/json',
       },
+      credentials: 'include',
       body: JSON.stringify({
         name: input.name.trim(),
         email: input.email.trim().toLowerCase(),
@@ -107,19 +108,13 @@ async function signup(input: SignupInput) {
         if (errBody.error) {
             errorMessage = errBody.error
         } else if (typeof errBody === 'object' && Object.keys(errBody).length > 0) {
-            // Concatenate all field-level validation errors from Spring Boot
             const messages = Object.values(errBody).filter(msg => typeof msg === 'string')
             if (messages.length > 0) {
                 errorMessage = messages.join(', ')
             }
         }
-      } catch (e) {
-        // Ignored
-      }
-      return {
-        ok: false as const,
-        error: errorMessage,
-      }
+      } catch (e) {}
+      return { ok: false as const, error: errorMessage }
     }
 
     const data = await res.json()
@@ -136,8 +131,6 @@ async function signup(input: SignupInput) {
       role: formattedRole,
     }
 
-    window.localStorage.setItem('sehra.auth.token', data.token)
-    saveSession(currentUser)
     emitAuthChange()
 
     return {
@@ -159,6 +152,7 @@ async function login(input: LoginInput) {
       headers: {
         'Content-Type': 'application/json',
       },
+      credentials: 'include',
       body: JSON.stringify({
         email: input.email.trim().toLowerCase(),
         password: input.password,
@@ -169,16 +163,9 @@ async function login(input: LoginInput) {
       let errorMessage = 'Invalid email or password.'
       try {
         const errBody = await res.json()
-        if (errBody.error) {
-            errorMessage = errBody.error
-        }
-      } catch (e) {
-        // Ignored
-      }
-      return {
-        ok: false as const,
-        error: errorMessage,
-      }
+        if (errBody.error) errorMessage = errBody.error
+      } catch (e) {}
+      return { ok: false as const, error: errorMessage }
     }
 
     const data = await res.json()
@@ -195,8 +182,6 @@ async function login(input: LoginInput) {
       role: formattedRole,
     }
 
-    window.localStorage.setItem('sehra.auth.token', data.token)
-    saveSession(currentUser)
     emitAuthChange()
 
     return {
@@ -211,11 +196,18 @@ async function login(input: LoginInput) {
   }
 }
 
-function logout() {
-  currentUser = null
-  saveSession(null)
-  window.localStorage.removeItem('sehra.auth.token')
-  emitAuthChange()
+async function logout() {
+  try {
+    await fetch('/auth/logout', {
+        method: 'POST',
+        credentials: 'include'
+    })
+  } catch (err) {
+    console.error('Logout failed:', err)
+  } finally {
+    currentUser = null
+    emitAuthChange()
+  }
 }
 
 export interface AuthApi {

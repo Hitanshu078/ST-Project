@@ -26,23 +26,28 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
+            HttpServletResponse response,
+            FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 1. Read Authorization header
-        String authHeader = request.getHeader("Authorization");
+        // 1. Extract token from Cookie or Authorization header
+        String token = null;
 
-        // 2. If no token present — pass through (SecurityConfig will reject if endpoint is protected)
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        // Try Cookie first
+        if (request.getCookies() != null) {
+            for (jakarta.servlet.http.Cookie cookie : request.getCookies()) {
+                if ("jwt_token".equals(cookie.getName())) {
+                    token = cookie.getValue();
+                    break;
+                }
+            }
+        }
+
+        // 2. If no token present — pass through
+        if (token == null) {
             filterChain.doFilter(request, response);
             return;
         }
-
-        // 3. Extract token (remove "Bearer " prefix)
-        String token = authHeader.substring(7);
-
-
 
         // 4. Validate token
         if (!jwtService.validateToken(token)) {
@@ -57,16 +62,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         UserRole role = jwtService.extractRole(token);
 
         // 6. Build Spring Security Authentication object
-        //    - Principal = userId (who is this user)
-        //    - Authority = "ROLE_COORDINATOR" etc (what they can do)
+        // - Principal = userId (who is this user)
+        // - Authority = "ROLE_COORDINATOR" etc (what they can do)
         SimpleGrantedAuthority authority = new SimpleGrantedAuthority("ROLE_" + role.name());
 
-        UsernamePasswordAuthenticationToken authentication =
-            new UsernamePasswordAuthenticationToken(
-                userId,     // principal
-                null,       // credentials (not needed, JWT already verified)
-                List.of(authority)
-            );
+        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                userId, // principal
+                null, // credentials (not needed, JWT already verified)
+                List.of(authority));
 
         // 7. Store in SecurityContext for this request's thread
         SecurityContextHolder.getContext().setAuthentication(authentication);
