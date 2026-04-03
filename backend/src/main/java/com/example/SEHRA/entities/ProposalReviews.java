@@ -1,6 +1,8 @@
 package com.example.SEHRA.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -11,10 +13,8 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(
-    name = "proposal_reviews",
-    uniqueConstraints = @UniqueConstraint(columnNames = {"proposal_id", "version", "reviewer_id"})
-)
+@Table(name = "proposal_reviews", uniqueConstraints = @UniqueConstraint(columnNames = { "proposal_id", "version",
+        "reviewer_id" }))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -36,7 +36,8 @@ public class ProposalReviews {
     private UUID reviewerId;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "reviewer_role", length = 20, nullable = false)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(name = "reviewer_role", columnDefinition = "user_role", nullable = false)
     private UserRole reviewerRole;
 
     @Enumerated(EnumType.STRING)
