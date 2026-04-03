@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { useCoordinatorDashboard } from './-useCoordinatorDashboard'
 import {
   Card,
   CardContent,
@@ -12,7 +13,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { UnclaimedProposalCard } from '@/components/coordinator/UnclaimedProposalCard'
 import { AssignedProposalCard } from '@/components/coordinator/AssignedProposalCard'
 import { isTerminal } from '@/components/coordinator/utils'
-import { useCoordinatorDashboard } from './-useCoordinatorDashboard'
 
 export const Route = createFileRoute('/coordinator/')({
   component: CoordinatorDashboardPage,
@@ -65,7 +65,7 @@ function CoordinatorDashboardPage() {
                 Completed ({grouped.completed.length})
               </TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="unclaimed">
               {unclaimed.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
@@ -86,7 +86,7 @@ function CoordinatorDashboardPage() {
                 </div>
               )}
             </TabsContent>
-            
+
             {/* Needs Review Tab */}
             <TabsContent value="needs-review">
               {grouped['needs-review'].length === 0 ? (
@@ -102,13 +102,25 @@ function CoordinatorDashboardPage() {
                       isExpanded={expandedId === proposal.id}
                       onToggle={() => toggleExpand(proposal.id)}
                       pecMembers={pecMembers}
-                      pecSelections={getPecSelections(proposal.id, proposal.assignedPecMemberIds)}
+                      pecSelections={getPecSelections(
+                        proposal.id,
+                        proposal.assignedPecMemberIds,
+                      )}
                       hasPendingPecChanges={proposal.id in pendingPec}
-                      onTogglePec={(memberId) => togglePecMember(proposal.id, memberId, proposal.assignedPecMemberIds)}
+                      onTogglePec={(memberId) =>
+                        togglePecMember(
+                          proposal.id,
+                          memberId,
+                          proposal.assignedPecMemberIds,
+                        )
+                      }
                       onSavePec={() => savePecAssignments(proposal.id)}
                       feedbackText={feedbackText[proposal.id] ?? ''}
                       onFeedbackChange={(text) =>
-                        setFeedbackText((prev) => ({ ...prev, [proposal.id]: text }))
+                        setFeedbackText((prev) => ({
+                          ...prev,
+                          [proposal.id]: text,
+                        }))
                       }
                       onDecision={(type) => handleDecision(proposal.id, type)}
                       isTerminal={isTerminal(proposal.status)}
@@ -133,13 +145,25 @@ function CoordinatorDashboardPage() {
                       isExpanded={expandedId === proposal.id}
                       onToggle={() => toggleExpand(proposal.id)}
                       pecMembers={pecMembers}
-                      pecSelections={getPecSelections(proposal.id, proposal.assignedPecMemberIds)}
+                      pecSelections={getPecSelections(
+                        proposal.id,
+                        proposal.assignedPecMemberIds,
+                      )}
                       hasPendingPecChanges={proposal.id in pendingPec}
-                      onTogglePec={(memberId) => togglePecMember(proposal.id, memberId, proposal.assignedPecMemberIds)}
+                      onTogglePec={(memberId) =>
+                        togglePecMember(
+                          proposal.id,
+                          memberId,
+                          proposal.assignedPecMemberIds,
+                        )
+                      }
                       onSavePec={() => savePecAssignments(proposal.id)}
                       feedbackText={feedbackText[proposal.id] ?? ''}
                       onFeedbackChange={(text) =>
-                        setFeedbackText((prev) => ({ ...prev, [proposal.id]: text }))
+                        setFeedbackText((prev) => ({
+                          ...prev,
+                          [proposal.id]: text,
+                        }))
                       }
                       onDecision={(type) => handleDecision(proposal.id, type)}
                       isTerminal={isTerminal(proposal.status)}
@@ -151,7 +175,7 @@ function CoordinatorDashboardPage() {
 
             {/* Completed Tab */}
             <TabsContent value="completed">
-               {grouped.completed.length === 0 ? (
+              {grouped.completed.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   No proposals in this category.
                 </p>
@@ -164,13 +188,25 @@ function CoordinatorDashboardPage() {
                       isExpanded={expandedId === proposal.id}
                       onToggle={() => toggleExpand(proposal.id)}
                       pecMembers={pecMembers}
-                      pecSelections={getPecSelections(proposal.id, proposal.assignedPecMemberIds)}
+                      pecSelections={getPecSelections(
+                        proposal.id,
+                        proposal.assignedPecMemberIds,
+                      )}
                       hasPendingPecChanges={proposal.id in pendingPec}
-                      onTogglePec={(memberId) => togglePecMember(proposal.id, memberId, proposal.assignedPecMemberIds)}
+                      onTogglePec={(memberId) =>
+                        togglePecMember(
+                          proposal.id,
+                          memberId,
+                          proposal.assignedPecMemberIds,
+                        )
+                      }
                       onSavePec={() => savePecAssignments(proposal.id)}
                       feedbackText={feedbackText[proposal.id] ?? ''}
                       onFeedbackChange={(text) =>
-                        setFeedbackText((prev) => ({ ...prev, [proposal.id]: text }))
+                        setFeedbackText((prev) => ({
+                          ...prev,
+                          [proposal.id]: text,
+                        }))
                       }
                       onDecision={(type) => handleDecision(proposal.id, type)}
                       isTerminal={isTerminal(proposal.status)}

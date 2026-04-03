@@ -10,9 +10,12 @@ import type { ReviewDecisionRequestDTO } from './types/Coordinator/reviewDecisio
 import type { ReviewDecisionResponseDTO } from './types/Coordinator/reviewDecision/ReviewDecisionResponseDTO'
 
 export const getUnclaimedProposals = () => {
-  return apiClient<UnclaimedProposalDTO[]>('/coordinator/getUnclaimedProposals', {
-    method: 'GET',
-  })
+  return apiClient<Array<UnclaimedProposalDTO>>(
+    '/coordinator/getUnclaimedProposals',
+    {
+      method: 'GET',
+    },
+  )
 }
 
 export const claimProposal = (data: ClaimProposalRequestDTO) => {
@@ -23,22 +26,28 @@ export const claimProposal = (data: ClaimProposalRequestDTO) => {
 }
 
 export const viewAssignedProposals = () => {
-  return apiClient<AssignedProposalDTO[]>('/coordinator/viewAssignedProposals', {
-    method: 'GET',
-  })
+  return apiClient<Array<AssignedProposalDTO>>(
+    '/coordinator/viewAssignedProposals',
+    {
+      method: 'GET',
+    },
+  )
 }
 
 export const getAllPecMembers = () => {
-  return apiClient<PecMemberDTO[]>('/coordinator/getAllPecMembers', {
+  return apiClient<Array<PecMemberDTO>>('/coordinator/getAllPecMembers', {
     method: 'GET',
   })
 }
 
 export const assignPECMembers = (data: AssignPecMembersRequestDTO) => {
-  return apiClient<AssignPecMembersResponseDTO>('/coordinator/assignPECMembers', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  })
+  return apiClient<AssignPecMembersResponseDTO>(
+    '/coordinator/assignPECMembers',
+    {
+      method: 'POST',
+      body: JSON.stringify(data),
+    },
+  )
 }
 
 export const acceptProposal = (data: ReviewDecisionRequestDTO) => {
