@@ -58,6 +58,11 @@ export function useSignup() {
       return
     }
 
+    if (result.pendingVerification) {
+      window.location.assign('/pending-verification')
+      return
+    }
+
     window.location.assign(roleHomePath[result.user.role])
   }
 

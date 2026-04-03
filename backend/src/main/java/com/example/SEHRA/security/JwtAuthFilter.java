@@ -1,6 +1,8 @@
 package com.example.SEHRA.security;
 
 import com.example.SEHRA.entities.UserRole;
+import com.example.SEHRA.entities.User;
+import com.example.SEHRA.repositories.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,9 +21,11 @@ import java.util.UUID;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, UserRepository userRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
     }
 
     @Override
@@ -60,6 +64,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         // 5. Extract userId and role from token
         UUID userId = jwtService.extractUserId(token);
         UserRole role = jwtService.extractRole(token);
+
+        User user = userRepository.findById(userId).orElse(null);
+        if (user == null || !Boolean.TRUE.equals(user.getAccessEnabled())) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"error\": \"Account is disabled\"}");
+            return;
+        }
 
         // 6. Build Spring Security Authentication object
         // - Principal = userId (who is this user)

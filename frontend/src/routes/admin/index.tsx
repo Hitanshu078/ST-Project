@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { RefreshCw } from 'lucide-react'
 import { useAdminDashboard } from './-useAdminDashboard'
@@ -9,6 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 export const Route = createFileRoute('/admin/')({
@@ -24,6 +26,8 @@ export const Route = createFileRoute('/admin/')({
 })
 
 function AdminPage() {
+  const [searchQuery, setSearchQuery] = useState('')
+
   const {
     loading,
     refreshing,
@@ -44,6 +48,65 @@ function AdminPage() {
     handleRevokeCoordinator,
     handleRevokePecMember,
   } = useAdminDashboard()
+
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase()
+
+  const filteredAllUsers = useMemo(() => {
+    if (!normalizedSearchQuery) return allUsers
+
+    return allUsers.filter((user) =>
+      matchesSearch(
+        normalizedSearchQuery,
+        user.name,
+        user.email,
+        user.role,
+        user.userId,
+      ),
+    )
+  }, [allUsers, normalizedSearchQuery])
+
+  const filteredPiUsers = useMemo(() => {
+    if (!normalizedSearchQuery) return piUsers
+
+    return piUsers.filter((pi) =>
+      matchesSearch(
+        normalizedSearchQuery,
+        pi.name,
+        pi.email,
+        pi.piId,
+        pi.userId,
+      ),
+    )
+  }, [piUsers, normalizedSearchQuery])
+
+  const filteredCoordinatorUsers = useMemo(() => {
+    if (!normalizedSearchQuery) return coordinatorUsers
+
+    return coordinatorUsers.filter((coordinator) =>
+      matchesSearch(
+        normalizedSearchQuery,
+        coordinator.name,
+        coordinator.email,
+        coordinator.coordinatorId,
+        coordinator.userId,
+      ),
+    )
+  }, [coordinatorUsers, normalizedSearchQuery])
+
+  const filteredPecUsers = useMemo(() => {
+    if (!normalizedSearchQuery) return pecUsers
+
+    return pecUsers.filter((pec) =>
+      matchesSearch(
+        normalizedSearchQuery,
+        pec.name,
+        pec.email,
+        pec.expertiseArea,
+        pec.pecMemberId,
+        pec.userId,
+      ),
+    )
+  }, [pecUsers, normalizedSearchQuery])
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
@@ -125,29 +188,41 @@ function AdminPage() {
               <CardTitle>Manage Users</CardTitle>
             </CardHeader>
             <CardContent>
+              <Input
+                type="text"
+                placeholder="Search by name, email, role, or ID..."
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                className="mb-4"
+              />
+
               <Tabs defaultValue="all-users">
                 <TabsList>
                   <TabsTrigger value="all-users">
-                    All Users ({allUsers.length})
+                    All Users ({filteredAllUsers.length})
                   </TabsTrigger>
-                  <TabsTrigger value="pis">PIs ({piUsers.length})</TabsTrigger>
+                  <TabsTrigger value="pis">
+                    PIs ({filteredPiUsers.length})
+                  </TabsTrigger>
                   <TabsTrigger value="coordinators">
-                    Coordinators ({coordinatorUsers.length})
+                    Coordinators ({filteredCoordinatorUsers.length})
                   </TabsTrigger>
                   <TabsTrigger value="pec-members">
-                    PEC Members ({pecUsers.length})
+                    PEC Members ({filteredPecUsers.length})
                   </TabsTrigger>
                   <TabsTrigger value="review-stats">Review Stats</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="all-users" className="pt-4">
-                  {allUsers.length === 0 ? (
+                  {filteredAllUsers.length === 0 ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">
-                      No users found.
+                      {normalizedSearchQuery
+                        ? 'No users match your search.'
+                        : 'No users found.'}
                     </p>
                   ) : (
                     <div className="space-y-3">
-                      {allUsers.map((user) => {
+                      {filteredAllUsers.map((user) => {
                         const isSaving = Boolean(
                           togglingAccessByUserId[user.userId],
                         )
@@ -205,16 +280,22 @@ function AdminPage() {
                 </TabsContent>
 
                 <TabsContent value="pis" className="pt-4">
-                  {piUsers.length === 0 ? (
+                  {filteredPiUsers.length === 0 ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">
-                      No PI users found.
+                      {normalizedSearchQuery
+                        ? 'No PI users match your search.'
+                        : 'No PI users found.'}
                     </p>
                   ) : (
                     <div className="space-y-3">
-                      {piUsers.map((pi) => {
+                      {filteredPiUsers.map((pi) => {
                         const isRevoking = Boolean(
                           revokingPiByUserId[pi.userId],
                         )
+                        const isEnabling = Boolean(
+                          togglingAccessByUserId[pi.userId],
+                        )
+                        const isBusy = isRevoking || isEnabling
 
                         return (
                           <div
@@ -241,17 +322,26 @@ function AdminPage() {
                             </div>
 
                             <Button
-                              variant="destructive"
+                              variant={
+                                pi.accessEnabled ? 'destructive' : 'default'
+                              }
                               onClick={() => {
-                                void handleRevokePi(pi.userId)
+                                if (pi.accessEnabled) {
+                                  void handleRevokePi(pi.userId)
+                                  return
+                                }
+
+                                void handleToggleUserAccess(pi.userId, true)
                               }}
-                              disabled={isRevoking || !pi.accessEnabled}
+                              disabled={isBusy}
                             >
-                              {isRevoking
-                                ? 'Revoking...'
+                              {isBusy
+                                ? pi.accessEnabled
+                                  ? 'Revoking...'
+                                  : 'Enabling...'
                                 : pi.accessEnabled
                                   ? 'Revoke Access'
-                                  : 'Already Revoked'}
+                                  : 'Enable Access'}
                             </Button>
                           </div>
                         )
@@ -261,16 +351,22 @@ function AdminPage() {
                 </TabsContent>
 
                 <TabsContent value="coordinators" className="pt-4">
-                  {coordinatorUsers.length === 0 ? (
+                  {filteredCoordinatorUsers.length === 0 ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">
-                      No coordinator users found.
+                      {normalizedSearchQuery
+                        ? 'No coordinator users match your search.'
+                        : 'No coordinator users found.'}
                     </p>
                   ) : (
                     <div className="space-y-3">
-                      {coordinatorUsers.map((coordinator) => {
+                      {filteredCoordinatorUsers.map((coordinator) => {
                         const isRevoking = Boolean(
                           revokingCoordinatorByUserId[coordinator.userId],
                         )
+                        const isEnabling = Boolean(
+                          togglingAccessByUserId[coordinator.userId],
+                        )
+                        const isBusy = isRevoking || isEnabling
 
                         return (
                           <div
@@ -301,19 +397,33 @@ function AdminPage() {
                             </div>
 
                             <Button
-                              variant="destructive"
-                              onClick={() => {
-                                void handleRevokeCoordinator(coordinator.userId)
-                              }}
-                              disabled={
-                                isRevoking || !coordinator.accessEnabled
+                              variant={
+                                coordinator.accessEnabled
+                                  ? 'destructive'
+                                  : 'default'
                               }
+                              onClick={() => {
+                                if (coordinator.accessEnabled) {
+                                  void handleRevokeCoordinator(
+                                    coordinator.userId,
+                                  )
+                                  return
+                                }
+
+                                void handleToggleUserAccess(
+                                  coordinator.userId,
+                                  true,
+                                )
+                              }}
+                              disabled={isBusy}
                             >
-                              {isRevoking
-                                ? 'Revoking...'
+                              {isBusy
+                                ? coordinator.accessEnabled
+                                  ? 'Revoking...'
+                                  : 'Enabling...'
                                 : coordinator.accessEnabled
                                   ? 'Revoke Access'
-                                  : 'Already Revoked'}
+                                  : 'Enable Access'}
                             </Button>
                           </div>
                         )
@@ -323,16 +433,22 @@ function AdminPage() {
                 </TabsContent>
 
                 <TabsContent value="pec-members" className="pt-4">
-                  {pecUsers.length === 0 ? (
+                  {filteredPecUsers.length === 0 ? (
                     <p className="py-6 text-center text-sm text-muted-foreground">
-                      No PEC users found.
+                      {normalizedSearchQuery
+                        ? 'No PEC users match your search.'
+                        : 'No PEC users found.'}
                     </p>
                   ) : (
                     <div className="space-y-3">
-                      {pecUsers.map((pec) => {
+                      {filteredPecUsers.map((pec) => {
                         const isRevoking = Boolean(
                           revokingPecByUserId[pec.userId],
                         )
+                        const isEnabling = Boolean(
+                          togglingAccessByUserId[pec.userId],
+                        )
+                        const isBusy = isRevoking || isEnabling
 
                         return (
                           <div
@@ -362,17 +478,26 @@ function AdminPage() {
                             </div>
 
                             <Button
-                              variant="destructive"
+                              variant={
+                                pec.accessEnabled ? 'destructive' : 'default'
+                              }
                               onClick={() => {
-                                void handleRevokePecMember(pec.userId)
+                                if (pec.accessEnabled) {
+                                  void handleRevokePecMember(pec.userId)
+                                  return
+                                }
+
+                                void handleToggleUserAccess(pec.userId, true)
                               }}
-                              disabled={isRevoking || !pec.accessEnabled}
+                              disabled={isBusy}
                             >
-                              {isRevoking
-                                ? 'Revoking...'
+                              {isBusy
+                                ? pec.accessEnabled
+                                  ? 'Revoking...'
+                                  : 'Enabling...'
                                 : pec.accessEnabled
                                   ? 'Revoke Access'
-                                  : 'Already Revoked'}
+                                  : 'Enable Access'}
                             </Button>
                           </div>
                         )
@@ -477,4 +602,8 @@ function formatDate(isoDate: string) {
   const parsed = new Date(isoDate)
   if (Number.isNaN(parsed.getTime())) return 'Unknown'
   return parsed.toLocaleDateString()
+}
+
+function matchesSearch(query: string, ...values: Array<string | undefined>) {
+  return values.some((value) => value?.toLowerCase().includes(query))
 }

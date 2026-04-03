@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
@@ -7,13 +7,16 @@ import { useAuth } from '@/auth/context'
 import { roleHomePath } from '@/auth/types'
 
 export const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email.').refine(
-    (email) => {
-      const domain = email.split('@')[1]
-      return domain && domain.includes('.')
-    },
-    { message: 'Please enter a valid email with a proper domain.' },
-  ),
+  email: z
+    .string()
+    .email('Please enter a valid email.')
+    .refine(
+      (email) => {
+        const domain = email.split('@')[1]
+        return domain && domain.includes('.')
+      },
+      { message: 'Please enter a valid email with a proper domain.' },
+    ),
   password: z.string().min(1, 'Password is required.'),
 })
 
@@ -56,6 +59,11 @@ export function useLogin(redirectPath?: string) {
     })
 
     if (!result.ok) {
+      if (result.error.toLowerCase().includes('disabled')) {
+        window.location.assign('/pending-verification')
+        return
+      }
+
       setError(result.error)
       return
     }

@@ -43,11 +43,18 @@ function SignupPage() {
         <CardHeader>
           <CardTitle>Create account</CardTitle>
           <CardDescription>
-            Create a dummy account to test role-based pages.
+            Sign up as a {watchedRole} to get started.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
+            <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
+              <p className="text-xs text-amber-900">
+                New accounts are initially verified by admin. You can access
+                your dashboard only after approval.
+              </p>
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
               <Input id="name" type="text" {...register('name')} />

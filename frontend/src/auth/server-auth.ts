@@ -10,7 +10,7 @@ interface AuthMePayload {
 }
 
 export type ServerAuthState =
-  | { authenticated: false }
+  | { authenticated: false; pendingVerification?: boolean }
   | {
       authenticated: true
       userId: string
@@ -47,6 +47,10 @@ export const getServerAuthState = createServerFn({ method: 'GET' }).handler(
       })
 
       if (!response.ok) {
+        if (response.status === 403) {
+          return { authenticated: false, pendingVerification: true }
+        }
+
         return { authenticated: false }
       }
 

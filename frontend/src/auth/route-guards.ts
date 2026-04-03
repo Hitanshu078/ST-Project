@@ -18,6 +18,12 @@ export async function requireServerRole(
   const authState = await getServerAuthState()
 
   if (!authState.authenticated) {
+    if (authState.pendingVerification) {
+      throw redirect({
+        to: '/pending-verification',
+      })
+    }
+
     throw redirect({
       to: '/login',
       search: {

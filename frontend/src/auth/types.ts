@@ -18,6 +18,31 @@ export interface SignupInput extends LoginInput {
   expertiseArea?: string
 }
 
+export type SignupResult =
+  | {
+      ok: true
+      pendingVerification: false
+      user: AuthUser
+    }
+  | {
+      ok: true
+      pendingVerification: true
+    }
+  | {
+      ok: false
+      error: string
+    }
+
+export type LoginResult =
+  | {
+      ok: true
+      user: AuthUser
+    }
+  | {
+      ok: false
+      error: string
+    }
+
 export const ROLE_OPTIONS: Array<Role> = ['Admin', 'Coordinator', 'PEC', 'PI']
 
 export const roleHomePath: Record<

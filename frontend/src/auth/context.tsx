@@ -1,5 +1,12 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react'
-import type { AuthUser, LoginInput, Role, SignupInput } from './types'
+import type {
+  AuthUser,
+  LoginInput,
+  LoginResult,
+  Role,
+  SignupInput,
+  SignupResult,
+} from './types'
 
 let initialized = false
 let currentUser: AuthUser | null = null
@@ -14,15 +21,15 @@ function emitAuthChange() {
  */
 async function initializeAuth() {
   if (initialized) return
-  
+
   try {
     const res = await fetch('/auth/me', {
-       credentials: 'include'
+      credentials: 'include',
     })
 
     if (res.ok) {
       const data = await res.json()
-      
+
       let formattedRole: Role = 'PI'
       if (data.role === 'COORDINATOR') formattedRole = 'Coordinator'
       else if (data.role === 'ADMIN') formattedRole = 'Admin'
@@ -84,7 +91,7 @@ function hasAnyRole(roles: Array<Role>) {
   return roles.includes(userRole)
 }
 
-async function signup(input: SignupInput) {
+async function signup(input: SignupInput): Promise<SignupResult> {
   try {
     const res = await fetch('/auth/signup', {
       method: 'POST',
@@ -106,12 +113,17 @@ async function signup(input: SignupInput) {
       try {
         const errBody = await res.json()
         if (errBody.error) {
-            errorMessage = errBody.error
-        } else if (typeof errBody === 'object' && Object.keys(errBody).length > 0) {
-            const messages = Object.values(errBody).filter(msg => typeof msg === 'string')
-            if (messages.length > 0) {
-                errorMessage = messages.join(', ')
-            }
+          errorMessage = errBody.error
+        } else if (
+          typeof errBody === 'object' &&
+          Object.keys(errBody).length > 0
+        ) {
+          const messages = Object.values(errBody).filter(
+            (msg) => typeof msg === 'string',
+          )
+          if (messages.length > 0) {
+            errorMessage = messages.join(', ')
+          }
         }
       } catch (e) {}
       return { ok: false as const, error: errorMessage }
@@ -124,6 +136,17 @@ async function signup(input: SignupInput) {
     else if (data.role === 'ADMIN') formattedRole = 'Admin'
     else if (data.role === 'PEC') formattedRole = 'PEC'
 
+    // Non-admin signups remain disabled until admin verification.
+    if (formattedRole !== 'Admin') {
+      currentUser = null
+      emitAuthChange()
+
+      return {
+        ok: true as const,
+        pendingVerification: true,
+      }
+    }
+
     currentUser = {
       id: data.userId || String(Date.now()),
       name: data.name,
@@ -135,17 +158,18 @@ async function signup(input: SignupInput) {
 
     return {
       ok: true as const,
+      pendingVerification: false,
       user: currentUser,
     }
   } catch (err) {
     return {
-        ok: false as const,
-        error: 'Network error. Could not reach the authentication server.',
+      ok: false as const,
+      error: 'Network error. Could not reach the authentication server.',
     }
   }
 }
 
-async function login(input: LoginInput) {
+async function login(input: LoginInput): Promise<LoginResult> {
   try {
     const res = await fetch('/auth/login', {
       method: 'POST',
@@ -190,8 +214,8 @@ async function login(input: LoginInput) {
     }
   } catch (err) {
     return {
-        ok: false as const,
-        error: 'Network error. Could not reach the authentication server.',
+      ok: false as const,
+      error: 'Network error. Could not reach the authentication server.',
     }
   }
 }
@@ -199,8 +223,8 @@ async function login(input: LoginInput) {
 async function logout() {
   try {
     await fetch('/auth/logout', {
-        method: 'POST',
-        credentials: 'include'
+      method: 'POST',
+      credentials: 'include',
     })
   } catch (err) {
     console.error('Logout failed:', err)
@@ -217,26 +241,8 @@ export interface AuthApi {
   getUser: () => AuthUser | null
   hasRole: (role: Role) => boolean
   hasAnyRole: (roles: Array<Role>) => boolean
-  signup: (input: SignupInput) => Promise<
-    | {
-        ok: true
-        user: AuthUser
-      }
-    | {
-        ok: false
-        error: string
-      }
-  >
-  login: (input: LoginInput) => Promise<
-    | {
-        ok: true
-        user: AuthUser
-      }
-    | {
-        ok: false
-        error: string
-      }
-  >
+  signup: (input: SignupInput) => Promise<SignupResult>
+  login: (input: LoginInput) => Promise<LoginResult>
   logout: () => void
 }
 

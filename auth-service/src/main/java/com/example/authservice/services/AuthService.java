@@ -51,10 +51,11 @@ public class AuthService {
 
         // 3. Save user
         User user = User.builder()
-            .email(request.getEmail().trim().toLowerCase())
-            .passwordHash(hashedPassword)
-            .role(request.getRole())
-            .build();
+                .email(request.getEmail().trim().toLowerCase())
+                .passwordHash(hashedPassword)
+                .role(request.getRole())
+                .accessEnabled(isSignupAccessEnabled(request.getRole()))
+                .build();
         user = userRepository.save(user);
 
         // 4. Save role-specific profile
@@ -63,58 +64,57 @@ public class AuthService {
 
         switch (request.getRole()) {
             case PI -> piRepository.save(
-                PI.builder()
-                    .id(userId)
-                    .userId(userId)
-                    .name(name)
-                    .build()
-            );
+                    PI.builder()
+                            .id(userId)
+                            .userId(userId)
+                            .name(name)
+                            .build());
             case COORDINATOR -> coordinatorRepository.save(
-                Coordinator.builder()
-                    .id(userId)
-                    .userId(userId)
-                    .name(name)
-                    .build()
-            );
+                    Coordinator.builder()
+                            .id(userId)
+                            .userId(userId)
+                            .name(name)
+                            .build());
             case PEC -> {
                 if (request.getExpertiseArea() == null || request.getExpertiseArea().isBlank()) {
                     throw new RuntimeException("Expertise area is required for PEC members");
                 }
                 pecMemberRepository.save(
-                    PecMember.builder()
-                        .id(userId)
-                        .userId(userId)
-                        .name(name)
-                        .expertiseArea(request.getExpertiseArea().trim())
-                        .build()
-                );
+                        PecMember.builder()
+                                .id(userId)
+                                .userId(userId)
+                                .name(name)
+                                .expertiseArea(request.getExpertiseArea().trim())
+                                .build());
             }
             case ADMIN -> adminRepository.save(
-                Admin.builder()
-                    .id(userId)
-                    .userId(userId)
-                    .name(name)
-                    .build()
-            );
+                    Admin.builder()
+                            .id(userId)
+                            .userId(userId)
+                            .name(name)
+                            .build());
         }
 
-        // 5. Generate token
-        String token = jwtService.generateToken(user);
+        // 5. Generate token only for enabled accounts.
+        String token = null;
+        if (Boolean.TRUE.equals(user.getAccessEnabled())) {
+            token = jwtService.generateToken(user);
+        }
 
         // 6. Return response
         return AuthResponseDTO.builder()
-            .token(token)
-            .userId(userId)
-            .role(user.getRole())
-            .name(name)
-            .build();
+                .token(token)
+                .userId(userId)
+                .role(user.getRole())
+                .name(name)
+                .build();
     }
 
     public AuthResponseDTO login(LoginRequestDTO request) {
 
         // 1. Find user by email
         User user = userRepository.findByEmail(request.getEmail().trim().toLowerCase())
-            .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
 
         // 2. Check account enabled
         if (!Boolean.TRUE.equals(user.getAccessEnabled())) {
@@ -133,11 +133,11 @@ public class AuthService {
         String name = getNameByRole(user);
 
         return AuthResponseDTO.builder()
-            .token(token)
-            .userId(user.getId())
-            .role(user.getRole())
-            .name(name)
-            .build();
+                .token(token)
+                .userId(user.getId())
+                .role(user.getRole())
+                .name(name)
+                .build();
     }
 
     public AuthResponseDTO getMe(String token) {
@@ -147,7 +147,7 @@ public class AuthService {
 
         UUID userId = UUID.fromString(jwtService.extractUserId(token));
         User user = userRepository.findById(userId)
-            .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (!Boolean.TRUE.equals(user.getAccessEnabled())) {
             throw new RuntimeException("Account is disabled");
@@ -156,11 +156,11 @@ public class AuthService {
         String name = getNameByRole(user);
 
         return AuthResponseDTO.builder()
-            .token(token)
-            .userId(user.getId())
-            .role(user.getRole())
-            .name(name)
-            .build();
+                .token(token)
+                .userId(user.getId())
+                .role(user.getRole())
+                .name(name)
+                .build();
     }
 
     private String getNameByRole(User user) {
@@ -173,8 +173,7 @@ public class AuthService {
                 name = pi.getName();
             }
 
-        } 
-        else if (user.getRole() == UserRole.COORDINATOR) {
+        } else if (user.getRole() == UserRole.COORDINATOR) {
             Coordinator coordinator = coordinatorRepository.findById(userId).orElse(null);
             if (coordinator != null) {
                 name = coordinator.getName();
@@ -187,8 +186,7 @@ public class AuthService {
                 name = pecMember.getName();
             }
 
-        } 
-        else if (user.getRole() == UserRole.ADMIN) {
+        } else if (user.getRole() == UserRole.ADMIN) {
             Admin admin = adminRepository.findById(userId).orElse(null);
             if (admin != null) {
                 name = admin.getName();
@@ -196,6 +194,10 @@ public class AuthService {
         }
 
         return name;
+    }
+
+    private Boolean isSignupAccessEnabled(UserRole role) {
+        return role == UserRole.ADMIN;
     }
 
 }

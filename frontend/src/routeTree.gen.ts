@@ -16,6 +16,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as UnauthorizedIndexRouteImport } from './routes/unauthorized/index'
 import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as PiIndexRouteImport } from './routes/pi/index'
+import { Route as PendingVerificationIndexRouteImport } from './routes/pending-verification/index'
 import { Route as PecIndexRouteImport } from './routes/pec/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as CoordinatorIndexRouteImport } from './routes/coordinator/index'
@@ -58,6 +59,12 @@ const PiIndexRoute = PiIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PiRouteRoute,
 } as any)
+const PendingVerificationIndexRoute =
+  PendingVerificationIndexRouteImport.update({
+    id: '/pending-verification/',
+    path: '/pending-verification/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PecIndexRoute = PecIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -100,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/coordinator/': typeof CoordinatorIndexRoute
   '/login/': typeof LoginIndexRoute
   '/pec/': typeof PecIndexRoute
+  '/pending-verification/': typeof PendingVerificationIndexRoute
   '/pi/': typeof PiIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/unauthorized/': typeof UnauthorizedIndexRoute
@@ -112,6 +120,7 @@ export interface FileRoutesByTo {
   '/coordinator': typeof CoordinatorIndexRoute
   '/login': typeof LoginIndexRoute
   '/pec': typeof PecIndexRoute
+  '/pending-verification': typeof PendingVerificationIndexRoute
   '/pi': typeof PiIndexRoute
   '/signup': typeof SignupIndexRoute
   '/unauthorized': typeof UnauthorizedIndexRoute
@@ -128,6 +137,7 @@ export interface FileRoutesById {
   '/coordinator/': typeof CoordinatorIndexRoute
   '/login/': typeof LoginIndexRoute
   '/pec/': typeof PecIndexRoute
+  '/pending-verification/': typeof PendingVerificationIndexRoute
   '/pi/': typeof PiIndexRoute
   '/signup/': typeof SignupIndexRoute
   '/unauthorized/': typeof UnauthorizedIndexRoute
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/coordinator/'
     | '/login/'
     | '/pec/'
+    | '/pending-verification/'
     | '/pi/'
     | '/signup/'
     | '/unauthorized/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/coordinator'
     | '/login'
     | '/pec'
+    | '/pending-verification'
     | '/pi'
     | '/signup'
     | '/unauthorized'
@@ -172,6 +184,7 @@ export interface FileRouteTypes {
     | '/coordinator/'
     | '/login/'
     | '/pec/'
+    | '/pending-verification/'
     | '/pi/'
     | '/signup/'
     | '/unauthorized/'
@@ -184,6 +197,7 @@ export interface RootRouteChildren {
   PiRouteRoute: typeof PiRouteRouteWithChildren
   AdminIndexRoute: typeof AdminIndexRoute
   LoginIndexRoute: typeof LoginIndexRoute
+  PendingVerificationIndexRoute: typeof PendingVerificationIndexRoute
   SignupIndexRoute: typeof SignupIndexRoute
   UnauthorizedIndexRoute: typeof UnauthorizedIndexRoute
 }
@@ -238,6 +252,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/pi/'
       preLoaderRoute: typeof PiIndexRouteImport
       parentRoute: typeof PiRouteRoute
+    }
+    '/pending-verification/': {
+      id: '/pending-verification/'
+      path: '/pending-verification'
+      fullPath: '/pending-verification/'
+      preLoaderRoute: typeof PendingVerificationIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/pec/': {
       id: '/pec/'
@@ -329,6 +350,7 @@ const rootRouteChildren: RootRouteChildren = {
   PiRouteRoute: PiRouteRouteWithChildren,
   AdminIndexRoute: AdminIndexRoute,
   LoginIndexRoute: LoginIndexRoute,
+  PendingVerificationIndexRoute: PendingVerificationIndexRoute,
   SignupIndexRoute: SignupIndexRoute,
   UnauthorizedIndexRoute: UnauthorizedIndexRoute,
 }

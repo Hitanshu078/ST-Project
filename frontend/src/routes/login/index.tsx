@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { useLogin } from './-useLogin'
 import { roleHomePath } from '@/auth/types'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,8 +11,6 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-
-import { useLogin } from './-useLogin'
 
 type LoginSearch = {
   redirect?: string
@@ -36,14 +35,8 @@ export const Route = createFileRoute('/login/')({
 
 function LoginPage() {
   const search = Route.useSearch()
-  const {
-    register,
-    handleSubmit,
-    onSubmit,
-    errors,
-    isSubmitting,
-    error,
-  } = useLogin(search.redirect)
+  const { register, handleSubmit, onSubmit, errors, isSubmitting, error } =
+    useLogin(search.redirect)
 
   return (
     <main className="mx-auto flex min-h-[calc(100vh-57px)] w-full max-w-5xl items-center justify-center px-4 py-8">
@@ -51,14 +44,14 @@ function LoginPage() {
         <CardHeader>
           <CardTitle>Login</CardTitle>
           <CardDescription>
-            Use your dummy account credentials to continue.
+            Enter your credentials to access your dashboard.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" {...register("email")} />
+              <Input id="email" type="email" {...register('email')} />
               {errors.email && (
                 <p className="text-sm text-destructive">
                   {errors.email.message}
@@ -68,7 +61,7 @@ function LoginPage() {
 
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" {...register("password")} />
+              <Input id="password" type="password" {...register('password')} />
               {errors.password && (
                 <p className="text-sm text-destructive">
                   {errors.password.message}

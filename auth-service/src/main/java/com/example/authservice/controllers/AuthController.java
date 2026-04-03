@@ -37,7 +37,13 @@ public class AuthController {
             HttpServletResponse response) {
 
         AuthResponseDTO authResponse = authService.signup(request);
-        jwtService.addTokenToCookie(response, authResponse.getToken());
+
+        if (authResponse.getToken() != null && !authResponse.getToken().isBlank()) {
+            jwtService.addTokenToCookie(response, authResponse.getToken());
+        } else {
+            jwtService.clearTokenCookie(response);
+        }
+
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(authResponse);
     }
@@ -64,7 +70,12 @@ public class AuthController {
         try {
             AuthResponseDTO authResponse = authService.getMe(token);
             return ResponseEntity.ok(authResponse);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
+            String message = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
+            if (message.contains("disabled")) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
