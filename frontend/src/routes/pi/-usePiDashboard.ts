@@ -11,7 +11,8 @@ export function usePiDashboard() {
   const [realProposals, setRealProposals] = useState<Array<ProposalData>>([])
   const [loadingProposals, setLoadingProposals] = useState(true)
 
-  useEffect(() => {
+  const refetch = () => {
+    setLoadingProposals(true)
     viewProposals()
       .then((res) => {
         setRealProposals(res.proposals)
@@ -21,6 +22,10 @@ export function usePiDashboard() {
         console.error('Failed to load proposals', err)
         setLoadingProposals(false)
       })
+  }
+
+  useEffect(() => {
+    refetch()
   }, [])
 
   const grouped = useMemo(() => {
@@ -64,5 +69,6 @@ export function usePiDashboard() {
     searchQuery,
     setSearchQuery,
     filteredDatasets,
+    refetch,
   }
 }

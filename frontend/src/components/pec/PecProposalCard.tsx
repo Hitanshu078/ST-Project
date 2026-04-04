@@ -1,5 +1,7 @@
 import type { AssignedProposalDetailsData } from '@/lib/api/types/Pec/viewAssignedProposals/AssignedProposalDetailsData'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { FileText } from 'lucide-react'
 
 interface PecProposalCardProps {
   proposal: AssignedProposalDetailsData
@@ -27,18 +29,49 @@ export function PecProposalCard({
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-start justify-between gap-4 p-4 text-left transition-colors hover:bg-muted/50"
+        className="group flex w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-muted/50"
       >
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-sm font-medium leading-snug">{proposal.title}</p>
-          <p className="text-xs text-muted-foreground">
-            PI: {proposal.piName} · v{proposal.currentVersion} · Assigned{' '}
-            {new Date(proposal.assignedAt).toLocaleDateString()}
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted/50 text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+            <FileText size={20} />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-semibold leading-none text-foreground">
+              {proposal.title}
+            </p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span>PI: {proposal.piName}</span>
+              <span>•</span>
+              <span>v{proposal.currentVersion}</span>
+              <span>•</span>
+              <span>{new Date(proposal.assignedAt).toLocaleDateString()}</span>
+            </div>
+          </div>
         </div>
-        <span className="text-xs text-muted-foreground">
-          {isExpanded ? '▲' : '▼'}
-        </span>
+
+        <div className="flex items-center gap-3">
+          {proposal.reviewed && (
+            <Badge
+              variant={
+                proposal.reviewerDecision === 'APPROVE'
+                  ? 'success'
+                  : proposal.reviewerDecision === 'REJECT'
+                    ? 'destructive'
+                    : 'warning'
+              }
+              className="capitalize"
+            >
+              {proposal.reviewerDecision === 'APPROVE'
+                ? 'Approved'
+                : proposal.reviewerDecision === 'REJECT'
+                  ? 'Rejected'
+                  : 'Revision Needed'}
+            </Badge>
+          )}
+          <span className="text-xs text-muted-foreground transition-transform duration-200">
+            {isExpanded ? '▲' : '▼'}
+          </span>
+        </div>
       </button>
 
       {isExpanded && (
@@ -52,7 +85,7 @@ export function PecProposalCard({
 
           {readonly && proposal.reviewed ? (
             <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Your Feedback ({proposal.reviewerDecision})
               </p>
               <p className="rounded-md border bg-muted/30 p-3 text-sm">

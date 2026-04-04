@@ -20,4 +20,10 @@ public class PIEndpoints {
 
     /** POST : PI resubmitting the revised proposal */
     public static final String RESUBMIT_PROPOSAL = "/resubmitProposal";
+
+    /** GET : PI downloading the DTA template */
+    public static final String DTA_TEMPLATE = "/dta/template";
+
+    /** POST : PI submitting signed DTA */
+    public static final String DTA_UPLOAD = "/dta/upload";
 }

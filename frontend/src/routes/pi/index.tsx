@@ -35,6 +35,7 @@ function PiDashboardPage() {
     searchQuery,
     setSearchQuery,
     filteredDatasets,
+    refetch,
   } = usePiDashboard()
 
   return (
@@ -72,7 +73,7 @@ function PiDashboardPage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {grouped.action.map((p) => (
-              <PiProposalCard key={p.proposalId} proposal={p} />
+              <PiProposalCard key={p.proposalId} proposal={p} onRefresh={refetch} />
             ))}
           </div>
         </section>
@@ -119,7 +120,7 @@ function PiDashboardPage() {
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 {grouped.active.map((p) => (
-                  <PiProposalCard key={p.proposalId} proposal={p} />
+                  <PiProposalCard key={p.proposalId} proposal={p} onRefresh={refetch} />
                 ))}
               </div>
             )}
@@ -139,7 +140,7 @@ function PiDashboardPage() {
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 {grouped.finalized.map((p) => (
-                  <PiProposalCard key={p.proposalId} proposal={p} />
+                  <PiProposalCard key={p.proposalId} proposal={p} onRefresh={refetch} />
                 ))}
               </div>
             )}

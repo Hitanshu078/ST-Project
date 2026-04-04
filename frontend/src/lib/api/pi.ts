@@ -39,3 +39,18 @@ export const resubmitProposal = (data: ResubmitProposalRequest) => {
     body: JSON.stringify(data),
   })
 }
+
+export const submitSignedDta = (proposalId: string, file: File) => {
+  const formData = new FormData()
+  formData.append('proposalId', proposalId)
+  formData.append('file', file)
+
+  return apiClient<string>('/pi/dta/upload', {
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getDtaTemplateUrl = () => {
+  return `/api/pi/dta/template`
+}

@@ -4,6 +4,9 @@ import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import java.io.IOException;
 
 import com.example.SEHRA.constants.ApiEndpoints.PIEndpoints;
 import com.example.SEHRA.dto.PI.uploadProposal.*;
@@ -11,6 +14,7 @@ import com.example.SEHRA.dto.PI.viewProposals.*;
 import com.example.SEHRA.dto.PI.getProposalDetails.*;
 import com.example.SEHRA.dto.PI.viewVersionHistory.*;
 import com.example.SEHRA.dto.PI.resubmitProposal.*;
+import com.example.SEHRA.dto.PI.dtaUpload.*;
 import com.example.SEHRA.services.PI.PIProposalService;
 
 import java.util.UUID;
@@ -90,5 +94,25 @@ public class PIProposalController {
 
         return ResponseEntity.ok(
                 new ResubmitProposalResponse("Proposal resubmitted successfully"));
+    }
+
+    @GetMapping(PIEndpoints.DTA_TEMPLATE)
+    public ResponseEntity<Resource> downloadDtaTemplate() {
+        Resource resource = new ClassPathResource("static/templates/DTA_Template.pdf");
+        
+        // If file doesn't exist, this will naturally throw or return error. 
+        // For now, let's assume the file is there or we provide a fallback.
+        
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"DTA_Template.pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(resource);
+    }
+
+    @PostMapping(PIEndpoints.DTA_UPLOAD)
+    public ResponseEntity<DtaUploadResponse> submitSignedDta(
+            @ModelAttribute DtaUploadRequest request) throws IOException {
+        
+        return ResponseEntity.ok(piProposalService.submitSignedDta(request));
     }
 }

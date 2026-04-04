@@ -3,7 +3,9 @@ export const apiClient = async <T>(
   options: RequestInit = {},
 ): Promise<T> => {
   const headers = new Headers(options.headers)
-  headers.set('Content-Type', 'application/json')
+  if (!(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json')
+  }
   // Token is now handled via HttpOnly cookies
 
   const response = await fetch(`/api${endpoint}`, {

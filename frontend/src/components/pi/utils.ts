@@ -9,7 +9,7 @@ export const canEditProposal = (status?: string | ProposalStatus): boolean => {
 }
 
 export const isActionRequired = (status: string | ProposalStatus): boolean => {
-  return status === 'REVISION_REQUESTED'
+  return status === 'REVISION_REQUESTED' || status === 'COORDINATOR_APPROVED'
 }
 
 export const isActiveReview = (status: string | ProposalStatus): boolean => {
