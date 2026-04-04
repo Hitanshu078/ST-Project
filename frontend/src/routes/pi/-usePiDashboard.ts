@@ -3,7 +3,8 @@ import type { ProposalData } from '@/lib/api/types/PI/viewProposals/ProposalData
 import { viewProposals } from '@/lib/api/pi'
 import {
   isActionRequired,
-  isActiveReview,
+  isInProgress,
+  isUnderReview,
   isFinalized,
 } from '@/components/pi/utils'
 
@@ -30,16 +31,18 @@ export function usePiDashboard() {
 
   const grouped = useMemo(() => {
     const action: Array<ProposalData> = []
-    const active: Array<ProposalData> = []
+    const inProgress: Array<ProposalData> = []
+    const review: Array<ProposalData> = []
     const finalized: Array<ProposalData> = []
 
     realProposals.forEach((p) => {
       if (isActionRequired(p.status)) action.push(p)
-      else if (isActiveReview(p.status)) active.push(p)
+      else if (isInProgress(p.status)) inProgress.push(p)
+      else if (isUnderReview(p.status)) review.push(p)
       else if (isFinalized(p.status)) finalized.push(p)
     })
 
-    return { action, active, finalized }
+    return { action, inProgress, review, finalized }
   }, [realProposals])
 
   const datasets = [

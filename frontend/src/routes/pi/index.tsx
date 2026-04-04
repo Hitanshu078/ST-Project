@@ -80,17 +80,27 @@ function PiDashboardPage() {
       ) : null}
 
       <section className="space-y-4">
-        <Tabs defaultValue="active" className="w-full">
+        <Tabs defaultValue="in-progress" className="w-full">
           <div className="flex items-center justify-between">
             <TabsList className="bg-muted/50 p-1">
               <TabsTrigger
-                value="active"
+                value="in-progress"
+                className="flex items-center gap-2 px-4 py-2"
+              >
+                <Plus size={16} />
+                <span>In Progress</span>
+                <Badge variant="secondary" className="ml-1 min-w-5 px-1.5 py-0">
+                  {grouped.inProgress.length}
+                </Badge>
+              </TabsTrigger>
+              <TabsTrigger
+                value="review"
                 className="flex items-center gap-2 px-4 py-2"
               >
                 <Activity size={16} />
-                <span>Active Review</span>
+                <span>Under Review</span>
                 <Badge variant="secondary" className="ml-1 min-w-5 px-1.5 py-0">
-                  {grouped.active.length}
+                  {grouped.review.length}
                 </Badge>
               </TabsTrigger>
               <TabsTrigger
@@ -106,20 +116,40 @@ function PiDashboardPage() {
             </TabsList>
           </div>
 
-          <TabsContent value="active" className="mt-6">
+          <TabsContent value="in-progress" className="mt-6">
             {loadingProposals ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 <PiProposalSkeleton />
                 <PiProposalSkeleton />
               </div>
-            ) : grouped.active.length === 0 ? (
+            ) : grouped.inProgress.length === 0 ? (
               <div className="flex h-32 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-muted-foreground">
                 <Clock size={32} strokeWidth={1.5} />
-                <p>No active proposals under review.</p>
+                <p>No proposals in progress.</p>
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                {grouped.active.map((p) => (
+                {grouped.inProgress.map((p) => (
+                  <PiProposalCard key={p.proposalId} proposal={p} onRefresh={refetch} />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="review" className="mt-6">
+            {loadingProposals ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <PiProposalSkeleton />
+                <PiProposalSkeleton />
+              </div>
+            ) : grouped.review.length === 0 ? (
+              <div className="flex h-32 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-muted-foreground">
+                <Search size={32} strokeWidth={1.5} />
+                <p>No proposals under active review.</p>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {grouped.review.map((p) => (
                   <PiProposalCard key={p.proposalId} proposal={p} onRefresh={refetch} />
                 ))}
               </div>

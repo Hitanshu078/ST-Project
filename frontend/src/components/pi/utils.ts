@@ -12,16 +12,20 @@ export const isActionRequired = (status: string | ProposalStatus): boolean => {
   return status === 'REVISION_REQUESTED' || status === 'COORDINATOR_APPROVED'
 }
 
-export const isActiveReview = (status: string | ProposalStatus): boolean => {
+export const isInProgress = (status: string | ProposalStatus): boolean => {
+  return status === 'SUBMITTED' || status === 'RESUBMITTED'
+}
+
+export const isUnderReview = (status: string | ProposalStatus): boolean => {
   return [
-    'SUBMITTED',
-    'RESUBMITTED',
     'UNDER_COORDINATOR_REVIEW',
     'UNDER_PEC_REVIEW',
     'PEC_APPROVED',
+    'DTA_SENT',
+    'DTA_SIGNED',
   ].includes(status)
 }
 
 export const isFinalized = (status: string | ProposalStatus): boolean => {
-  return !isActiveReview(status) && !isActionRequired(status)
+  return status === 'REJECTED' || status === 'DATA_ACCESS_GRANTED'
 }

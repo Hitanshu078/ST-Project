@@ -241,8 +241,13 @@ public class PIProposalService {
                         throw new RuntimeException("DTA can only be submitted for Coordinator Approved proposals.");
                 }
 
-                // 1. Save file to local storage
-                String filename = proposalId + "_" + System.currentTimeMillis() + "_" + file.getOriginalFilename();
+                // 1. Save file to local storage with a sanitized name
+                String originalName = file.getOriginalFilename();
+                String extension = (originalName != null && originalName.contains("."))
+                                ? originalName.substring(originalName.lastIndexOf("."))
+                                : ".pdf";
+
+                String filename = proposalId + "_" + System.currentTimeMillis() + extension;
                 Path path = Paths.get(uploadDir + filename);
                 Files.createDirectories(path.getParent());
                 Files.write(path, file.getBytes());
