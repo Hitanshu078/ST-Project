@@ -13,4 +13,5 @@ public class VersionHistoryData {
     private String title;
     private String status;
     private String updatedAt;
+    private String coordinatorRemark;
 }

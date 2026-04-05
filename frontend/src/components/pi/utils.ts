@@ -20,7 +20,7 @@ export const isUnderReview = (status: string | ProposalStatus): boolean => {
   return [
     'UNDER_COORDINATOR_REVIEW',
     'UNDER_PEC_REVIEW',
-    'PEC_APPROVED',
+    'PEC_REVIEW_COMPLETED',
     'DTA_SENT',
     'DTA_SIGNED',
   ].includes(status)

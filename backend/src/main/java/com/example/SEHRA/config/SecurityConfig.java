@@ -54,7 +54,10 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             // 4. Register our custom JWT filter BEFORE the standard Spring authentication filter
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+            
+            // 5. Disable X-Frame-Options to allow DTA PDF previews in iframes
+            .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
 
         return http.build();
     }

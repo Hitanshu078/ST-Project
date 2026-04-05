@@ -4,4 +4,5 @@ export interface ProposalData {
   title: string
   status: string
   createdAt: string
+  latestCoordinatorRemark?: string
 }

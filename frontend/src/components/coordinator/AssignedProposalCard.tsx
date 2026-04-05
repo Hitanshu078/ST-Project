@@ -1,6 +1,8 @@
 import { StatusBadge } from './StatusBadge'
 import type { PecMember, Proposal } from './types'
 import { Button } from '@/components/ui/button'
+import { useState } from 'react'
+import { getDtaFileUrl } from '@/lib/api/coordinator'
 
 interface AssignedProposalCardProps {
   proposal: Proposal
@@ -35,9 +37,18 @@ export function AssignedProposalCard({
   isDeciding,
   isTerminal,
 }: AssignedProposalCardProps) {
+  const [showDta, setShowDta] = useState(false)
+
   const isReadOnlyAssignment =
     proposal.status !== 'UNDER_COORDINATOR_REVIEW' &&
     proposal.status !== 'RESUBMITTED'
+
+  const isDtaPhase =
+    proposal.status === 'COORDINATOR_APPROVED' ||
+    proposal.status === 'DTA_SENT' ||
+    proposal.status === 'DTA_SIGNED'
+
+  const showDtaDecision = proposal.status === 'DTA_SIGNED'
 
   return (
     <div className="rounded-lg border animate-in fade-in duration-200">
@@ -83,11 +94,10 @@ export function AssignedProposalCard({
                 return (
                   <label
                     key={member.id}
-                    className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${
-                      checked
+                    className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${checked
                         ? 'border-primary bg-primary/5'
                         : 'hover:bg-muted/50'
-                    } ${isReadOnlyAssignment ? 'pointer-events-none opacity-60' : ''}`}
+                      } ${isReadOnlyAssignment ? 'pointer-events-none opacity-60' : ''}`}
                   >
                     <input
                       type="checkbox"
@@ -115,6 +125,33 @@ export function AssignedProposalCard({
             )}
           </div>
 
+          {/* ---- Coordinator History ---- */}
+          {proposal.coordinatorRemarks && proposal.coordinatorRemarks.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Coordinator Feedback History
+              </p>
+              <div className="space-y-2">
+                {proposal.coordinatorRemarks.map((cr, idx) => (
+                  <div key={idx} className="rounded-md border bg-slate-50/50 p-2.5 text-xs space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-700"> Version {cr.version} · {cr.stage.replace('_', ' ')}</span>
+                      <span className="text-[10px] text-slate-500">{new Date(cr.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    {cr.decision && (
+                      <span className={`inline-block px-1.5 py-0.5 rounded-sm text-[9px] font-bold uppercase tracking-wider ${cr.decision === 'APPROVE' ? 'bg-green-100 text-green-700' :
+                          cr.decision === 'REJECT' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
+                        }`}>
+                        {cr.decision}
+                      </span>
+                    )}
+                    <p className="text-slate-600 leading-relaxed italic break-words overflow-hidden">{cr.remarks || 'No remarks provided'}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* ---- PEC feedback ---- */}
           {proposal.pecFeedbacks.length > 0 && (
             <div className="space-y-3">
@@ -130,13 +167,12 @@ export function AssignedProposalCard({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div
-                          className={`h-2.5 w-2.5 rounded-full ${
-                            fb.decision === 'APPROVE'
+                          className={`h-2.5 w-2.5 rounded-full ${fb.decision === 'APPROVE'
                               ? 'bg-green-500'
                               : fb.decision === 'REJECT'
                                 ? 'bg-red-500'
                                 : 'bg-slate-300'
-                          }`}
+                            }`}
                         />
                         <span className="text-sm font-semibold">
                           {fb.pecMemberName}
@@ -151,7 +187,7 @@ export function AssignedProposalCard({
                       </span>
                     </div>
                     {fb.remarks ? (
-                      <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted">
+                      <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted break-words overflow-hidden">
                         "{fb.remarks}"
                       </p>
                     ) : (
@@ -162,6 +198,53 @@ export function AssignedProposalCard({
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* ---- DTA Preview ---- */}
+          {isDtaPhase && (
+            <div className="space-y-3 rounded-lg bg-indigo-50/50 p-4 border border-indigo-100">
+              <div className="flex items-center justify-between">
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-indigo-900">
+                    Agreement Phase (DTA)
+                  </p>
+                  <p className="text-[11px] text-indigo-700 font-medium">
+                    {proposal.status === 'DTA_SIGNED'
+                      ? 'The PI has submitted the signed agreement. Please review below.'
+                      : 'Waiting for PI to submit the signed Data Transfer Agreement.'}
+                  </p>
+                </div>
+                {proposal.status === 'DTA_SIGNED' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 text-xs bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                    onClick={() => setShowDta(!showDta)}
+                  >
+                    {showDta ? 'Hide Preview' : 'View Signed DTA'}
+                  </Button>
+                )}
+              </div>
+
+              {showDta && proposal.status === 'DTA_SIGNED' && (
+                <div
+                  className="relative mt-2 overflow-hidden rounded-md border border-indigo-200 bg-white"
+                  onContextMenu={(e) => e.preventDefault()}
+                >
+                  <div className="flex items-center justify-between bg-indigo-100/50 px-3 py-1.5 border-b border-indigo-200">
+                    <span className="text-[10px] uppercase font-bold text-indigo-600">Secure PDF Viewer</span>
+                    <span className="text-[10px] text-indigo-400">Right-click & Printing Disabled</span>
+                  </div>
+                  <iframe
+                    src={`${getDtaFileUrl(proposal.id)}#toolbar=0&navpanes=0&scrollbar=0`}
+                    className="h-[500px] w-full"
+                    title="DTA Preview"
+                  />
+                  {/* Overlay to prevent some interactions if needed, though iframe usually handles its own */}
+                  <div className="absolute inset-0 pointer-events-none select-none" />
+                </div>
+              )}
             </div>
           )}
 
@@ -191,7 +274,15 @@ export function AssignedProposalCard({
                   className="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
                 <div className="flex flex-wrap gap-2">
-                  {proposal.status === 'UNDER_PEC_REVIEW' ? (
+                  {/* --- Lock Message --- */}
+                  {proposal.status === 'UNDER_PEC_REVIEW' && (
+                    <p className="w-full text-xs text-amber-600 font-medium mb-1 flex items-center gap-1">
+                      <span>🔒</span> Awaiting all PEC reviews to enable final decision.
+                    </p>
+                  )}
+
+                  {/* --- Final Decisions (Only after PEC finishes) --- */}
+                  {proposal.status === 'PEC_REVIEW_COMPLETED' && (
                     <>
                       <Button
                         size="sm"
@@ -201,6 +292,7 @@ export function AssignedProposalCard({
                       >
                         {isDeciding ? 'Saving...' : 'Approve'}
                       </Button>
+
                       <Button
                         size="sm"
                         variant="destructive"
@@ -210,7 +302,10 @@ export function AssignedProposalCard({
                         {isDeciding ? 'Saving...' : 'Reject'}
                       </Button>
                     </>
-                  ) : (
+                  )}
+
+                  {/* --- Revision Option (Only before/during coordination review) --- */}
+                  {(proposal.status === 'UNDER_COORDINATOR_REVIEW' || proposal.status === 'RESUBMITTED') && !isDtaPhase && (
                     <Button
                       size="sm"
                       variant="outline"
@@ -219,6 +314,30 @@ export function AssignedProposalCard({
                     >
                       {isDeciding ? 'Saving...' : 'Request Revision'}
                     </Button>
+                  )}
+
+                  {/* --- Agreement Phase (Internal logic handles visibility) --- */}
+                  {isDtaPhase && (
+                    <>
+                      <Button
+                        size="sm"
+                        variant={showDtaDecision ? "default" : "secondary"}
+                        className={showDtaDecision ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+                        disabled={isDeciding || !showDtaDecision}
+                        onClick={() => onDecision('APPROVE')}
+                      >
+                        {isDeciding ? 'Saving...' : 'Grant Access'}
+                      </Button>
+
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        disabled={isDeciding || !showDtaDecision}
+                        onClick={() => onDecision('REJECT')}
+                      >
+                        {isDeciding ? 'Saving...' : 'Reject'}
+                      </Button>
+                    </>
                   )}
                 </div>
               </>

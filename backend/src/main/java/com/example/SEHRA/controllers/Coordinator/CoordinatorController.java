@@ -6,7 +6,10 @@ import com.example.SEHRA.dto.Coordinator.assignPecMembers.AssignPecMembersReques
 import com.example.SEHRA.dto.Coordinator.assignPecMembers.AssignPecMembersResponseDTO;
 import com.example.SEHRA.dto.Coordinator.claimProposal.ClaimProposalRequestDTO;
 import com.example.SEHRA.dto.Coordinator.claimProposal.ClaimProposalResponseDTO;
+import com.example.SEHRA.dto.Coordinator.dtaDecision.DtaDecisionRequestDTO;
+import com.example.SEHRA.dto.Coordinator.dtaDecision.DtaDecisionResponseDTO;
 import com.example.SEHRA.dto.Coordinator.getAssignedProposals.AssignedProposalDTO;
+import com.example.SEHRA.dto.Coordinator.getAssignedProposals.CoordinatorRemarkData;
 import com.example.SEHRA.dto.Coordinator.getAssignedProposals.PecFeedbackData;
 import com.example.SEHRA.dto.Coordinator.getPECMembers.PecMemberDTO;
 import com.example.SEHRA.dto.Coordinator.reviewDecision.ReviewDecisionRequestDTO;
@@ -16,9 +19,7 @@ import com.example.SEHRA.entities.*;
 import com.example.SEHRA.services.Coordinator.CoordinatorPecService;
 import com.example.SEHRA.services.Coordinator.CoordinatorProposalService;
 import com.example.SEHRA.repositories.PecMemberRepository;
-import com.example.SEHRA.repositories.ProposalRepository;
 import com.example.SEHRA.repositories.ProposalReviewRepository;
-import com.example.SEHRA.repositories.ProposalVersionsRepository;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +29,13 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.Files;
 import jakarta.validation.Valid;
 
 @RestController
@@ -128,11 +136,13 @@ public class CoordinatorController {
                                                         .map(PecMember::getName)
                                                         .orElse("Unknown");
 
+                                        // Fetch PEC review for the CURRENT version (always DECISION_STAGE for PEC)
                                         Optional<ProposalReviews> review = reviewRepository
-                                                        .findByProposalIdAndVersionAndReviewerId(
+                                                        .findByProposalIdAndVersionAndReviewerIdAndReviewStage(
                                                                         a.getProposalId(),
                                                                         p.getCurrentVersion(),
-                                                                        ppa.getPecMemberId());
+                                                                        ppa.getPecMemberId(),
+                                                                        ReviewStages.DECISION_STAGE);
 
                                         feedbacks.add(PecFeedbackData.builder()
                                                         .pecMemberId(ppa.getPecMemberId())
@@ -141,9 +151,24 @@ public class CoordinatorController {
                                                         .remarks(review.map(ProposalReviews::getRemarks).orElse(null))
                                                         .build());
                                 }
-
                                 List<UUID> pecMemberIds = feedbacks.stream()
                                                 .map(PecFeedbackData::getPecMemberId)
+                                                .toList();
+                                // Fetch COORDINATOR history for this proposal
+                                List<ProposalReviews> coordReviews = reviewRepository
+                                                .findAllByProposalIdOrderByVersionAsc(a.getProposalId())
+                                                .stream()
+                                                .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
+                                                .toList();
+
+                                List<CoordinatorRemarkData> coordRemarks = coordReviews.stream()
+                                                .map(r -> CoordinatorRemarkData.builder()
+                                                                .version(r.getVersion())
+                                                                .stage(r.getReviewStage().name())
+                                                                .decision(r.getDecision() != null ? r.getDecision().name() : null)
+                                                                .remarks(r.getRemarks())
+                                                                .createdAt(r.getCreatedAt().toString())
+                                                                .build())
                                                 .toList();
 
                                 AssignedProposalDTO dto = AssignedProposalDTO.builder()
@@ -156,6 +181,7 @@ public class CoordinatorController {
                                                 .currentVersion(p.getCurrentVersion())
                                                 .assignedPecMemberIds(pecMemberIds)
                                                 .pecFeedbacks(feedbacks)
+                                                .coordinatorRemarks(coordRemarks)
                                                 .assignedAt(a.getAssignedAt())
                                                 .build();
                                 response.add(dto);
@@ -258,5 +284,62 @@ public class CoordinatorController {
                                 request.getRemarks());
 
                 return ResponseEntity.ok(new ReviewDecisionResponseDTO("Revision requested successfully"));
+        }
+
+        /**
+         * 9. Coordinator final decision on DTA
+         */
+        @PostMapping(CoordinatorEndpoints.RECORD_DTA_DECISION)
+        public ResponseEntity<DtaDecisionResponseDTO> dtaDecision(
+                        @Valid @RequestBody DtaDecisionRequestDTO request,
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
+
+                String msg = proposalService.recordDtaDecision(
+                                request.getProposalId(),
+                                request.getRemarks(),
+                                request.getDecision(),
+                                currentCoordinatorId);
+
+                return ResponseEntity.ok(new DtaDecisionResponseDTO(msg));
+        }
+
+        /**
+         * 10. Serve DTA File
+         */
+        @GetMapping(CoordinatorEndpoints.GET_DTA_FILE)
+        public ResponseEntity<Resource> getDtaFile(
+                        @PathVariable UUID proposalId,
+                        @AuthenticationPrincipal UUID currentCoordinatorId) {
+
+                // Ownership check
+                if (!proposalService.isProposalClaimedBy(proposalId, currentCoordinatorId)) {
+                        return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+                }
+
+                Optional<ProposalDta> dta = proposalService.getProposalDta(proposalId);
+                if (dta.isEmpty()) {
+                        return ResponseEntity.notFound().build();
+                }
+
+                try {
+                        Path filePath = Paths.get(dta.get().getDtaFilePath());
+                        Resource resource = new UrlResource(filePath.toUri());
+
+                        if (resource.exists()) {
+                                String contentType = Files.probeContentType(filePath);
+                                if (contentType == null)
+                                        contentType = "application/pdf";
+
+                                return ResponseEntity.ok()
+                                                .contentType(MediaType.parseMediaType(contentType))
+                                                .header(HttpHeaders.CONTENT_DISPOSITION,
+                                                                "inline; filename=\"" + resource.getFilename() + "\"")
+                                                .body(resource);
+                        } else {
+                                return ResponseEntity.notFound().build();
+                        }
+                } catch (Exception e) {
+                        return ResponseEntity.internalServerError().build();
+                }
         }
 }

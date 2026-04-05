@@ -1,6 +1,6 @@
 import type { ProposalStatus } from './types'
 
-export type Tab = 'unclaimed' | 'needs-review' | 'in-review' | 'completed'
+export type Tab = 'unclaimed' | 'needs-review' | 'in-review' | 'agreement' | 'completed'
 
 export function belongsToTab(status: ProposalStatus): Tab {
   if (
@@ -11,13 +11,14 @@ export function belongsToTab(status: ProposalStatus): Tab {
   ) {
     return 'needs-review'
   }
-  if (status === 'UNDER_PEC_REVIEW') {
+  if (status === 'UNDER_PEC_REVIEW' || status === 'PEC_REVIEW_COMPLETED') {
     return 'in-review'
+  }
+  if (status === 'COORDINATOR_APPROVED' || status === 'DTA_SENT' || status === 'DTA_SIGNED') {
+    return 'agreement'
   }
   return 'completed'
 }
 
 export const isTerminal = (status: ProposalStatus) =>
-  status === 'COORDINATOR_APPROVED' ||
-  status === 'REJECTED' ||
-  status === 'REVISION_REQUESTED'
+  status === 'REJECTED' || status === 'DATA_ACCESS_GRANTED'

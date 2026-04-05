@@ -5,4 +5,5 @@ export interface ProposalDetailsData {
   abstractText: string
   status: string
   updatedAt: string
+  coordinatorRemark?: string
 }

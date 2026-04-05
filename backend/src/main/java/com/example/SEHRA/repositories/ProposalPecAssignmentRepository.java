@@ -31,4 +31,10 @@ public interface ProposalPecAssignmentRepository extends JpaRepository<ProposalP
             WHERE ppa.pecMemberId = :pecMemberId
             """)
     List<ProposalPecAssignment> findAssignedProposals(@Param("pecMemberId") UUID pecMemberId);
+
+    @Query("""
+        SELECT COUNT(ppa) FROM ProposalPecAssignment ppa 
+        WHERE ppa.proposalId = :proposalId
+        """)
+    long countByProposalId(@Param("proposalId") UUID proposalId);
 }

@@ -3,4 +3,5 @@ export interface VersionHistoryData {
   title: string
   status: string
   updatedAt: string
+  coordinatorRemark?: string
 }

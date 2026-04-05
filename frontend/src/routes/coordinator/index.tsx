@@ -73,6 +73,9 @@ function CoordinatorDashboardPage() {
                 <TabsTrigger value="in-review">
                   In PEC Review ({grouped['in-review'].length})
                 </TabsTrigger>
+                <TabsTrigger value="agreement">
+                  Agreement Phase ({grouped.agreement.length})
+                </TabsTrigger>
                 <TabsTrigger value="completed">
                   Completed ({grouped.completed.length})
                 </TabsTrigger>
@@ -210,6 +213,68 @@ function CoordinatorDashboardPage() {
                             success &&
                             (type === 'APPROVE' || type === 'REJECT')
                           ) {
+                            if (type === 'APPROVE') setActiveTab('agreement')
+                            else setActiveTab('completed')
+                          }
+                        }}
+                        isSavingAssignment={
+                          savingAssignmentsFor === proposal.id
+                        }
+                        isDeciding={decidingFor === proposal.id}
+                        isTerminal={isTerminal(proposal.status)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Agreement Phase Tab */}
+              <TabsContent
+                value="agreement"
+                className="pt-2 animate-in fade-in duration-200"
+              >
+                {grouped.agreement.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    No proposals in this category.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {grouped.agreement.map((proposal) => (
+                      <AssignedProposalCard
+                        key={proposal.id}
+                        proposal={proposal}
+                        isExpanded={expandedId === proposal.id}
+                        onToggle={() => toggleExpand(proposal.id)}
+                        pecMembers={pecMembers}
+                        pecSelections={getPecSelections(
+                          proposal.id,
+                          proposal.assignedPecMemberIds,
+                        )}
+                        hasPendingPecChanges={proposal.id in pendingPec}
+                        onTogglePec={(memberId) =>
+                          togglePecMember(
+                            proposal.id,
+                            memberId,
+                            proposal.assignedPecMemberIds,
+                          )
+                        }
+                        onSavePec={async () => {
+                          const success = await savePecAssignments(proposal.id)
+                          if (success) setActiveTab('in-review')
+                        }}
+                        feedbackText={feedbackText[proposal.id] ?? ''}
+                        onFeedbackChange={(text) =>
+                          setFeedbackText((prev) => ({
+                            ...prev,
+                            [proposal.id]: text,
+                          }))
+                        }
+                        onDecision={async (type) => {
+                          const success = await handleDecision(
+                            proposal.id,
+                            type,
+                          )
+                          if (success) {
                             setActiveTab('completed')
                           }
                         }}

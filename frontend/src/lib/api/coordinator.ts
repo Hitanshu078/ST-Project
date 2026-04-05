@@ -8,6 +8,8 @@ import type { AssignPecMembersRequestDTO } from './types/Coordinator/assignPECMe
 import type { AssignPecMembersResponseDTO } from './types/Coordinator/assignPECMembers/AssignPecMembersResponseDTO'
 import type { ReviewDecisionRequestDTO } from './types/Coordinator/reviewDecision/ReviewDecisionRequestDTO'
 import type { ReviewDecisionResponseDTO } from './types/Coordinator/reviewDecision/ReviewDecisionResponseDTO'
+import type { DtaDecisionRequestDTO } from './types/Coordinator/reviewDecision/DtaDecisionRequestDTO'
+import type { DtaDecisionResponseDTO } from './types/Coordinator/reviewDecision/DtaDecisionResponseDTO'
 
 export const getUnclaimedProposals = () => {
   return apiClient<Array<UnclaimedProposalDTO>>(
@@ -69,4 +71,15 @@ export const requestRevision = (data: ReviewDecisionRequestDTO) => {
     method: 'POST',
     body: JSON.stringify(data),
   })
+}
+
+export const recordDtaDecision = (data: DtaDecisionRequestDTO) => {
+  return apiClient<DtaDecisionResponseDTO>('/coordinator/recordDtaDecision', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+}
+
+export const getDtaFileUrl = (proposalId: string) => {
+  return `/api/coordinator/dta-file/${proposalId}`
 }

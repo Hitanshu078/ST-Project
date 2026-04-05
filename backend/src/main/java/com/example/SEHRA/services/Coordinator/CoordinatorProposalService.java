@@ -1,15 +1,11 @@
 package com.example.SEHRA.services.Coordinator;
 
-import com.example.SEHRA.entities.ProposalCoordinatorAssignment;
-import com.example.SEHRA.entities.ProposalStatus;
-import com.example.SEHRA.entities.ReviewDecision;
-import com.example.SEHRA.entities.ProposalVersions;
-import com.example.SEHRA.entities.Proposals;
-import com.example.SEHRA.repositories.ProposalCoordinatorAssignmentRepository;
-import com.example.SEHRA.repositories.ProposalRepository;
-import com.example.SEHRA.repositories.ProposalVersionsRepository;
+import com.example.SEHRA.entities.*;
+import com.example.SEHRA.repositories.*;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Optional;
 
 import java.util.List;
 import java.util.UUID;
@@ -20,14 +16,20 @@ public class CoordinatorProposalService {
     private final ProposalRepository proposalRepo;
     private final ProposalCoordinatorAssignmentRepository assignmentRepo;
     private final ProposalVersionsRepository versionRepo;
+    private final ProposalDtaRepository dtaRepo;
+    private final ProposalReviewRepository reviewRepo;
 
     public CoordinatorProposalService(
             ProposalRepository proposalRepo,
             ProposalCoordinatorAssignmentRepository assignmentRepo,
-            ProposalVersionsRepository versionRepo) {
+            ProposalVersionsRepository versionRepo,
+            ProposalDtaRepository dtaRepo,
+            ProposalReviewRepository reviewRepo) {
         this.proposalRepo = proposalRepo;
         this.assignmentRepo = assignmentRepo;
         this.versionRepo = versionRepo;
+        this.dtaRepo = dtaRepo;
+        this.reviewRepo = reviewRepo;
     }
 
     @Transactional(readOnly = true)
@@ -95,7 +97,31 @@ public class CoordinatorProposalService {
         Proposals proposal = proposalRepo.findById(proposalId)
                 .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
         
-        // 3. Map decision to status
+        // 2. Fetch current version to check status
+        ProposalVersions currentVersion = versionRepo.findByProposalIdAndVersion(proposalId, proposal.getCurrentVersion())
+                .orElseThrow(() -> new RuntimeException("Version not found"));
+
+        ProposalStatus currentStatus = currentVersion.getStatus();
+
+        // 3. ENFORCE STRICT DECISION LIFECYCLE RULES
+        // a. Block ALL decisions during active PEC review
+        if (currentStatus == ProposalStatus.UNDER_PEC_REVIEW) {
+            throw new IllegalStateException("Decision locked: Awaiting all PEC reviews to complete.");
+        }
+
+        // b. 'Approve' and 'Reject' ONLY allowed after PEC review is finished
+        if ((decision == ReviewDecision.APPROVE || decision == ReviewDecision.REJECT) && 
+             currentStatus != ProposalStatus.PEC_REVIEW_COMPLETED) {
+            throw new IllegalStateException("Final decision (Approve/Reject) is only allowed after the PEC review cycle is completed.");
+        }
+
+        // c. 'Request Revision' ONLY allowed BEFORE PEC assignment or if the PI resubmitted
+        // It is BLOCKED once PEC review is finished (only Approve/Reject remain)
+        if (decision == ReviewDecision.REVISION && currentStatus == ProposalStatus.PEC_REVIEW_COMPLETED) {
+            throw new IllegalStateException("Revision blocked: At this stage, you must make a final Approve/Reject decision based on PEC feedback.");
+        }
+
+        // 4. Map decision to status
         ProposalStatus nextStatus;
         switch (decision) {
             case APPROVE -> nextStatus = ProposalStatus.COORDINATOR_APPROVED;
@@ -110,5 +136,67 @@ public class CoordinatorProposalService {
         if (rowsUpdated == 0) {
             throw new RuntimeException("Failed to update proposal status for v" + proposal.getCurrentVersion());
         }
+
+        // 5. Save Coordinator Remark to proposal_reviews
+        ReviewStages stage = (decision == ReviewDecision.REVISION) ? ReviewStages.REVISION_STAGE : ReviewStages.DECISION_STAGE;
+        
+        Optional<ProposalReviews> existingReview = reviewRepo.findByProposalIdAndVersionAndReviewerIdAndReviewStage(
+            proposalId, proposal.getCurrentVersion(), coordinatorId, stage);
+            
+        ProposalReviews review = existingReview.orElse(new ProposalReviews());
+        review.setProposalId(proposalId);
+        review.setVersion(proposal.getCurrentVersion());
+        review.setReviewerId(coordinatorId);
+        review.setReviewerRole(UserRole.COORDINATOR);
+        review.setDecision(decision);
+        review.setReviewStage(stage);
+        review.setRemarks(remarks);
+        
+        reviewRepo.save(review);
+    }
+
+    @Transactional
+    public String recordDtaDecision(UUID proposalId,String remarks, ReviewDecision decision, UUID coordinatorId) {
+
+        // 1. Ownership check
+        if (!isProposalClaimedBy(proposalId, coordinatorId)) {
+            throw new IllegalStateException("Unauthorized: This proposal is not claimed by you.");
+        }
+
+        // 2. Fetch current version to check status
+        Proposals proposal = proposalRepo.findById(proposalId)
+                .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
+        
+        ProposalVersions currentVersion = versionRepo.findByProposalIdAndVersion(proposalId, proposal.getCurrentVersion())
+                .orElseThrow(() -> new RuntimeException("Version not found"));
+
+        if (currentVersion.getStatus() != ProposalStatus.DTA_SIGNED) {
+            throw new IllegalStateException("Invalid status: DTA must be signed before a decision can be made.");
+        }
+
+        // 3. Map decision to status
+        ProposalStatus nextStatus;
+        String successMessage;
+        switch (decision) {
+            case APPROVE -> {
+                nextStatus = ProposalStatus.DATA_ACCESS_GRANTED;
+                successMessage = "Agreement approved and access granted successfully.";
+            }
+            case REJECT -> {
+                nextStatus = ProposalStatus.REJECTED;
+                successMessage = "Agreement has been rejected.";
+            }
+            default -> throw new IllegalArgumentException("Only APPROVE or REJECT are allowed for DTA decisions.");
+        }
+
+        // 4. Update status
+        versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
+
+        return successMessage;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<ProposalDta> getProposalDta(UUID proposalId) {
+        return dtaRepo.findByProposalId(proposalId);
     }
 }

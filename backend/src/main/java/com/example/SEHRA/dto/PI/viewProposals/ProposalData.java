@@ -16,4 +16,5 @@ public class ProposalData {
     private String title;
     private String status;
     private String createdAt;
+    private String latestCoordinatorRemark;
 }

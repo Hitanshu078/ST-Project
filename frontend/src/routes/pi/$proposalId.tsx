@@ -134,10 +134,18 @@ function ProposalDetailsPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-2">
-              <h3 className="font-semibold">Abstract / Description</h3>
-              <div className="whitespace-pre-wrap rounded border bg-muted/50 p-4 text-sm text-foreground">
-                {proposal.abstractText}
+            <div className="space-y-4">
+              {proposal.coordinatorRemark && (
+                <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-4 space-y-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Latest Feedback from Coordinator</p>
+                  <p className="text-sm italic text-amber-900 leading-relaxed font-serif break-words overflow-hidden">" {proposal.coordinatorRemark} "</p>
+                </div>
+              )}
+              <div className="space-y-2">
+                <h3 className="font-semibold text-sm">Abstract / Description</h3>
+                <div className="whitespace-pre-wrap rounded border bg-muted/30 p-4 text-sm text-foreground leading-relaxed break-words overflow-hidden">
+                  {proposal.abstractText}
+                </div>
               </div>
             </div>
           )}
@@ -170,8 +178,13 @@ function ProposalDetailsPage() {
                   <p className="text-xs text-muted-foreground">
                     Status: {v.status}
                   </p>
+                  {v.coordinatorRemark && (
+                    <p className="mt-1.5 text-xs italic text-amber-700 bg-amber-50/50 p-2 rounded border border-amber-100/50 break-words overflow-hidden">
+                      Feedback: {v.coordinatorRemark}
+                    </p>
+                  )}
                 </div>
-                <div className="text-right text-xs text-muted-foreground">
+                <div className="shrink-0 text-right text-xs text-muted-foreground self-start">
                   {new Date(v.updatedAt).toLocaleDateString()}
                   <br />
                   {new Date(v.updatedAt).toLocaleTimeString()}

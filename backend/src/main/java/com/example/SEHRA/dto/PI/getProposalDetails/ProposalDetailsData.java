@@ -17,4 +17,5 @@ public class ProposalDetailsData {
     private String abstractText;
     private String status;
     private String updatedAt;
+    private String coordinatorRemark;
 }

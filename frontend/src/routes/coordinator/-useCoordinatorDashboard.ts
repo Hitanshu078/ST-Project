@@ -8,6 +8,8 @@ import type {
   Proposal,
   ProposalStatus,
 } from '@/components/coordinator/types'
+import type { ReviewDecisionRequestDTO } from '@/lib/api/types/Coordinator/reviewDecision/ReviewDecisionRequestDTO'
+import type { DtaDecisionRequestDTO } from '@/lib/api/types/Coordinator/reviewDecision/DtaDecisionRequestDTO'
 import type { Tab } from '@/components/coordinator/utils'
 import {
   acceptProposal,
@@ -15,6 +17,7 @@ import {
   claimProposal,
   getAllPecMembers,
   getUnclaimedProposals,
+  recordDtaDecision,
   rejectProposal,
   requestRevision,
   viewAssignedProposals,
@@ -59,6 +62,7 @@ export function useCoordinatorDashboard() {
         createdAt: new Date(dto.assignedAt).toLocaleDateString(),
         assignedPecMemberIds: dto.assignedPecMemberIds || [],
         pecFeedbacks: dto.pecFeedbacks || [],
+        coordinatorRemarks: dto.coordinatorRemarks || [],
       }))
       setProposals(mapped)
     } catch (err) {
@@ -104,6 +108,9 @@ export function useCoordinatorDashboard() {
     ),
     'in-review': proposals.filter(
       (p) => belongsToTab(p.status) === 'in-review',
+    ),
+    agreement: proposals.filter(
+      (p) => belongsToTab(p.status) === 'agreement',
     ),
     completed: proposals.filter((p) => belongsToTab(p.status) === 'completed'),
   }
@@ -181,26 +188,57 @@ export function useCoordinatorDashboard() {
     try {
       setDecidingFor(proposalId)
       const remarks = feedbackText[proposalId] || ''
-      const data = { proposalId, remarks }
+      const proposal = proposals.find((p) => p.id === proposalId)
+      if (!proposal) throw new Error('Proposal not found')
+
+      const data: ReviewDecisionRequestDTO = { proposalId, remarks }
 
       let res
-      if (type === 'APPROVE') res = await acceptProposal(data)
-      else if (type === 'REJECT') res = await rejectProposal(data)
-      else res = await requestRevision(data)
+      if (type === 'APPROVE') {
+        if (proposal.status === 'DTA_SIGNED') {
+          const dtaData: DtaDecisionRequestDTO = {
+            proposalId,
+            remarks,
+            decision: 'APPROVE',
+          }
+          res = await recordDtaDecision(dtaData)
+        } else {
+          res = await acceptProposal(data)
+        }
+      } else if (type === 'REJECT') {
+        if (proposal.status === 'DTA_SIGNED') {
+          const dtaData: DtaDecisionRequestDTO = {
+            proposalId,
+            remarks,
+            decision: 'REJECT',
+          }
+          res = await recordDtaDecision(dtaData)
+        } else {
+          res = await rejectProposal(data)
+        }
+      } else {
+        res = await requestRevision(data)
+      }
 
       setProposals((prev) =>
-        prev.map((proposal) => {
-          if (proposal.id !== proposalId) return proposal
+        prev.map((p) => {
+          if (p.id !== proposalId) return p
 
           if (type === 'APPROVE') {
-            return { ...proposal, status: 'COORDINATOR_APPROVED' }
+            return {
+              ...p,
+              status:
+                p.status === 'DTA_SIGNED'
+                  ? 'DATA_ACCESS_GRANTED'
+                  : 'COORDINATOR_APPROVED',
+            }
           }
 
           if (type === 'REJECT') {
-            return { ...proposal, status: 'REJECTED' }
+            return { ...p, status: 'REJECTED' }
           }
 
-          return { ...proposal, status: 'REVISION_REQUESTED' }
+          return { ...p, status: 'REVISION_REQUESTED' }
         }),
       )
 
@@ -253,6 +291,7 @@ export function useCoordinatorDashboard() {
               createdAt: new Date(claimed.createdAt).toLocaleDateString(),
               assignedPecMemberIds: [],
               pecFeedbacks: [],
+              coordinatorRemarks: [],
             },
             ...withoutClaimed,
           ]

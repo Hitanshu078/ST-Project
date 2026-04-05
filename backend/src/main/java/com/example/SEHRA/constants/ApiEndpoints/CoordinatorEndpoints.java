@@ -37,4 +37,9 @@ public class CoordinatorEndpoints {
     /** POST : Coordinator assigns PEC members */
     public static final String ASSIGN_PEC_MEMBERS = "/assignPECMembers";
 
+    /** POST : Coordinator final decision on DTA */
+    public static final String RECORD_DTA_DECISION = "/recordDtaDecision";
+
+    /** GET : Coordinator fetching the DTA file */
+    public static final String GET_DTA_FILE = "/dta-file/{proposalId}";
 }

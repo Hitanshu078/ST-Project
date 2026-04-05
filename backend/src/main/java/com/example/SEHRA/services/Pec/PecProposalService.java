@@ -69,11 +69,12 @@ public class PecProposalService {
             String title = (currentVer != null) ? currentVer.getTitle() : "Untitled Proposal";
             String abstractText = (currentVer != null) ? currentVer.getAbstractText() : "No abstract available";
 
-            // Check if reviewed by this member for this version
-            var reviewOpt = reviewRepository.findByProposalIdAndVersionAndReviewerId(
+            // Check if reviewed by this member for this version (always DECISION_STAGE for PEC)
+            var reviewOpt = reviewRepository.findByProposalIdAndVersionAndReviewerIdAndReviewStage(
                     proposal.getId(),
                     proposal.getCurrentVersion(),
-                    pecMemberId
+                    pecMemberId,
+                    com.example.SEHRA.entities.ReviewStages.DECISION_STAGE
             );
 
             response.add(

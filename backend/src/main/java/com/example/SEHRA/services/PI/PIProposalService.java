@@ -37,6 +37,9 @@ public class PIProposalService {
         @Autowired
         private ProposalDtaRepository proposalDtaRepository;
 
+        @Autowired
+        private ProposalReviewRepository proposalReviewRepository;
+
         private final String uploadDir = "uploads/dta/";
 
         /**
@@ -90,27 +93,32 @@ public class PIProposalService {
                 List<ProposalData> response = new ArrayList<>();
 
                 for (Proposals proposal : proposals) {
-
-                        Optional<ProposalVersions> latestVersion = proposalVersionsRepository
+                        ProposalVersions latestVersion = proposalVersionsRepository
                                         .findByProposalIdAndVersion(
                                                         proposal.getId(),
-                                                        proposal.getCurrentVersion());
+                                                        proposal.getCurrentVersion())
+                                        .orElse(null);
 
-                        String status = latestVersion
-                                        .map(v -> v.getStatus().name())
-                                        .orElse("UNKNOWN");
+                        String status = (latestVersion != null) ? latestVersion.getStatus().name() : "UNKNOWN";
+                        String title = (latestVersion != null) ? latestVersion.getTitle() : "No Title Found";
 
-                        String title = latestVersion
-                                        .map(v -> v.getTitle())
-                                        .orElse("No Title Found");
+                        // Fetch latest Coordinator remark for the current version
+                        String coordRemark = proposalReviewRepository.findByProposalIdAndVersion(proposal.getId(), proposal.getCurrentVersion())
+                                .stream()
+                                .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
+                                .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
+                                .findFirst()
+                                .map(ProposalReviews::getRemarks)
+                                .orElse(null);
 
-                        response.add(
-                                        new ProposalData(
-                                                        proposal.getId(),
-                                                        proposal.getCurrentVersion(),
-                                                        title,
-                                                        status,
-                                                        proposal.getCreatedAt().toString()));
+                        response.add(ProposalData.builder()
+                                        .proposalId(proposal.getId())
+                                        .currentVersion(proposal.getCurrentVersion())
+                                        .title(title)
+                                        .status(status)
+                                        .createdAt(proposal.getCreatedAt().toString())
+                                        .latestCoordinatorRemark(coordRemark)
+                                        .build());
                 }
 
                 return response;
@@ -131,17 +139,27 @@ public class PIProposalService {
                                 proposal.getCurrentVersion())
                                 .orElseThrow(() -> new RuntimeException("Version not found"));
 
-                return new ProposalDetailsData(
-                                proposal.getId(),
-                                version.getVersion(),
-                                version.getTitle(),
-                                version.getAbstractText(),
-                                version.getStatus().name(),
-                                version.getUpdatedAt().toString());
+                String coordRemark = proposalReviewRepository.findByProposalIdAndVersion(proposal.getId(), proposal.getCurrentVersion())
+                                .stream()
+                                .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
+                                .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
+                                .findFirst()
+                                .map(ProposalReviews::getRemarks)
+                                .orElse(null);
+
+                return ProposalDetailsData.builder()
+                                .proposalId(proposal.getId())
+                                .version(version.getVersion())
+                                .title(version.getTitle())
+                                .abstractText(version.getAbstractText())
+                                .status(version.getStatus().name())
+                                .updatedAt(version.getUpdatedAt().toString())
+                                .coordinatorRemark(coordRemark)
+                                .build();
         }
 
         /**
-         * View Full Version History
+         * View Version History
          */
         public List<VersionHistoryData> getVersionHistory(String proposalId) {
 
@@ -151,13 +169,22 @@ public class PIProposalService {
 
                 List<VersionHistoryData> response = new ArrayList<>();
 
-                for (ProposalVersions version : versions) {
-                        response.add(
-                                        new VersionHistoryData(
-                                                        version.getVersion(),
-                                                        version.getTitle(),
-                                                        version.getStatus().name(),
-                                                        version.getUpdatedAt().toString()));
+                for (ProposalVersions v : versions) {
+                        String coordRemark = proposalReviewRepository.findByProposalIdAndVersion(proposalUUID, v.getVersion())
+                                        .stream()
+                                        .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
+                                        .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
+                                        .findFirst()
+                                        .map(ProposalReviews::getRemarks)
+                                        .orElse(null);
+
+                        response.add(VersionHistoryData.builder()
+                                        .version(v.getVersion())
+                                        .title(v.getTitle())
+                                        .status(v.getStatus().name())
+                                        .updatedAt(v.getUpdatedAt().toString())
+                                        .coordinatorRemark(coordRemark)
+                                        .build());
                 }
 
                 return response;

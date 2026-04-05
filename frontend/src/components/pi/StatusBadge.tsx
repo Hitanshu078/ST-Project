@@ -34,12 +34,12 @@ const statusConfig: Record<
     label: 'PEC Review',
     variant: 'purple'
   },
-  PEC_APPROVED: {
-    label: 'PEC Cleared',
-    variant: 'success'
+  PEC_REVIEW_COMPLETED: {
+    label: 'PEC Review Completed',
+    variant: 'purple'
   },
   COORDINATOR_APPROVED: {
-    label: 'Approved',
+    label: 'Coordinator Approved',
     variant: 'success'
   },
   REVISION_REQUESTED: {

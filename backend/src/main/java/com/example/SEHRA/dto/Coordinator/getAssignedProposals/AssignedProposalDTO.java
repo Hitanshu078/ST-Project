@@ -24,5 +24,6 @@ public class AssignedProposalDTO {
     private Integer currentVersion;
     private List<UUID> assignedPecMemberIds;
     private List<PecFeedbackData> pecFeedbacks;
+    private List<CoordinatorRemarkData> coordinatorRemarks;
     private LocalDateTime assignedAt;
 }

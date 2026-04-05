@@ -2,7 +2,7 @@ export type ProposalStatus =
   | 'SUBMITTED'
   | 'UNDER_COORDINATOR_REVIEW'
   | 'UNDER_PEC_REVIEW'
-  | 'PEC_APPROVED'
+  | 'PEC_REVIEW_COMPLETED'
   | 'COORDINATOR_APPROVED'
   | 'REVISION_REQUESTED'
   | 'REJECTED'
@@ -18,6 +18,14 @@ export interface PecFeedback {
   remarks: string | null
 }
 
+export interface CoordinatorRemark {
+  version: number
+  stage: string
+  decision: string | null
+  remarks: string | null
+  createdAt: string
+}
+
 export interface Proposal {
   id: string
   piName: string
@@ -28,6 +36,7 @@ export interface Proposal {
   createdAt: string
   assignedPecMemberIds: Array<string>
   pecFeedbacks: Array<PecFeedback>
+  coordinatorRemarks: Array<CoordinatorRemark>
 }
 
 export interface PecMember {
