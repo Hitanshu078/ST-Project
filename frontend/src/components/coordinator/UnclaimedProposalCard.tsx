@@ -24,7 +24,7 @@ export function UnclaimedProposalCard({
           onClick={onToggle}
           className="flex-1 space-y-1 text-left transition-opacity hover:opacity-90"
         >
-          <p className="text-sm font-medium leading-snug">{proposal.title}</p>
+          <p className="text-sm font-medium leading-snug break-words overflow-hidden">{proposal.title}</p>
           <p className="text-xs text-muted-foreground">
             PI ID: {proposal.piId.substring(0, 8)}... · v
             {proposal.currentVersion} ·{' '}
@@ -51,7 +51,7 @@ export function UnclaimedProposalCard({
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Abstract
             </p>
-            <p className="text-sm leading-relaxed text-foreground/90">
+            <p className="text-sm leading-relaxed text-foreground/90 break-words overflow-hidden">
               {proposal.abstractText}
             </p>
           </div>

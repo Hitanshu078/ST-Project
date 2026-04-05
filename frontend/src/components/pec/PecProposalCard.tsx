@@ -36,7 +36,7 @@ export function PecProposalCard({
             <FileText size={20} />
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-semibold leading-none text-foreground">
+            <p className="text-sm font-semibold leading-none text-foreground break-words overflow-hidden">
               {proposal.title}
             </p>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -80,7 +80,7 @@ export function PecProposalCard({
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Proposal Summary
             </p>
-            <p className="text-sm leading-relaxed">{proposal.abstractText}</p>
+            <p className="text-sm leading-relaxed break-words overflow-hidden">{proposal.abstractText}</p>
           </div>
 
           {readonly && proposal.reviewed ? (
@@ -88,7 +88,7 @@ export function PecProposalCard({
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Your Feedback ({proposal.reviewerDecision})
               </p>
-              <p className="rounded-md border bg-muted/30 p-3 text-sm">
+              <p className="rounded-md border bg-muted/30 p-3 text-sm break-words overflow-hidden">
                 {proposal.reviewerRemarks || 'No feedback provided.'}
               </p>
             </div>

@@ -59,7 +59,7 @@ export function AssignedProposalCard({
         className="flex w-full items-start justify-between gap-4 p-4 text-left hover:bg-muted/50"
       >
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-sm font-medium leading-snug">{proposal.title}</p>
+          <p className="text-sm font-medium leading-snug break-words overflow-hidden">{proposal.title}</p>
           <p className="text-xs text-muted-foreground">
             PI: {proposal.piName} · v{proposal.version} · {proposal.createdAt}
           </p>
@@ -80,7 +80,7 @@ export function AssignedProposalCard({
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Abstract
             </p>
-            <p className="text-sm leading-relaxed">{proposal.abstractText}</p>
+            <p className="text-sm leading-relaxed break-words overflow-hidden">{proposal.abstractText}</p>
           </div>
 
           {/* ---- PEC delegation ---- */}
