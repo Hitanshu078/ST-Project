@@ -9,7 +9,9 @@ export const canEditProposal = (status?: string | ProposalStatus): boolean => {
 }
 
 export const isActionRequired = (status: string | ProposalStatus): boolean => {
-  return status === 'REVISION_REQUESTED' || status === 'COORDINATOR_APPROVED'
+  return status === 'REVISION_REQUESTED' || 
+         status === 'COORDINATOR_APPROVED' || 
+         status === 'DTA_SENT'
 }
 
 export const isInProgress = (status: string | ProposalStatus): boolean => {
@@ -21,7 +23,6 @@ export const isUnderReview = (status: string | ProposalStatus): boolean => {
     'UNDER_COORDINATOR_REVIEW',
     'UNDER_PEC_REVIEW',
     'PEC_REVIEW_COMPLETED',
-    'DTA_SENT',
     'DTA_SIGNED',
   ].includes(status)
 }

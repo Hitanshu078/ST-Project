@@ -182,11 +182,11 @@ public class CoordinatorProposalService {
                 nextStatus = ProposalStatus.DATA_ACCESS_GRANTED;
                 successMessage = "Agreement approved and access granted successfully.";
             }
-            case REJECT -> {
-                nextStatus = ProposalStatus.REJECTED;
-                successMessage = "Agreement has been rejected.";
+            case REVISION -> {
+                nextStatus = ProposalStatus.DTA_SENT;
+                successMessage = "Revision requested for the agreement.";
             }
-            default -> throw new IllegalArgumentException("Only APPROVE or REJECT are allowed for DTA decisions.");
+            default -> throw new IllegalArgumentException("Only APPROVE or SUBMIT AGAIN (REVISION) are allowed for DTA decisions.");
         }
 
         // 4. Update status
@@ -197,6 +197,6 @@ public class CoordinatorProposalService {
 
     @Transactional(readOnly = true)
     public Optional<ProposalDta> getProposalDta(UUID proposalId) {
-        return dtaRepo.findByProposalId(proposalId);
+        return dtaRepo.findFirstByProposalIdOrderByUploadedAtDesc(proposalId);
     }
 }

@@ -1,5 +1,5 @@
 export interface DtaDecisionRequestDTO {
   proposalId: string
   remarks?: string
-  decision: 'APPROVE' | 'REJECT'
+  decision: 'APPROVE' | 'REJECT' | 'REVISION'
 }

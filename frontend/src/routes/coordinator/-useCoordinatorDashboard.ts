@@ -217,7 +217,16 @@ export function useCoordinatorDashboard() {
           res = await rejectProposal(data)
         }
       } else {
-        res = await requestRevision(data)
+        if (proposal.status === 'DTA_SIGNED') {
+          const dtaData: DtaDecisionRequestDTO = {
+            proposalId,
+            remarks,
+            decision: 'REVISION',
+          }
+          res = await recordDtaDecision(dtaData)
+        } else {
+          res = await requestRevision(data)
+        }
       }
 
       setProposals((prev) =>
@@ -238,7 +247,10 @@ export function useCoordinatorDashboard() {
             return { ...p, status: 'REJECTED' }
           }
 
-          return { ...p, status: 'REVISION_REQUESTED' }
+          return { 
+            ...p, 
+            status: p.status === 'DTA_SIGNED' ? 'DTA_SENT' : 'REVISION_REQUESTED' 
+          }
         }),
       )
 

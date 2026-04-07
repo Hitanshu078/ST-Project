@@ -10,5 +10,5 @@ import java.util.UUID;
 
 @Repository
 public interface ProposalDtaRepository extends JpaRepository<ProposalDta, UUID> {
-    Optional<ProposalDta> findByProposalId(UUID proposalId);
+    Optional<ProposalDta> findFirstByProposalIdOrderByUploadedAtDesc(UUID proposalId);
 }

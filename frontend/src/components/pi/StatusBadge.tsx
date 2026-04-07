@@ -44,15 +44,15 @@ const statusConfig: Record<
   },
   REVISION_REQUESTED: {
     label: 'Revision Needed',
-    variant: 'destructive'
+    variant: 'warning'
   },
   REJECTED: {
     label: 'Rejected',
     variant: 'destructive'
   },
   DTA_SENT: {
-    label: 'DTA Sent',
-    variant: 'info'
+    label: 'Sign Agreement',
+    variant: 'warning'
   },
   DTA_SIGNED: {
     label: 'DTA Signed',

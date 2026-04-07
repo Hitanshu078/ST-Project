@@ -263,9 +263,10 @@ public class PIProposalService {
                                 proposalUUID, proposal.getCurrentVersion())
                                 .orElseThrow(() -> new RuntimeException("Latest version not found"));
 
-                // Only allow DTA submission if status is COORDINATOR_APPROVED
-                if (latestVersion.getStatus() != ProposalStatus.COORDINATOR_APPROVED) {
-                        throw new RuntimeException("DTA can only be submitted for Coordinator Approved proposals.");
+                // Only allow DTA submission if status is COORDINATOR_APPROVED or DTA_SENT (agreement revision)
+                if (latestVersion.getStatus() != ProposalStatus.COORDINATOR_APPROVED && 
+                    latestVersion.getStatus() != ProposalStatus.DTA_SENT) {
+                        throw new RuntimeException("DTA can only be submitted for Approved proposals or Agreement Revision requests.");
                 }
 
                 // 1. Save file to local storage with a sanitized name

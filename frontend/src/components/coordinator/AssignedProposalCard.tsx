@@ -3,6 +3,7 @@ import type { PecMember, Proposal } from './types'
 import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { getDtaFileUrl } from '@/lib/api/coordinator'
+import { FileCheck, RefreshCw } from 'lucide-react'
 
 interface AssignedProposalCardProps {
   proposal: Proposal
@@ -95,8 +96,8 @@ export function AssignedProposalCard({
                   <label
                     key={member.id}
                     className={`flex cursor-pointer items-center gap-2 rounded-md border p-2.5 text-sm transition-colors ${checked
-                        ? 'border-primary bg-primary/5'
-                        : 'hover:bg-muted/50'
+                      ? 'border-primary bg-primary/5'
+                      : 'hover:bg-muted/50'
                       } ${isReadOnlyAssignment ? 'pointer-events-none opacity-60' : ''}`}
                   >
                     <input
@@ -126,80 +127,81 @@ export function AssignedProposalCard({
           </div>
 
           {/* ---- Coordinator History ---- */}
-          {proposal.coordinatorRemarks && proposal.coordinatorRemarks.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Coordinator Feedback History
-              </p>
-              <div className="space-y-2">
-                {proposal.coordinatorRemarks.map((cr, idx) => (
-                  <div key={idx} className="rounded-md border bg-slate-50/50 p-2.5 text-xs space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-slate-700"> Version {cr.version} · {cr.stage.replace('_', ' ')}</span>
-                      <span className="text-[10px] text-slate-500">{new Date(cr.createdAt).toLocaleDateString()}</span>
-                    </div>
-                    {cr.decision && (
-                      <span className={`inline-block px-1.5 py-0.5 rounded-sm text-[9px] font-bold uppercase tracking-wider ${cr.decision === 'APPROVE' ? 'bg-green-100 text-green-700' :
+          {proposal.coordinatorRemarks &&
+            proposal.coordinatorRemarks.length > 0 &&
+            proposal.status !== 'DATA_ACCESS_GRANTED' && (
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  Coordinator Feedback History
+                </p>
+                <div className="space-y-2">
+                  {proposal.coordinatorRemarks.map((cr, idx) => (
+                    <div key={idx} className="rounded-md border bg-slate-50/50 p-2.5 text-xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-700"> Version {cr.version} · {cr.stage.replace('_', ' ')}</span>
+                        <span className="text-[10px] text-slate-500">{new Date(cr.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      {cr.decision && (
+                        <span className={`inline-block px-1.5 py-0.5 rounded-sm text-[9px] font-bold uppercase tracking-wider ${cr.decision === 'APPROVE' ? 'bg-green-100 text-green-700' :
                           cr.decision === 'REJECT' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                        }`}>
-                        {cr.decision}
-                      </span>
-                    )}
-                    <p className="text-slate-600 leading-relaxed italic break-words overflow-hidden">{cr.remarks || 'No remarks provided'}</p>
-                  </div>
-                ))}
+                          }`}>
+                          {cr.decision}
+                        </span>
+                      )}
+                      <p className="text-slate-600 leading-relaxed italic break-words overflow-hidden">{cr.remarks || 'No remarks provided'}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* ---- PEC feedback ---- */}
           {proposal.pecFeedbacks.length > 0 && (
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                PEC Member Reviews
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {proposal.pecFeedbacks.map((fb) => (
-                  <div
-                    key={fb.pecMemberId}
-                    className="rounded-lg border bg-muted/20 p-3 space-y-2"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div
-                          className={`h-2.5 w-2.5 rounded-full ${fb.decision === 'APPROVE'
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  PEC Member Reviews
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {proposal.pecFeedbacks.map((fb) => (
+                    <div
+                      key={fb.pecMemberId}
+                      className="rounded-lg border bg-muted/20 p-3 space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div
+                            className={`h-2.5 w-2.5 rounded-full ${fb.decision === 'APPROVE'
                               ? 'bg-green-500'
                               : fb.decision === 'REJECT'
                                 ? 'bg-red-500'
                                 : 'bg-slate-300'
-                            }`}
-                        />
-                        <span className="text-sm font-semibold">
-                          {fb.pecMemberName}
+                              }`}
+                          />
+                          <span className="text-sm font-semibold">
+                            {fb.pecMemberName}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                          {fb.decision === 'APPROVE'
+                            ? 'Accepted'
+                            : fb.decision === 'REJECT'
+                              ? 'Declined'
+                              : 'Pending'}
                         </span>
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        {fb.decision === 'APPROVE'
-                          ? 'Accepted'
-                          : fb.decision === 'REJECT'
-                            ? 'Declined'
-                            : 'Pending'}
-                      </span>
+                      {fb.remarks ? (
+                        <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted break-words overflow-hidden">
+                          "{fb.remarks}"
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground/50 italic">
+                          Waiting for feedback...
+                        </p>
+                      )}
                     </div>
-                    {fb.remarks ? (
-                      <p className="text-xs text-muted-foreground leading-relaxed italic border-l-2 pl-2 border-muted break-words overflow-hidden">
-                        "{fb.remarks}"
-                      </p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground/50 italic">
-                        Waiting for feedback...
-                      </p>
-                    )}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {/* ---- DTA Preview ---- */}
           {isDtaPhase && (
@@ -249,30 +251,22 @@ export function AssignedProposalCard({
           )}
 
           {/* ---- Coordinator actions ---- */}
-          <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Your Decision
-            </p>
-
-            {isTerminal ? (
-              <p className="text-sm text-muted-foreground italic">
-                Decision recorded — this proposal has been{' '}
-                {proposal.status === 'COORDINATOR_APPROVED'
-                  ? 'approved'
-                  : proposal.status === 'REVISION_REQUESTED'
-                    ? 'flagged for revision, waiting for PI to resubmit'
-                    : 'rejected'}
-                .
+          {!isTerminal && (!isDtaPhase || showDtaDecision) && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Your Decision
               </p>
-            ) : (
+
               <>
-                <textarea
-                  placeholder="Add feedback / remarks (optional)…"
-                  value={feedbackText}
-                  onChange={(e) => onFeedbackChange(e.target.value)}
-                  rows={3}
-                  className="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
+                {(!isDtaPhase || !showDtaDecision) && (
+                  <textarea
+                    placeholder="Add feedback / remarks (optional)…"
+                    value={feedbackText}
+                    onChange={(e) => onFeedbackChange(e.target.value)}
+                    rows={3}
+                    className="w-full rounded-md border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                )}
                 <div className="flex flex-wrap gap-2">
                   {/* --- Lock Message --- */}
                   {proposal.status === 'UNDER_PEC_REVIEW' && (
@@ -316,33 +310,36 @@ export function AssignedProposalCard({
                     </Button>
                   )}
 
-                  {/* --- Agreement Phase (Internal logic handles visibility) --- */}
+                  {/* --- Agreement Phase --- */}
                   {isDtaPhase && (
                     <>
                       <Button
                         size="sm"
-                        variant={showDtaDecision ? "default" : "secondary"}
-                        className={showDtaDecision ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+                        variant="default"
+                        className="bg-emerald-600 hover:bg-emerald-700 h-8 gap-1.5 shadow-sm"
                         disabled={isDeciding || !showDtaDecision}
                         onClick={() => onDecision('APPROVE')}
                       >
+                        <FileCheck size={14} />
                         {isDeciding ? 'Saving...' : 'Grant Access'}
                       </Button>
 
                       <Button
                         size="sm"
-                        variant="destructive"
+                        variant="outline"
+                        className="h-8 gap-1.5 shadow-sm border-amber-200 hover:bg-amber-50 text-amber-700"
                         disabled={isDeciding || !showDtaDecision}
-                        onClick={() => onDecision('REJECT')}
+                        onClick={() => onDecision('REVISION')}
                       >
-                        {isDeciding ? 'Saving...' : 'Reject'}
+                        <RefreshCw size={14} className={isDeciding ? "animate-spin" : ""} />
+                        {isDeciding ? 'Saving...' : 'Submit Again'}
                       </Button>
                     </>
                   )}
                 </div>
               </>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       )}
     </div>

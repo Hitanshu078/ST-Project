@@ -275,7 +275,11 @@ function CoordinatorDashboardPage() {
                             type,
                           )
                           if (success) {
-                            setActiveTab('completed')
+                            if (type === 'REVISION') {
+                              setActiveTab('agreement')
+                            } else {
+                              setActiveTab('completed')
+                            }
                           }
                         }}
                         isSavingAssignment={
