@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/auth/context'
 import { Button } from '@/components/ui/button'
+import { NotificationBell } from './notifications/NotificationBell'
 
 export default function Header() {
   const { isAuthenticated, logout } = useAuth()
@@ -19,18 +20,22 @@ export default function Header() {
         </Link>
 
         {mounted && isAuthenticated ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              logout()
-              window.location.assign('/login')
-            }}
-          >
-            Logout
-          </Button>
+          <div className="flex items-center gap-4">
+            <NotificationBell />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                logout()
+                window.location.assign('/login')
+              }}
+            >
+              Logout
+            </Button>
+          </div>
         ) : null}
+
       </div>
     </header>
   )

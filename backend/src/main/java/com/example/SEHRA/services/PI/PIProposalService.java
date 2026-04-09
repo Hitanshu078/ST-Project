@@ -12,6 +12,7 @@ import com.example.SEHRA.dto.PI.viewVersionHistory.*;
 import com.example.SEHRA.dto.PI.dtaUpload.DtaUploadRequest;
 import com.example.SEHRA.dto.PI.dtaUpload.DtaUploadResponse;
 import com.example.SEHRA.entities.ProposalDta;
+import com.example.SEHRA.services.notifications.NotificationService;
 
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -39,6 +40,9 @@ public class PIProposalService {
 
         @Autowired
         private ProposalReviewRepository proposalReviewRepository;
+
+        @Autowired
+        private NotificationService notificationService;
 
         private final String uploadDir = "uploads/dta/";
 
@@ -103,13 +107,14 @@ public class PIProposalService {
                         String title = (latestVersion != null) ? latestVersion.getTitle() : "No Title Found";
 
                         // Fetch latest Coordinator remark for the current version
-                        String coordRemark = proposalReviewRepository.findByProposalIdAndVersion(proposal.getId(), proposal.getCurrentVersion())
-                                .stream()
-                                .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
-                                .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
-                                .findFirst()
-                                .map(ProposalReviews::getRemarks)
-                                .orElse(null);
+                        String coordRemark = proposalReviewRepository
+                                        .findByProposalIdAndVersion(proposal.getId(), proposal.getCurrentVersion())
+                                        .stream()
+                                        .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
+                                        .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
+                                        .findFirst()
+                                        .map(ProposalReviews::getRemarks)
+                                        .orElse(null);
 
                         response.add(ProposalData.builder()
                                         .proposalId(proposal.getId())
@@ -139,7 +144,8 @@ public class PIProposalService {
                                 proposal.getCurrentVersion())
                                 .orElseThrow(() -> new RuntimeException("Version not found"));
 
-                String coordRemark = proposalReviewRepository.findByProposalIdAndVersion(proposal.getId(), proposal.getCurrentVersion())
+                String coordRemark = proposalReviewRepository
+                                .findByProposalIdAndVersion(proposal.getId(), proposal.getCurrentVersion())
                                 .stream()
                                 .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
                                 .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
@@ -170,7 +176,8 @@ public class PIProposalService {
                 List<VersionHistoryData> response = new ArrayList<>();
 
                 for (ProposalVersions v : versions) {
-                        String coordRemark = proposalReviewRepository.findByProposalIdAndVersion(proposalUUID, v.getVersion())
+                        String coordRemark = proposalReviewRepository
+                                        .findByProposalIdAndVersion(proposalUUID, v.getVersion())
                                         .stream()
                                         .filter(r -> r.getReviewerRole() == UserRole.COORDINATOR)
                                         .sorted((r1, r2) -> r2.getCreatedAt().compareTo(r1.getCreatedAt()))
@@ -224,6 +231,8 @@ public class PIProposalService {
                         nextStatus = ProposalStatus.RESUBMITTED;
                 } else if (currentVersion.getStatus() == ProposalStatus.REVISION_REQUESTED) {
                         nextStatus = ProposalStatus.UNDER_COORDINATOR_REVIEW;
+                        notificationService.notifyCoordinator(proposalUUID, "Proposal Resubmitted",
+                                        "Proposal has been resubmitted by PI for" + title);
                 } else {
                         // Fallback for unexpected states
                         throw new RuntimeException("Cannot resubmit at this stage.");
@@ -263,10 +272,12 @@ public class PIProposalService {
                                 proposalUUID, proposal.getCurrentVersion())
                                 .orElseThrow(() -> new RuntimeException("Latest version not found"));
 
-                // Only allow DTA submission if status is COORDINATOR_APPROVED or DTA_SENT (agreement revision)
-                if (latestVersion.getStatus() != ProposalStatus.COORDINATOR_APPROVED && 
-                    latestVersion.getStatus() != ProposalStatus.DTA_SENT) {
-                        throw new RuntimeException("DTA can only be submitted for Approved proposals or Agreement Revision requests.");
+                // Only allow DTA submission if status is COORDINATOR_APPROVED or DTA_SENT
+                // (agreement revision)
+                if (latestVersion.getStatus() != ProposalStatus.COORDINATOR_APPROVED &&
+                                latestVersion.getStatus() != ProposalStatus.DTA_SENT) {
+                        throw new RuntimeException(
+                                        "DTA can only be submitted for Approved proposals or Agreement Revision requests.");
                 }
 
                 // 1. Save file to local storage with a sanitized name
@@ -293,6 +304,8 @@ public class PIProposalService {
                 latestVersion.setStatus(ProposalStatus.DTA_SIGNED);
                 latestVersion.setUpdatedAt(LocalDateTime.now());
                 proposalVersionsRepository.save(latestVersion);
+                notificationService.notifyCoordinator(proposalUUID, "DTA Signed",
+                                "DTA has been signed by PI for proposal " + latestVersion.getTitle());
 
                 return new DtaUploadResponse("DTA submitted and signed successfully.");
         }

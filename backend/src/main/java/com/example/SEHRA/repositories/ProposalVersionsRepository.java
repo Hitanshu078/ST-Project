@@ -19,46 +19,37 @@ public interface ProposalVersionsRepository extends JpaRepository<ProposalVersio
      * Find specific version of a proposal
      */
     @Query("""
-        SELECT pv FROM ProposalVersions pv
-        WHERE pv.proposalId = :proposalId 
-        AND pv.version = :version
-        """)
+            SELECT pv FROM ProposalVersions pv
+            WHERE pv.proposalId = :proposalId
+            AND pv.version = :version
+            """)
     Optional<ProposalVersions> findByProposalIdAndVersion(
-        @Param("proposalId") UUID proposalId, 
-        @Param("version") Integer version
-    );
+            @Param("proposalId") UUID proposalId,
+            @Param("version") Integer version);
 
     /**
      * Find all versions of a proposal, ordered by version number
-    */
+     */
     @Query("""
-        SELECT pv FROM ProposalVersions pv
-        WHERE pv.proposalId = :proposalId
-        ORDER BY pv.version ASC
-        """)
+            SELECT pv FROM ProposalVersions pv
+            WHERE pv.proposalId = :proposalId
+            ORDER BY pv.version ASC
+            """)
     List<ProposalVersions> findAllVersionsByProposalId(@Param("proposalId") UUID proposalId);
 
     /**
      * Find the latest version of a proposal
      */
-    // @Query("""
-    //     SELECT pv FROM ProposalVersions pv
-    //     WHERE pv.proposalId = :proposalId
-    //     ORDER BY pv.version DESC
-    //     """)
-    // Optional<ProposalVersions> findLatestVersionByProposalId(@Param("proposalId") UUID proposalId);
-
-    // update status of a specific version of a proposal 
+    // update status of a specific version of a proposal
     @Modifying
     @Query("""
-        UPDATE ProposalVersions pv
-        SET pv.status = :newStatus
-        WHERE pv.proposalId = :proposalId 
-        AND pv.version = :version
-        """)
+            UPDATE ProposalVersions pv
+            SET pv.status = :newStatus
+            WHERE pv.proposalId = :proposalId
+            AND pv.version = :version
+            """)
     int updateStatus(
-        @Param("proposalId") UUID proposalId,
-        @Param("version") Integer version,
-        @Param("newStatus") ProposalStatus newStatus
-    );
+            @Param("proposalId") UUID proposalId,
+            @Param("version") Integer version,
+            @Param("newStatus") ProposalStatus newStatus);
 }

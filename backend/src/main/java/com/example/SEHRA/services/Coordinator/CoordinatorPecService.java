@@ -15,7 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 
+@RequiredArgsConstructor
 @Service
 public class CoordinatorPecService {
 
@@ -23,17 +25,6 @@ public class CoordinatorPecService {
     private final ProposalPecAssignmentRepository pecAssignmentRepo;
     private final ProposalRepository proposalRepo;
     private final ProposalVersionsRepository versionRepo;
-
-    public CoordinatorPecService(
-            PecMemberRepository pecMemberRepo,
-            ProposalPecAssignmentRepository pecAssignmentRepo,
-            ProposalRepository proposalRepo,
-            ProposalVersionsRepository versionRepo) {
-        this.pecMemberRepo = pecMemberRepo;
-        this.pecAssignmentRepo = pecAssignmentRepo;
-        this.proposalRepo = proposalRepo;
-        this.versionRepo = versionRepo;
-    }
 
     @Transactional(readOnly = true)
     public List<PecMember> getAllPecMembers() {

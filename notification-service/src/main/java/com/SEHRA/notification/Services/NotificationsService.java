@@ -39,11 +39,15 @@ public class NotificationsService {
                 .collect(Collectors.toList());
     }
 
-    public void markAsRead(UUID id) {
-        notificationRepo.findById(id).ifPresent(notification -> {
+    public boolean markAsRead(UUID id, UUID userId) {
+        return notificationRepo.findById(id).map(notification -> {
+            if (!notification.getUserId().equals(userId)) {
+                return false;
+            }
             notification.setRead(true);
             notificationRepo.save(notification);
-        });
+            return true;
+        }).orElse(false);
     }
 
     private NotificationResponseDTO mapToResponseDTO(Notification notification) {

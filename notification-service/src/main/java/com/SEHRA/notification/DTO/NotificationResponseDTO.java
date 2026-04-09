@@ -1,5 +1,6 @@
 package com.SEHRA.notification.DTO;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +18,9 @@ public class NotificationResponseDTO {
     private UUID userId;
     private String title;
     private String message;
+    
+    @JsonProperty("isRead")
     private boolean isRead;
+    
     private LocalDateTime createdAt;
 }

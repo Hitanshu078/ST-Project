@@ -2,6 +2,9 @@ package com.example.SEHRA.services.Coordinator;
 
 import com.example.SEHRA.entities.*;
 import com.example.SEHRA.repositories.*;
+import com.example.SEHRA.services.notifications.NotificationService;
+
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,6 +13,7 @@ import java.util.Optional;
 import java.util.List;
 import java.util.UUID;
 
+@RequiredArgsConstructor
 @Service
 public class CoordinatorProposalService {
 
@@ -18,19 +22,7 @@ public class CoordinatorProposalService {
     private final ProposalVersionsRepository versionRepo;
     private final ProposalDtaRepository dtaRepo;
     private final ProposalReviewRepository reviewRepo;
-
-    public CoordinatorProposalService(
-            ProposalRepository proposalRepo,
-            ProposalCoordinatorAssignmentRepository assignmentRepo,
-            ProposalVersionsRepository versionRepo,
-            ProposalDtaRepository dtaRepo,
-            ProposalReviewRepository reviewRepo) {
-        this.proposalRepo = proposalRepo;
-        this.assignmentRepo = assignmentRepo;
-        this.versionRepo = versionRepo;
-        this.dtaRepo = dtaRepo;
-        this.reviewRepo = reviewRepo;
-    }
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<Proposals> getUnclaimedProposals() {
@@ -50,15 +42,16 @@ public class CoordinatorProposalService {
 
         // 2. Create assignment
         ProposalCoordinatorAssignment assignment = ProposalCoordinatorAssignment.builder()
-            .proposalId(proposalId)
-            .coordinatorId(coordinatorId)
-            .build();
-        
+                .proposalId(proposalId)
+                .coordinatorId(coordinatorId)
+                .build();
+
         assignmentRepo.save(assignment);
-        
+
         // 3. Update status
-        int rowsUpdated = versionRepo.updateStatus(proposalId, currentProposal.getCurrentVersion(), ProposalStatus.UNDER_COORDINATOR_REVIEW);
-        
+        int rowsUpdated = versionRepo.updateStatus(proposalId, currentProposal.getCurrentVersion(),
+                ProposalStatus.UNDER_COORDINATOR_REVIEW);
+
         if (rowsUpdated == 0) {
             throw new RuntimeException("Proposal version not found: " + proposalId);
         }
@@ -68,7 +61,7 @@ public class CoordinatorProposalService {
     public boolean isProposalClaimedBy(UUID proposalId, UUID coordinatorId) {
         return assignmentRepo.existsByProposalIdAndCoordinatorId(proposalId, coordinatorId);
     }
-    
+
     @Transactional(readOnly = true)
     public List<ProposalCoordinatorAssignment> getMyAssignedProposals(UUID coordinatorId) {
         return assignmentRepo.findByCoordinatorId(coordinatorId);
@@ -87,7 +80,8 @@ public class CoordinatorProposalService {
     }
 
     @Transactional
-    public void recordCoordinatorDecision(UUID proposalId, UUID coordinatorId, ReviewDecision decision, String remarks) {
+    public void recordCoordinatorDecision(UUID proposalId, UUID coordinatorId, ReviewDecision decision,
+            String remarks) {
         // 1. STRICT OWNERSHIP CHECK
         if (!isProposalClaimedBy(proposalId, coordinatorId)) {
             throw new IllegalStateException("Unauthorized: This proposal is not claimed by you.");
@@ -96,9 +90,10 @@ public class CoordinatorProposalService {
         // 2. Fetch current proposal
         Proposals proposal = proposalRepo.findById(proposalId)
                 .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
-        
+
         // 2. Fetch current version to check status
-        ProposalVersions currentVersion = versionRepo.findByProposalIdAndVersion(proposalId, proposal.getCurrentVersion())
+        ProposalVersions currentVersion = versionRepo
+                .findByProposalIdAndVersion(proposalId, proposal.getCurrentVersion())
                 .orElseThrow(() -> new RuntimeException("Version not found"));
 
         ProposalStatus currentStatus = currentVersion.getStatus();
@@ -110,15 +105,18 @@ public class CoordinatorProposalService {
         }
 
         // b. 'Approve' and 'Reject' ONLY allowed after PEC review is finished
-        if ((decision == ReviewDecision.APPROVE || decision == ReviewDecision.REJECT) && 
-             currentStatus != ProposalStatus.PEC_REVIEW_COMPLETED) {
-            throw new IllegalStateException("Final decision (Approve/Reject) is only allowed after the PEC review cycle is completed.");
+        if ((decision == ReviewDecision.APPROVE || decision == ReviewDecision.REJECT) &&
+                currentStatus != ProposalStatus.PEC_REVIEW_COMPLETED) {
+            throw new IllegalStateException(
+                    "Final decision (Approve/Reject) is only allowed after the PEC review cycle is completed.");
         }
 
-        // c. 'Request Revision' ONLY allowed BEFORE PEC assignment or if the PI resubmitted
+        // c. 'Request Revision' ONLY allowed BEFORE PEC assignment or if the PI
+        // resubmitted
         // It is BLOCKED once PEC review is finished (only Approve/Reject remain)
         if (decision == ReviewDecision.REVISION && currentStatus == ProposalStatus.PEC_REVIEW_COMPLETED) {
-            throw new IllegalStateException("Revision blocked: At this stage, you must make a final Approve/Reject decision based on PEC feedback.");
+            throw new IllegalStateException(
+                    "Revision blocked: At this stage, you must make a final Approve/Reject decision based on PEC feedback.");
         }
 
         // 4. Map decision to status
@@ -129,20 +127,21 @@ public class CoordinatorProposalService {
             case REVISION -> nextStatus = ProposalStatus.REVISION_REQUESTED;
             default -> throw new IllegalArgumentException("Unknown decision: " + decision);
         }
-        
+
         // 4. Update status for the latest version
         int rowsUpdated = versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
-        
+
         if (rowsUpdated == 0) {
             throw new RuntimeException("Failed to update proposal status for v" + proposal.getCurrentVersion());
         }
 
         // 5. Save Coordinator Remark to proposal_reviews
-        ReviewStages stage = (decision == ReviewDecision.REVISION) ? ReviewStages.REVISION_STAGE : ReviewStages.DECISION_STAGE;
-        
+        ReviewStages stage = (decision == ReviewDecision.REVISION) ? ReviewStages.REVISION_STAGE
+                : ReviewStages.DECISION_STAGE;
+
         Optional<ProposalReviews> existingReview = reviewRepo.findByProposalIdAndVersionAndReviewerIdAndReviewStage(
-            proposalId, proposal.getCurrentVersion(), coordinatorId, stage);
-            
+                proposalId, proposal.getCurrentVersion(), coordinatorId, stage);
+
         ProposalReviews review = existingReview.orElse(new ProposalReviews());
         review.setProposalId(proposalId);
         review.setVersion(proposal.getCurrentVersion());
@@ -151,12 +150,14 @@ public class CoordinatorProposalService {
         review.setDecision(decision);
         review.setReviewStage(stage);
         review.setRemarks(remarks);
-        
+
         reviewRepo.save(review);
+        notificationService.notifyPI(proposalId, "Coordinator Decision",
+                "Coordinator has made final decision on your proposal titled " + currentVersion.getTitle());
     }
 
     @Transactional
-    public String recordDtaDecision(UUID proposalId,String remarks, ReviewDecision decision, UUID coordinatorId) {
+    public String recordDtaDecision(UUID proposalId, String remarks, ReviewDecision decision, UUID coordinatorId) {
 
         // 1. Ownership check
         if (!isProposalClaimedBy(proposalId, coordinatorId)) {
@@ -166,8 +167,9 @@ public class CoordinatorProposalService {
         // 2. Fetch current version to check status
         Proposals proposal = proposalRepo.findById(proposalId)
                 .orElseThrow(() -> new RuntimeException("Proposal not found: " + proposalId));
-        
-        ProposalVersions currentVersion = versionRepo.findByProposalIdAndVersion(proposalId, proposal.getCurrentVersion())
+
+        ProposalVersions currentVersion = versionRepo
+                .findByProposalIdAndVersion(proposalId, proposal.getCurrentVersion())
                 .orElseThrow(() -> new RuntimeException("Version not found"));
 
         if (currentVersion.getStatus() != ProposalStatus.DTA_SIGNED) {
@@ -186,12 +188,15 @@ public class CoordinatorProposalService {
                 nextStatus = ProposalStatus.DTA_SENT;
                 successMessage = "Revision requested for the agreement.";
             }
-            default -> throw new IllegalArgumentException("Only APPROVE or SUBMIT AGAIN (REVISION) are allowed for DTA decisions.");
+            default -> throw new IllegalArgumentException(
+                    "Only APPROVE or SUBMIT AGAIN (REVISION) are allowed for DTA decisions.");
         }
 
         // 4. Update status
         versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
-
+        notificationService.notifyPI(proposalId, "Coordinator Decision",
+                "Coordinator has made a decision on the DTA you submitted for proposal titled "
+                        + currentVersion.getTitle());
         return successMessage;
     }
 

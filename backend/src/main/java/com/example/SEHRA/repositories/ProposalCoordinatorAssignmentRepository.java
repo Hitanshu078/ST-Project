@@ -7,6 +7,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+
 import java.util.UUID;
 
 @Repository
@@ -24,7 +26,14 @@ public interface ProposalCoordinatorAssignmentRepository extends JpaRepository<P
     
     boolean existsByProposalId(UUID proposalId);
     
+    @Query("""
+            SELECT pca FROM ProposalCoordinatorAssignment pca
+            WHERE pca.proposalId = :proposalId
+            """)
+    Optional<ProposalCoordinatorAssignment> findByProposalId(@Param("proposalId") UUID proposalId);
+    
     boolean existsByProposalIdAndCoordinatorId(UUID proposalId, UUID coordinatorId);
+
 
     // using the save() to create a new assignment
 

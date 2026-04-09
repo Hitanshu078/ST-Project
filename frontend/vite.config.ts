@@ -15,6 +15,10 @@ const config = defineConfig({
   },
   server: {
     proxy: {
+      '/api/notifications': {
+        target: 'http://localhost:8083',
+        changeOrigin: true,
+      },
       '/api': {
         target: 'http://localhost:8081',
         changeOrigin: true,
