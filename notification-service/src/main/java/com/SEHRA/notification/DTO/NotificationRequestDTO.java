@@ -13,6 +13,9 @@ import java.util.UUID;
 @AllArgsConstructor
 public class NotificationRequestDTO {
     private UUID userId;
+    private String email;
     private String title;
     private String message;
+    private boolean emailRequired;
+    private boolean inAppRequired;
 }

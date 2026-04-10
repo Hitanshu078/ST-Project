@@ -153,7 +153,7 @@ public class CoordinatorProposalService {
 
         reviewRepo.save(review);
         notificationService.notifyPI(proposalId, "Coordinator Decision",
-                "Coordinator has made final decision on your proposal titled " + currentVersion.getTitle());
+                "Coordinator has made final decision on your proposal titled " + currentVersion.getTitle(), false, true);
     }
 
     @Transactional
@@ -182,10 +182,16 @@ public class CoordinatorProposalService {
         switch (decision) {
             case APPROVE -> {
                 nextStatus = ProposalStatus.DATA_ACCESS_GRANTED;
+
+                notificationService.notifyPI(proposalId, "Coordinator Decision",
+                        "Agreement approved and access granted for the proposal titled " + currentVersion.getTitle(), true,
+                        true);
                 successMessage = "Agreement approved and access granted successfully.";
             }
             case REVISION -> {
                 nextStatus = ProposalStatus.DTA_SENT;
+                notificationService.notifyPI(proposalId, "Coordinator Decision",
+                        "Revision requested for the agreement titled " + currentVersion.getTitle(), false, true);
                 successMessage = "Revision requested for the agreement.";
             }
             default -> throw new IllegalArgumentException(
@@ -194,11 +200,9 @@ public class CoordinatorProposalService {
 
         // 4. Update status
         versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
-        notificationService.notifyPI(proposalId, "Coordinator Decision",
-                "Coordinator has made a decision on the DTA you submitted for proposal titled "
-                        + currentVersion.getTitle());
         return successMessage;
     }
+
 
     @Transactional(readOnly = true)
     public Optional<ProposalDta> getProposalDta(UUID proposalId) {

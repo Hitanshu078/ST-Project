@@ -17,21 +17,25 @@ CREATE TABLE users (
 
 CREATE TABLE pi (
     id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE coordinators (
     id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE admins (
     id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE pec_members (
     id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
     expertise_area VARCHAR(200),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -44,6 +48,7 @@ CREATE TYPE proposal_status AS ENUM (
     'COORDINATOR_APPROVED',
     'UNDER_COORDINATOR_REVIEW',
     'UNDER_PEC_REVIEW',
+    'PEC_REVIEW_COMPLETED',
     'PEC_APPROVED',
     'REJECTED',
     'DTA_SENT',
@@ -66,6 +71,11 @@ CREATE TABLE proposal_versions (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (proposal_id, version)
 );
+CREATE TYPE review_stage AS ENUM (
+    'REVISION_STAGE',
+    'DECISION_STAGE'
+);
+
 CREATE TYPE review_decision AS ENUM (
     'APPROVE',
     'REJECT',
@@ -84,12 +94,14 @@ CREATE TABLE proposal_reviews (
     reviewer_role user_role NOT NULL
         CHECK (reviewer_role IN ('COORDINATOR', 'PEC')),
 
+    review_stage review_stage NOT NULL DEFAULT 'DECISION_STAGE',
+
     decision review_decision,
     remarks TEXT,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    UNIQUE (proposal_id, version, reviewer_id),
+    UNIQUE (proposal_id, version, reviewer_id, review_stage),
 
     FOREIGN KEY (proposal_id, version)
         REFERENCES proposal_versions(proposal_id, version)
@@ -107,6 +119,23 @@ CREATE TABLE proposal_pec_assignments (
     assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     UNIQUE (proposal_id, pec_member_id)
+);
+
+CREATE TABLE proposal_dta (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    proposal_id UUID NOT NULL REFERENCES proposals(id) ON DELETE CASCADE,
+    dta_file_path TEXT NOT NULL,
+    version_number INT NOT NULL,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE proposal_coordinator_assignments (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -138,4 +167,5 @@ CREATE TABLE proposal_audit_logs (
 
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     metadata JSONB
+);
 

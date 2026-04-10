@@ -82,12 +82,13 @@ public class PecReviewService {
             notificationService.notifyCoordinator(proposalId, "PEC Review Completed",
                     "All PEC reviews for proposal title: "
                             + versionRepository.findByProposalIdAndVersion(proposalId, version).get().getTitle()
-                            + " are now complete.");
+                            + " are now complete.", true, true);
 
             notificationService.notifyPI(proposalId, "PEC Review Completed",
                     "All PEC reviews for proposal title: "
                             + versionRepository.findByProposalIdAndVersion(proposalId, version).get().getTitle()
-                            + " are now complete and sent to coordinator for final decision.");
+                            + " are now complete and sent to coordinator for final decision.", true, true);
         }
     }
 }
+

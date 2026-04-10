@@ -1,7 +1,6 @@
 package com.example.SEHRA.services.notifications;
 
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -11,9 +10,10 @@ import org.springframework.stereotype.Service;
 
 import com.example.SEHRA.clients.NotificationClient;
 import com.example.SEHRA.repositories.ProposalCoordinatorAssignmentRepository;
+import com.example.SEHRA.repositories.UserRepository;
+import com.example.SEHRA.entities.User;
 import com.example.SEHRA.repositories.CoordinatorRepository;
 import com.example.SEHRA.repositories.ProposalRepository;
-
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -25,8 +25,36 @@ public class NotificationService {
     private final ProposalCoordinatorAssignmentRepository coordinatorAssignmentRepository;
     private final CoordinatorRepository coordinatorRepository;
     private final ProposalRepository proposalRepository;
+    private final UserRepository userRepository;
 
-    public NotificationStatusDTO notifyCoordinator(UUID proposalId, String title, String message) {
+    public NotificationStatusDTO notifyUser(UUID userId, String title, String message, boolean isEmailRequired,
+            boolean isInAppRequired) {
+
+        String email = null;
+        if (isEmailRequired) {
+            email = userRepository.findById(userId)
+                    .map(User::getEmail)
+                    .orElse(null);
+
+            if (email == null) {
+                log.warn("Email requested for user {} but no email found in database.", userId);
+            }
+        }
+
+        NotificationRequestDTO notification = NotificationRequestDTO.builder()
+                .userId(userId)
+                .email(email)
+                .title(title)
+                .message(message)
+                .emailRequired(isEmailRequired)
+                .inAppRequired(isInAppRequired)
+                .build();
+
+        return notificationClient.sendNotification(notification);
+    }
+
+    public NotificationStatusDTO notifyCoordinator(UUID proposalId, String title, String message,
+            boolean isEmailRequired, boolean isInAppRequired) {
         var assignmentOpt = coordinatorAssignmentRepository.findByProposalId(proposalId);
 
         if (assignmentOpt.isEmpty()) {
@@ -46,36 +74,23 @@ public class NotificationService {
         }
 
         var coordinator = coordinatorOpt.get();
-        NotificationRequestDTO notification = NotificationRequestDTO.builder()
-                .userId(coordinator.getUserId())
-                .title(title)
-                .message(message)
-                .build();
-
-        return notificationClient.sendNotification(notification);
+        return notifyUser(coordinator.getUserId(), title, message, isEmailRequired, isInAppRequired);
     }
 
-    public NotificationStatusDTO notifyPI(UUID proposalId, String title, String message) {
-        var assignmentOpt = proposalRepository.findById(proposalId);
+    public NotificationStatusDTO notifyPI(UUID proposalId, String title, String message, boolean isEmailRequired,
+            boolean isInAppRequired) {
+        var proposalOpt = proposalRepository.findById(proposalId);
 
-        if (assignmentOpt.isEmpty()) {
+        if (proposalOpt.isEmpty()) {
             return NotificationStatusDTO.builder()
                     .success(false)
                     .message("No PI for proposal " + proposalId)
                     .build();
         }
 
-        var proposal = assignmentOpt.get();
-
-        var piId = proposal.getPiId();
-
-        NotificationRequestDTO notification = NotificationRequestDTO.builder()
-                .userId(piId)
-                .title(title)
-                .message(message)
-                .build();
-
-        return notificationClient.sendNotification(notification);
+        var proposal = proposalOpt.get();
+        return notifyUser(proposal.getPiId(), title, message, isEmailRequired, isInAppRequired);
     }
 
 }
+

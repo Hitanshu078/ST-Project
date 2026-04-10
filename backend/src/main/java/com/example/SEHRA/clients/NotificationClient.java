@@ -29,13 +29,11 @@ public class NotificationClient {
             org.springframework.http.HttpEntity<NotificationRequestDTO> entity = new org.springframework.http.HttpEntity<>(request, headers);
 
             restTemplate.postForEntity(notificationServiceUrl, entity, Void.class);
-            log.info("Successfully sent notification to: {}", notificationServiceUrl);
             return NotificationStatusDTO.builder()
                     .success(true)
                     .message("Notification sent successfully")
                     .build();
         } catch (Exception e) {
-            log.error("Failed to send notification to {}. Error: {}", notificationServiceUrl, e.getMessage());
             return NotificationStatusDTO.builder()
                     .success(false)
                     .message("External service error: " + e.getMessage())

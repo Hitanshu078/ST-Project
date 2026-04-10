@@ -13,8 +13,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import lombok.RequiredArgsConstructor;
 
-
+@RequiredArgsConstructor
 @Service
 public class AdminUserManagementService {
 
@@ -23,19 +24,7 @@ public class AdminUserManagementService {
     private final CoordinatorRepository coordinatorRepository;
     private final PecMemberRepository pecMemberRepository;
     private final ProposalReviewRepository reviewRepository;
-
-    public AdminUserManagementService(
-            UserRepository userRepository,
-            PIRepository piRepository,
-            CoordinatorRepository coordinatorRepository,
-            PecMemberRepository pecMemberRepository,
-            ProposalReviewRepository reviewRepository) {
-        this.userRepository = userRepository;
-        this.piRepository = piRepository;
-        this.coordinatorRepository = coordinatorRepository;
-        this.pecMemberRepository = pecMemberRepository;
-        this.reviewRepository = reviewRepository;
-    }
+    private final com.example.SEHRA.services.notifications.NotificationService notificationService;
 
     // -------------------------------------------------------------------------
     // User overview
@@ -268,6 +257,10 @@ public class AdminUserManagementService {
         }
 
         userRepository.updateAccessEnabled(targetUserId, accessEnabled);
+
+        String status = accessEnabled ? "ENABLED" : "DISABLED";
+        notificationService.notifyUser(targetUserId, "Account Access Status Updated",
+                "Your account access on SEHRA platform has been " + status + " by the admin.", true, false);
     }
 
     /**
@@ -283,6 +276,8 @@ public class AdminUserManagementService {
         }
 
         userRepository.updateAccessEnabled(targetUserId, false);
+        notificationService.notifyUser(targetUserId, "Account Access Revoked",
+                "Your account access as a PI on SEHRA platform has been revoked by the admin.", true, false);
     }
 
     /**
@@ -299,6 +294,8 @@ public class AdminUserManagementService {
         }
 
         userRepository.updateAccessEnabled(targetUserId, false);
+        notificationService.notifyUser(targetUserId, "Account Access Revoked",
+                "Your account access as a Coordinator on SEHRA platform has been revoked by the admin.", true, false);
     }
 
     /**
@@ -314,7 +311,10 @@ public class AdminUserManagementService {
         }
 
         userRepository.updateAccessEnabled(targetUserId, false);
+        notificationService.notifyUser(targetUserId, "Account Access Revoked",
+                "Your account access as a PEC Member on SEHRA platform has been revoked by the admin.", true, false);
     }
+
 
     private ReviewDecision parseReviewDecision(Object rawDecision) {
         if (rawDecision == null) {

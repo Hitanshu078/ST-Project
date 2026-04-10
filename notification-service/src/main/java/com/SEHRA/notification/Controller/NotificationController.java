@@ -2,7 +2,11 @@ package com.SEHRA.notification.Controller;
 
 import com.SEHRA.notification.DTO.NotificationRequestDTO;
 import com.SEHRA.notification.DTO.NotificationResponseDTO;
+
+import com.SEHRA.notification.Services.EmailService;
+import com.SEHRA.notification.Services.InAppNotificationService;
 import com.SEHRA.notification.Services.NotificationsService;
+
 import com.SEHRA.notification.constants.apiEndPoints.NotificationEndpoint;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,38 +22,32 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class NotificationController {
 
-    private final NotificationsService notificationService;
+    private final InAppNotificationService inAppNotificationService;
 
-    // 1. Create a notification (Internal API for Backend)
+    private final NotificationsService notificationsService;
+
     @PostMapping
-    public ResponseEntity<NotificationResponseDTO> createNotification(@RequestBody NotificationRequestDTO request) {
+    public ResponseEntity<String> createNotification(@RequestBody NotificationRequestDTO request) {
         return ResponseEntity.ok(
-                notificationService.createNotification(request.getUserId(), request.getTitle(), request.getMessage()));
+                notificationsService.notifyUser(request));
 
     }
 
-    // 2. Get notifications for a user (For Frontend)
     @GetMapping(NotificationEndpoint.GET_USER_NOTIFICATIONS)
     public ResponseEntity<List<NotificationResponseDTO>> getUserNotifications(@PathVariable UUID userId) {
-        // SECURITY: Verify the authenticated user matches the requested userId
         UUID authenticatedUserId = getAuthenticatedUserId();
-        
-        System.out.println("DEBUG: Fetching notifications for requested userId: " + userId);
-        System.out.println("DEBUG: Authenticated principal userId: " + authenticatedUserId);
 
         if (!authenticatedUserId.equals(userId)) {
-            System.out.println("DEBUG: Identity MISMATCH! Access denied (403).");
             return ResponseEntity.status(403).build(); // Forbidden
         }
 
-        return ResponseEntity.ok(notificationService.getUserNotifications(userId));
+        return ResponseEntity.ok(inAppNotificationService.getUserNotifications(userId));
     }
 
-    // 3. Mark notification as read (For Frontend)
     @PatchMapping(NotificationEndpoint.MARK_AS_READ)
     public ResponseEntity<Void> markAsRead(@PathVariable UUID id) {
         UUID authenticatedUserId = getAuthenticatedUserId();
-        boolean success = notificationService.markAsRead(id, authenticatedUserId);
+        boolean success = inAppNotificationService.markAsRead(id, authenticatedUserId);
 
         if (!success) {
             return ResponseEntity.status(403).build();

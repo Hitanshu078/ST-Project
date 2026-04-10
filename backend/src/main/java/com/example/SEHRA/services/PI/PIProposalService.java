@@ -232,7 +232,7 @@ public class PIProposalService {
                 } else if (currentVersion.getStatus() == ProposalStatus.REVISION_REQUESTED) {
                         nextStatus = ProposalStatus.UNDER_COORDINATOR_REVIEW;
                         notificationService.notifyCoordinator(proposalUUID, "Proposal Resubmitted",
-                                        "Proposal has been resubmitted by PI for" + title);
+                                        "Proposal has been resubmitted by PI for" + title, false, true);
                 } else {
                         // Fallback for unexpected states
                         throw new RuntimeException("Cannot resubmit at this stage.");
@@ -305,7 +305,7 @@ public class PIProposalService {
                 latestVersion.setUpdatedAt(LocalDateTime.now());
                 proposalVersionsRepository.save(latestVersion);
                 notificationService.notifyCoordinator(proposalUUID, "DTA Signed",
-                                "DTA has been signed by PI for proposal " + latestVersion.getTitle());
+                                "DTA has been signed by PI for proposal " + latestVersion.getTitle(), false, true);
 
                 return new DtaUploadResponse("DTA submitted and signed successfully.");
         }
