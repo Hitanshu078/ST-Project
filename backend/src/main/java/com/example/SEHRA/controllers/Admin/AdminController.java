@@ -1,6 +1,7 @@
 package com.example.SEHRA.controllers.Admin;
 
 import com.example.SEHRA.constants.ApiEndpoints.AdminEndpoints;
+import com.example.SEHRA.dto.Admin.getAuditLogs.AuditLogDTO;
 import com.example.SEHRA.dto.Admin.getAllCoordinators.CoordinatorSummaryDTO;
 import com.example.SEHRA.dto.Admin.getAllPecMembers.PecMemberSummaryDTO;
 import com.example.SEHRA.dto.Admin.getAllPIs.PISummaryDTO;
@@ -8,6 +9,7 @@ import com.example.SEHRA.dto.Admin.getAllUsers.UserSummaryDTO;
 import com.example.SEHRA.dto.Admin.getCoordinatorReviewStats.CoordinatorReviewStatsDTO;
 import com.example.SEHRA.dto.Admin.getPecReviewStats.PecReviewStatsDTO;
 import com.example.SEHRA.dto.Admin.setUserAccess.SetUserAccessRequestDTO;
+import com.example.SEHRA.services.Admin.AdminAuditService;
 import com.example.SEHRA.services.Admin.AdminUserManagementService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +24,12 @@ import java.util.UUID;
 public class AdminController {
 
     private final AdminUserManagementService userManagementService;
+    private final AdminAuditService auditService;
 
-    public AdminController(AdminUserManagementService userManagementService) {
+    public AdminController(AdminUserManagementService userManagementService,
+                           AdminAuditService auditService) {
         this.userManagementService = userManagementService;
+        this.auditService = auditService;
     }
 
     // -------------------------------------------------------------------------
@@ -166,5 +171,34 @@ public class AdminController {
 
         userManagementService.revokePecMember(request.getUserId());
         return ResponseEntity.ok("PEC member account access revoked successfully");
+    }
+
+    // -------------------------------------------------------------------------
+    // Audit logs
+    // -------------------------------------------------------------------------
+
+    /**
+     * GET /api/admin/getProposalAuditLogs?proposalId={uuid}
+     * Returns the full audit trail for a single proposal (timestamp ASC).
+     */
+    @GetMapping(AdminEndpoints.GET_PROPOSAL_AUDIT_LOGS)
+    public ResponseEntity<List<AuditLogDTO>> getProposalAuditLogs(
+            @RequestParam UUID proposalId,
+            @AuthenticationPrincipal UUID currentAdminId) {
+
+        List<AuditLogDTO> logs = auditService.getAuditLogsForProposal(proposalId);
+        return ResponseEntity.ok(logs);
+    }
+
+    /**
+     * GET /api/admin/getAllAuditLogs
+     * Returns all audit log entries across all proposals (timestamp DESC).
+     */
+    @GetMapping(AdminEndpoints.GET_ALL_AUDIT_LOGS)
+    public ResponseEntity<List<AuditLogDTO>> getAllAuditLogs(
+            @AuthenticationPrincipal UUID currentAdminId) {
+
+        List<AuditLogDTO> logs = auditService.getAllAuditLogs();
+        return ResponseEntity.ok(logs);
     }
 }

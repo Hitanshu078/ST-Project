@@ -11,6 +11,7 @@ import com.example.SEHRA.repositories.ProposalRepository;
 import com.example.SEHRA.repositories.ProposalPecAssignmentRepository;
 import com.example.SEHRA.repositories.ProposalVersionsRepository;
 import com.example.SEHRA.services.notifications.NotificationService;
+import com.example.SEHRA.services.AuditService;
 import com.example.SEHRA.entities.ProposalStatus;
 
 import org.springframework.stereotype.Service;
@@ -30,6 +31,12 @@ public class PecReviewService {
     private final ProposalPecAssignmentRepository pecAssignmentRepository;
     private final ProposalVersionsRepository versionRepository;
     private final NotificationService notificationService;
+    private final AuditService auditService;
+
+    private String escJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
 
     @Transactional
     public void submitReview(UUID proposalId,
@@ -68,6 +75,10 @@ public class PecReviewService {
 
         // 4. Save review
         reviewRepository.saveAndFlush(review);
+
+        auditService.log(proposalId, "PEC_REVIEW_SUBMITTED", reviewerId, UserRole.PEC,
+                String.format("{\"decision\": \"%s\", \"remarks\": \"%s\", \"version\": %d}",
+                        decision.name(), escJson(remarks), version));
 
         // 5. Check if all PEC members have submitted their reviews
         long totalAssignments = pecAssignmentRepository.countByProposalId(proposalId);

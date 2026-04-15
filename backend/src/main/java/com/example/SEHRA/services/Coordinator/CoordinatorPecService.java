@@ -5,10 +5,13 @@ import com.example.SEHRA.entities.ProposalPecAssignment;
 import com.example.SEHRA.entities.ProposalStatus;
 import com.example.SEHRA.entities.ProposalVersions;
 import com.example.SEHRA.entities.Proposals;
+import com.example.SEHRA.entities.UserRole;
 import com.example.SEHRA.repositories.PecMemberRepository;
+import com.example.SEHRA.repositories.ProposalCoordinatorAssignmentRepository;
 import com.example.SEHRA.repositories.ProposalPecAssignmentRepository;
 import com.example.SEHRA.repositories.ProposalRepository;
 import com.example.SEHRA.repositories.ProposalVersionsRepository;
+import com.example.SEHRA.services.AuditService;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +28,8 @@ public class CoordinatorPecService {
     private final ProposalPecAssignmentRepository pecAssignmentRepo;
     private final ProposalRepository proposalRepo;
     private final ProposalVersionsRepository versionRepo;
+    private final ProposalCoordinatorAssignmentRepository coordinatorAssignmentRepo;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<PecMember> getAllPecMembers() {
@@ -74,10 +79,16 @@ public class CoordinatorPecService {
         // 5. Update status if at least one succeeded
         if (successCount > 0) {
             int rowsUpdated = versionRepo.updateStatus(proposalId, currentVersion, ProposalStatus.UNDER_PEC_REVIEW);
-            
+
             if (rowsUpdated == 0) {
                 throw new RuntimeException("Failed to update proposal status");
             }
+
+            UUID coordinatorId = coordinatorAssignmentRepo.findByProposalId(proposalId)
+                    .map(a -> a.getCoordinatorId())
+                    .orElse(null);
+            auditService.log(proposalId, "PEC_MEMBERS_ASSIGNED", coordinatorId, UserRole.COORDINATOR,
+                    String.format("{\"count\": %d, \"version\": %d}", successCount, currentVersion));
         } else {
             throw new IllegalArgumentException("Failed to assign any PEC members. They may already be assigned!");
         }

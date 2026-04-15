@@ -3,6 +3,7 @@ package com.example.SEHRA.services.Coordinator;
 import com.example.SEHRA.entities.*;
 import com.example.SEHRA.repositories.*;
 import com.example.SEHRA.services.notifications.NotificationService;
+import com.example.SEHRA.services.AuditService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +24,7 @@ public class CoordinatorProposalService {
     private final ProposalDtaRepository dtaRepo;
     private final ProposalReviewRepository reviewRepo;
     private final NotificationService notificationService;
+    private final AuditService auditService;
 
     @Transactional(readOnly = true)
     public List<Proposals> getUnclaimedProposals() {
@@ -55,6 +57,9 @@ public class CoordinatorProposalService {
         if (rowsUpdated == 0) {
             throw new RuntimeException("Proposal version not found: " + proposalId);
         }
+
+        auditService.log(proposalId, "COORDINATOR_ASSIGNED", coordinatorId, UserRole.COORDINATOR,
+                String.format("{\"version\": %d}", currentProposal.getCurrentVersion()));
     }
 
     @Transactional(readOnly = true)
@@ -154,6 +159,10 @@ public class CoordinatorProposalService {
         reviewRepo.save(review);
         notificationService.notifyPI(proposalId, "Coordinator Decision",
                 "Coordinator has made final decision on your proposal titled " + currentVersion.getTitle(), false, true);
+
+        auditService.log(proposalId, "COORDINATOR_DECISION", coordinatorId, UserRole.COORDINATOR,
+                String.format("{\"decision\": \"%s\", \"remarks\": \"%s\", \"version\": %d}",
+                        decision.name(), escJson(remarks), proposal.getCurrentVersion()));
     }
 
     @Transactional
@@ -182,7 +191,6 @@ public class CoordinatorProposalService {
         switch (decision) {
             case APPROVE -> {
                 nextStatus = ProposalStatus.DATA_ACCESS_GRANTED;
-
                 notificationService.notifyPI(proposalId, "Coordinator Decision",
                         "Agreement approved and access granted for the proposal titled " + currentVersion.getTitle(), true,
                         true);
@@ -200,6 +208,12 @@ public class CoordinatorProposalService {
 
         // 4. Update status
         versionRepo.updateStatus(proposalId, proposal.getCurrentVersion(), nextStatus);
+
+        String auditAction = (nextStatus == ProposalStatus.DATA_ACCESS_GRANTED) ? "DATA_ACCESS_GRANTED" : "DTA_SENT";
+        auditService.log(proposalId, auditAction, coordinatorId, UserRole.COORDINATOR,
+                String.format("{\"version\": %d, \"remarks\": \"%s\"}",
+                        proposal.getCurrentVersion(), escJson(remarks)));
+
         return successMessage;
     }
 
@@ -207,5 +221,10 @@ public class CoordinatorProposalService {
     @Transactional(readOnly = true)
     public Optional<ProposalDta> getProposalDta(UUID proposalId) {
         return dtaRepo.findFirstByProposalIdOrderByUploadedAtDesc(proposalId);
+    }
+
+    private String escJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 }

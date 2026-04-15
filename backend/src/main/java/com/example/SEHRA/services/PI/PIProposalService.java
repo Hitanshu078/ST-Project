@@ -13,6 +13,7 @@ import com.example.SEHRA.dto.PI.dtaUpload.DtaUploadRequest;
 import com.example.SEHRA.dto.PI.dtaUpload.DtaUploadResponse;
 import com.example.SEHRA.entities.ProposalDta;
 import com.example.SEHRA.services.notifications.NotificationService;
+import com.example.SEHRA.services.AuditService;
 
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
@@ -43,6 +44,9 @@ public class PIProposalService {
 
         @Autowired
         private NotificationService notificationService;
+
+        @Autowired
+        private AuditService auditService;
 
         private final String uploadDir = "uploads/dta/";
 
@@ -80,6 +84,10 @@ public class PIProposalService {
                                 .build();
 
                 proposalVersionsRepository.save(version);
+
+                auditService.log(proposal.getId(), "PROPOSAL_SUBMITTED", userUUID, UserRole.PI,
+                                String.format("{\"version\": 1, \"title\": \"%s\", \"abstractText\": \"%s\"}",
+                                                escJson(title), escJson(abstractText)));
         }
 
         /**
@@ -253,6 +261,12 @@ public class PIProposalService {
                 // 2️⃣ Update proposal current version
                 proposal.setCurrentVersion(newVersionNumber);
                 proposalRepository.save(proposal);
+
+                PI pi = piRepository.findById(proposal.getPiId())
+                                .orElseThrow(() -> new RuntimeException("PI not found"));
+                auditService.log(proposalUUID, "PROPOSAL_RESUBMITTED", pi.getUserId(), UserRole.PI,
+                                String.format("{\"version\": %d, \"title\": \"%s\", \"abstractText\": \"%s\"}",
+                                                newVersionNumber, escJson(title), escJson(abstractText)));
         }
 
         /**
@@ -307,6 +321,16 @@ public class PIProposalService {
                 notificationService.notifyCoordinator(proposalUUID, "DTA Signed",
                                 "DTA has been signed by PI for proposal " + latestVersion.getTitle(), false, true);
 
+                PI pi = piRepository.findById(proposal.getPiId())
+                                .orElseThrow(() -> new RuntimeException("PI not found"));
+                auditService.log(proposalUUID, "DTA_SIGNED", pi.getUserId(), UserRole.PI,
+                                String.format("{\"version\": %d}", latestVersion.getVersion()));
+
                 return new DtaUploadResponse("DTA submitted and signed successfully.");
+        }
+
+        private String escJson(String value) {
+                if (value == null) return "";
+                return value.replace("\\", "\\\\").replace("\"", "\\\"");
         }
 }

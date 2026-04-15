@@ -21,4 +21,8 @@ public class AdminEndpoints {
     public static final String REVOKE_PI = "/revokePI";
     public static final String REVOKE_COORDINATOR = "/revokeCoordinator";
     public static final String REVOKE_PEC_MEMBER = "/revokePecMember";
+
+    // Audit logs
+    public static final String GET_PROPOSAL_AUDIT_LOGS = "/getProposalAuditLogs";
+    public static final String GET_ALL_AUDIT_LOGS = "/getAllAuditLogs";
 }
