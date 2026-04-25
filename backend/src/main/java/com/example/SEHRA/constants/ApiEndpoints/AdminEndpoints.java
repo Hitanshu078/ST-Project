@@ -25,4 +25,8 @@ public class AdminEndpoints {
     // Audit logs
     public static final String GET_PROPOSAL_AUDIT_LOGS = "/getProposalAuditLogs";
     public static final String GET_ALL_AUDIT_LOGS = "/getAllAuditLogs";
+
+    // Proposal overview
+    public static final String GET_ALL_PROPOSALS = "/getAllProposals";
+    public static final String GET_PROPOSAL_DETAILS = "/getProposalDetails";
 }

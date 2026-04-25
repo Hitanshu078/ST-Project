@@ -45,4 +45,10 @@ public interface ProposalRepository extends JpaRepository<Proposals, UUID> {
     """)
     List<Proposals> findByPiId(@Param("piId") UUID piId);
 
+    @Query("""
+        SELECT p FROM Proposals p
+        ORDER BY p.createdAt DESC
+        """)
+    List<Proposals> findAllOrderByCreatedAtDesc();
+
 }

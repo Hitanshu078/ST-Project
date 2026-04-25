@@ -6,10 +6,13 @@ import com.example.SEHRA.dto.Admin.getAllCoordinators.CoordinatorSummaryDTO;
 import com.example.SEHRA.dto.Admin.getAllPecMembers.PecMemberSummaryDTO;
 import com.example.SEHRA.dto.Admin.getAllPIs.PISummaryDTO;
 import com.example.SEHRA.dto.Admin.getAllUsers.UserSummaryDTO;
+import com.example.SEHRA.dto.Admin.getAllProposals.ProposalSummaryDTO;
 import com.example.SEHRA.dto.Admin.getCoordinatorReviewStats.CoordinatorReviewStatsDTO;
 import com.example.SEHRA.dto.Admin.getPecReviewStats.PecReviewStatsDTO;
+import com.example.SEHRA.dto.Admin.getProposalDetails.ProposalDetailsAdminDTO;
 import com.example.SEHRA.dto.Admin.setUserAccess.SetUserAccessRequestDTO;
 import com.example.SEHRA.services.Admin.AdminAuditService;
+import com.example.SEHRA.services.Admin.AdminProposalService;
 import com.example.SEHRA.services.Admin.AdminUserManagementService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -25,11 +28,14 @@ public class AdminController {
 
     private final AdminUserManagementService userManagementService;
     private final AdminAuditService auditService;
+    private final AdminProposalService proposalService;
 
     public AdminController(AdminUserManagementService userManagementService,
-                           AdminAuditService auditService) {
+                           AdminAuditService auditService,
+                           AdminProposalService proposalService) {
         this.userManagementService = userManagementService;
         this.auditService = auditService;
+        this.proposalService = proposalService;
     }
 
     // -------------------------------------------------------------------------
@@ -200,5 +206,34 @@ public class AdminController {
 
         List<AuditLogDTO> logs = auditService.getAllAuditLogs();
         return ResponseEntity.ok(logs);
+    }
+
+    // -------------------------------------------------------------------------
+    // Proposal overview
+    // -------------------------------------------------------------------------
+
+    /**
+     * GET /api/admin/getAllProposals
+     * Returns a summary of all proposals (title, status, PI, coordinator).
+     */
+    @GetMapping(AdminEndpoints.GET_ALL_PROPOSALS)
+    public ResponseEntity<List<ProposalSummaryDTO>> getAllProposals(
+            @AuthenticationPrincipal UUID currentAdminId) {
+
+        List<ProposalSummaryDTO> proposals = proposalService.getAllProposals();
+        return ResponseEntity.ok(proposals);
+    }
+
+    /**
+     * GET /api/admin/getProposalDetails?proposalId={uuid}
+     * Returns the full details for a single proposal: all versions, all reviews.
+     */
+    @GetMapping(AdminEndpoints.GET_PROPOSAL_DETAILS)
+    public ResponseEntity<ProposalDetailsAdminDTO> getProposalDetails(
+            @RequestParam UUID proposalId,
+            @AuthenticationPrincipal UUID currentAdminId) {
+
+        ProposalDetailsAdminDTO details = proposalService.getProposalDetails(proposalId);
+        return ResponseEntity.ok(details);
     }
 }
