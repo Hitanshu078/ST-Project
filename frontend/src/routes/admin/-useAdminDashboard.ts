@@ -8,13 +8,17 @@ import type { PISummaryDTO } from '@/lib/api/types/Admin/getAllPIs/PISummaryDTO'
 import type { PecMemberSummaryDTO } from '@/lib/api/types/Admin/getAllPecMembers/PecMemberSummaryDTO'
 import type { PecReviewStatsDTO } from '@/lib/api/types/Admin/getPecReviewStats/PecReviewStatsDTO'
 import type { UserSummaryDTO } from '@/lib/api/types/Admin/getAllUsers/UserSummaryDTO'
+import type { ProposalSummaryDTO } from '@/lib/api/types/Admin/getAllProposals/ProposalSummaryDTO'
+import type { ProposalDetailsAdminDTO } from '@/lib/api/types/Admin/getProposalDetails/ProposalDetailsAdminDTO'
 import {
   getAllCoordinators,
   getAllPIs,
   getAllPecMembers,
+  getAllProposals,
   getAllUsers,
   getCoordinatorReviewStats,
   getPecReviewStats,
+  getProposalDetails,
   revokeCoordinator,
   revokePI,
   revokePecMember,
@@ -50,6 +54,14 @@ export function useAdminDashboard() {
     Array<CoordinatorReviewStatsDTO>
   >([])
 
+  const [proposals, setProposals] = useState<Array<ProposalSummaryDTO>>([])
+  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(
+    null,
+  )
+  const [proposalDetails, setProposalDetails] =
+    useState<ProposalDetailsAdminDTO | null>(null)
+  const [loadingProposalDetails, setLoadingProposalDetails] = useState(false)
+
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
 
@@ -75,6 +87,7 @@ export function useAdminDashboard() {
         pecMembersResult,
         pecStatsResult,
         coordinatorStatsResult,
+        proposalsResult,
       ] = await Promise.allSettled([
         getAllUsers(),
         getAllPIs(),
@@ -82,6 +95,7 @@ export function useAdminDashboard() {
         getAllPecMembers(),
         getPecReviewStats(),
         getCoordinatorReviewStats(),
+        getAllProposals(),
       ])
 
       const errors: Array<string> = []
@@ -130,6 +144,13 @@ export function useAdminDashboard() {
         errors.push(
           `coordinator stats (${getErrorMessage(coordinatorStatsResult.reason)})`,
         )
+      }
+
+      if (proposalsResult.status === 'fulfilled') {
+        setProposals(proposalsResult.value)
+      } else {
+        setProposals([])
+        errors.push(`proposals (${getErrorMessage(proposalsResult.reason)})`)
       }
 
       if (errors.length > 0) {
@@ -250,6 +271,33 @@ export function useAdminDashboard() {
     [fetchDashboardData],
   )
 
+  const handleSelectProposal = useCallback(
+    async (proposalId: string | null) => {
+      if (proposalId === null || proposalId === selectedProposalId) {
+        setSelectedProposalId(null)
+        setProposalDetails(null)
+        return
+      }
+
+      setSelectedProposalId(proposalId)
+      setProposalDetails(null)
+      setLoadingProposalDetails(true)
+
+      try {
+        const details = await getProposalDetails(proposalId)
+        setProposalDetails(details)
+      } catch (error: unknown) {
+        toast.error(
+          `Failed to load proposal details: ${getErrorMessage(error)}`,
+        )
+        setSelectedProposalId(null)
+      } finally {
+        setLoadingProposalDetails(false)
+      }
+    },
+    [selectedProposalId],
+  )
+
   return {
     loading,
     refreshing,
@@ -260,6 +308,10 @@ export function useAdminDashboard() {
     pecUsers,
     pecReviewStats,
     coordinatorReviewStats,
+    proposals,
+    selectedProposalId,
+    proposalDetails,
+    loadingProposalDetails,
     togglingAccessByUserId,
     revokingPiByUserId,
     revokingCoordinatorByUserId,
@@ -269,5 +321,6 @@ export function useAdminDashboard() {
     handleRevokePi,
     handleRevokeCoordinator,
     handleRevokePecMember,
+    handleSelectProposal,
   }
 }

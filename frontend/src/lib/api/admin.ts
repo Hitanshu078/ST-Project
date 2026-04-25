@@ -14,6 +14,8 @@ import type { RevokeCoordinatorRequestDTO } from './types/Admin/revokeCoordinato
 import type { RevokeCoordinatorResponseDTO } from './types/Admin/revokeCoordinator/RevokeCoordinatorResponseDTO'
 import type { RevokePecMemberRequestDTO } from './types/Admin/revokePecMember/RevokePecMemberRequestDTO'
 import type { RevokePecMemberResponseDTO } from './types/Admin/revokePecMember/RevokePecMemberResponseDTO'
+import type { ProposalSummaryDTO } from './types/Admin/getAllProposals/ProposalSummaryDTO'
+import type { ProposalDetailsAdminDTO } from './types/Admin/getProposalDetails/ProposalDetailsAdminDTO'
 
 export const getAllUsers = () => {
   return apiClient<Array<UserSummaryDTO>>('/admin/getAllUsers', {
@@ -84,4 +86,17 @@ export const revokePecMember = async (data: RevokePecMemberRequestDTO) => {
     body: JSON.stringify(data),
   })
   return { message } satisfies RevokePecMemberResponseDTO
+}
+
+export const getAllProposals = () => {
+  return apiClient<Array<ProposalSummaryDTO>>('/admin/getAllProposals', {
+    method: 'GET',
+  })
+}
+
+export const getProposalDetails = (proposalId: string) => {
+  return apiClient<ProposalDetailsAdminDTO>(
+    `/admin/getProposalDetails?proposalId=${proposalId}`,
+    { method: 'GET' },
+  )
 }

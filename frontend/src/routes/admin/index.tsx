@@ -39,6 +39,10 @@ function AdminPage() {
     pecUsers,
     pecReviewStats,
     coordinatorReviewStats,
+    proposals,
+    selectedProposalId,
+    proposalDetails,
+    loadingProposalDetails,
     togglingAccessByUserId,
     revokingPiByUserId,
     revokingCoordinatorByUserId,
@@ -48,6 +52,7 @@ function AdminPage() {
     handleRevokePi,
     handleRevokeCoordinator,
     handleRevokePecMember,
+    handleSelectProposal,
   } = useAdminDashboard()
 
   const normalizedSearchQuery = searchQuery.trim().toLowerCase()
@@ -108,6 +113,21 @@ function AdminPage() {
       ),
     )
   }, [pecUsers, normalizedSearchQuery])
+
+  const filteredProposals = useMemo(() => {
+    if (!normalizedSearchQuery) return proposals
+
+    return proposals.filter((p) =>
+      matchesSearch(
+        normalizedSearchQuery,
+        p.title,
+        p.status,
+        p.piName,
+        p.coordinatorName ?? undefined,
+        p.proposalId,
+      ),
+    )
+  }, [proposals, normalizedSearchQuery])
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8">
@@ -234,6 +254,9 @@ function AdminPage() {
                     PEC Members ({filteredPecUsers.length})
                   </TabsTrigger>
                   <TabsTrigger value="review-stats">Review Stats</TabsTrigger>
+                  <TabsTrigger value="proposals">
+                    Proposals ({filteredProposals.length})
+                  </TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="all-users" className="pt-4">
@@ -612,6 +635,195 @@ function AdminPage() {
                     )}
                   </section>
                 </TabsContent>
+                <TabsContent value="proposals" className="pt-4">
+                  {filteredProposals.length === 0 ? (
+                    <p className="py-6 text-center text-sm text-muted-foreground">
+                      {normalizedSearchQuery
+                        ? 'No proposals match your search.'
+                        : 'No proposals found.'}
+                    </p>
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredProposals.map((proposal) => {
+                        const isSelected =
+                          selectedProposalId === proposal.proposalId
+
+                        return (
+                          <div key={proposal.proposalId} className="space-y-0">
+                            <div className="flex flex-col gap-3 rounded-lg border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted/20 hover:shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                              <div className="space-y-1">
+                                <p className="font-medium">{proposal.title}</p>
+                                <p className="text-sm text-muted-foreground">
+                                  PI: {proposal.piName}
+                                  {proposal.coordinatorName
+                                    ? ` · Coordinator: ${proposal.coordinatorName}`
+                                    : ' · Unassigned'}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <Badge
+                                    variant={getStatusVariant(proposal.status)}
+                                  >
+                                    {formatStatus(proposal.status)}
+                                  </Badge>
+                                  <Badge variant="secondary">
+                                    v{proposal.currentVersion}
+                                  </Badge>
+                                  <p className="text-xs text-muted-foreground">
+                                    Submitted {formatDate(proposal.submittedAt)}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  void handleSelectProposal(
+                                    isSelected ? null : proposal.proposalId,
+                                  )
+                                }}
+                              >
+                                {isSelected ? 'Hide Details' : 'View Details'}
+                              </Button>
+                            </div>
+
+                            {isSelected && (
+                              <div className="rounded-b-lg border border-t-0 bg-muted/10 p-4">
+                                {loadingProposalDetails ? (
+                                  <div className="space-y-3">
+                                    <Skeleton className="h-4 w-48" />
+                                    <Skeleton className="h-4 w-64" />
+                                    <Skeleton className="h-20 w-full" />
+                                  </div>
+                                ) : proposalDetails ? (
+                                  <div className="space-y-5">
+                                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                                      <span>
+                                        <span className="text-muted-foreground">
+                                          PI:{' '}
+                                        </span>
+                                        {proposalDetails.piName} (
+                                        {proposalDetails.piEmail})
+                                      </span>
+                                      <span>
+                                        <span className="text-muted-foreground">
+                                          Coordinator:{' '}
+                                        </span>
+                                        {proposalDetails.coordinatorName ??
+                                          'Unassigned'}
+                                      </span>
+                                    </div>
+
+                                    <section className="space-y-2">
+                                      <h4 className="text-sm font-semibold">
+                                        Version History
+                                      </h4>
+                                      {proposalDetails.versions.length ===
+                                      0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                          No versions found.
+                                        </p>
+                                      ) : (
+                                        <div className="space-y-2">
+                                          {proposalDetails.versions.map(
+                                            (v) => (
+                                              <div
+                                                key={v.version}
+                                                className="rounded-md border bg-background p-3"
+                                              >
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                  <div className="space-y-0.5">
+                                                    <p className="text-sm font-medium">
+                                                      v{v.version} — {v.title}
+                                                    </p>
+                                                    {v.abstractText && (
+                                                      <p className="line-clamp-2 text-xs text-muted-foreground">
+                                                        {v.abstractText}
+                                                      </p>
+                                                    )}
+                                                  </div>
+                                                  <div className="flex items-center gap-2">
+                                                    <Badge
+                                                      variant={getStatusVariant(
+                                                        v.status,
+                                                      )}
+                                                    >
+                                                      {formatStatus(v.status)}
+                                                    </Badge>
+                                                    <p className="text-xs text-muted-foreground">
+                                                      {formatDate(v.updatedAt)}
+                                                    </p>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            ),
+                                          )}
+                                        </div>
+                                      )}
+                                    </section>
+
+                                    <section className="space-y-2">
+                                      <h4 className="text-sm font-semibold">
+                                        Reviews
+                                      </h4>
+                                      {proposalDetails.reviews.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                          No reviews yet.
+                                        </p>
+                                      ) : (
+                                        <div className="space-y-2">
+                                          {proposalDetails.reviews.map(
+                                            (r, idx) => (
+                                              <div
+                                                key={idx}
+                                                className="rounded-md border bg-background p-3"
+                                              >
+                                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                                  <div className="space-y-1">
+                                                    <p className="text-sm font-medium">
+                                                      {r.reviewerName}
+                                                    </p>
+                                                    {r.remarks && (
+                                                      <p className="text-xs text-muted-foreground">
+                                                        {r.remarks}
+                                                      </p>
+                                                    )}
+                                                  </div>
+                                                  <div className="flex flex-wrap items-center gap-2">
+                                                    <Badge variant="secondary">
+                                                      {r.reviewerRole}
+                                                    </Badge>
+                                                    {r.decision && (
+                                                      <Badge
+                                                        variant={getDecisionVariant(
+                                                          r.decision,
+                                                        )}
+                                                      >
+                                                        {r.decision}
+                                                      </Badge>
+                                                    )}
+                                                    <p className="text-xs text-muted-foreground">
+                                                      v{r.version} ·{' '}
+                                                      {formatDate(r.createdAt)}
+                                                    </p>
+                                                  </div>
+                                                </div>
+                                              </div>
+                                            ),
+                                          )}
+                                        </div>
+                                      )}
+                                    </section>
+                                  </div>
+                                ) : null}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </TabsContent>
               </Tabs>
             </CardContent>
           </Card>
@@ -658,4 +870,51 @@ function formatDate(isoDate: string) {
 
 function matchesSearch(query: string, ...values: Array<string | undefined>) {
   return values.some((value) => value?.toLowerCase().includes(query))
+}
+
+type BadgeVariant =
+  | 'default'
+  | 'secondary'
+  | 'destructive'
+  | 'outline'
+  | 'success'
+  | 'warning'
+  | 'info'
+  | 'purple'
+
+function getStatusVariant(status: string): BadgeVariant {
+  switch (status) {
+    case 'COORDINATOR_APPROVED':
+    case 'DATA_ACCESS_GRANTED':
+      return 'success'
+    case 'REJECTED':
+      return 'destructive'
+    case 'REVISION_REQUESTED':
+    case 'PEC_REVIEW_COMPLETED':
+      return 'warning'
+    case 'UNDER_COORDINATOR_REVIEW':
+    case 'UNDER_PEC_REVIEW':
+    case 'DTA_SENT':
+    case 'DTA_SIGNED':
+      return 'info'
+    default:
+      return 'secondary'
+  }
+}
+
+function getDecisionVariant(decision: string): BadgeVariant {
+  switch (decision) {
+    case 'APPROVE':
+      return 'success'
+    case 'REJECT':
+      return 'destructive'
+    case 'REVISION':
+      return 'warning'
+    default:
+      return 'secondary'
+  }
+}
+
+function formatStatus(status: string) {
+  return status.replace(/_/g, ' ')
 }
