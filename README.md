@@ -41,16 +41,86 @@ docker compose up -d --build      # first build takes a few minutes (Maven + npm
 | http://localhost:8025 | Mailpit inbox (all e-mails the app sends) |
 | localhost:15432 | PostgreSQL (`sehra` / `sehra`, db `sehra`) |
 
-The first admin has to be created in the database (there's deliberately no UI for it; see
-BUG-01). The test suite does this itself. To do it by hand:
+Then load the demo accounts (once the containers are up, about 30 s after the command above):
 
 ```bash
-docker compose exec db psql -U sehra -d sehra -c "with u as (insert into users(email,password_hash,role,access_enabled) values ('admin@sehra.test', crypt('AdminPass#123', gen_salt('bf',12)), 'ADMIN', true) returning id) insert into admins(id,user_id,name) select id,id,'Admin' from u;"
+# bash / macOS / Linux
+docker compose exec -T db psql -U sehra -d sehra < docker/seed-demo.sql
+```
+
+```powershell
+# Windows PowerShell
+Get-Content docker/seed-demo.sql | docker compose exec -T db psql -U sehra -d sehra
 ```
 
 Stop with `docker compose down` (add `-v` to also drop the generated keys).
 
-## 3. Run the tests
+## 3. Using the app
+
+SEHRA handles **requests for access to sensitive research data**. A researcher (PI) submits a
+proposal. A coordinator triages it and sends it to expert reviewers (PEC). After approval, the PI
+signs a Data Transfer Agreement (DTA), and the coordinator then grants access to the data.
+
+### Demo accounts
+
+`docker/seed-demo.sql` creates these accounts. **The password for all of them is `Demo#1234`.**
+
+| Role | E-mail | Name | Lands on |
+|---|---|---|---|
+| Admin | `admin@sehra.demo` | Asha Admin | `/admin` |
+| PI (researcher) | `pi@sehra.demo` | Dr Priya Iyer | `/pi` |
+| PI (researcher) | `pi2@sehra.demo` | Dr Rahul Menon | `/pi` |
+| Coordinator | `coordinator@sehra.demo` | Kavya Coordinator | `/coordinator` |
+| PEC member | `pec1@sehra.demo` | Dr Neel Sharma (Neurology) | `/pec` |
+| PEC member | `pec2@sehra.demo` | Dr Anita Rao (Biostatistics) | `/pec` |
+| PI, **not yet approved** | `pending@sehra.demo` | Dr Pending Person | "Account Access Restricted" page |
+
+It also creates two submitted proposals (one from each PI), so the coordinator's
+**Unclaimed** queue isn't empty. The script can safely be run again. Running the test suite
+**wipes the database**, so run the seed again afterwards.
+
+### What each role can do
+
+| Role | Main actions |
+|---|---|
+| **Admin** | Enable/disable accounts (every new signup starts disabled), view all users (by role), all proposals and coordinator/PEC review statistics. The audit log is only available via the API (`/api/admin/getAllAuditLogs`) |
+| **PI** | Submit a proposal, edit it until it is claimed, follow its status, see coordinator feedback and version history, resubmit after a revision request, sign the DTA |
+| **Coordinator** | Claim proposals, request a revision, assign PEC members, approve/reject after the PEC review, check the signed DTA and grant data access |
+| **PEC member** | Review the proposals assigned to them and Accept/Reject with comments |
+
+### A full walkthrough (about 5 minutes)
+
+Use a separate browser profile or a private window for each role, so several people can
+be logged in at the same time.
+
+1. **PI**: log in as `pi@sehra.demo` → **New Proposal** → fill in the title and description → **Submit Proposal**.
+   It appears on the PI dashboard as *Submitted*.
+2. **Coordinator**: log in as `coordinator@sehra.demo` → **Unclaimed** tab → **Claim Proposal**.
+3. *(optional)* Coordinator → **Needs Review** → open the proposal → write a remark →
+   **Request Revision**. PI → open the proposal → read the feedback → **Edit Proposal** →
+   **Save & Resubmit New Version** (a new version appears under *Version History*).
+4. **Coordinator** → **Needs Review** → open the proposal → tick one or more PEC members →
+   **Save Assignments**.
+5. **PEC**: log in as `pec1@sehra.demo` → open the proposal → add a comment → **Accept**
+   (or **Reject**). Once every assigned member has reviewed it, it moves on.
+6. **Coordinator** → **In PEC Review** → open it → **Approve** (or **Reject**). Approve/Reject
+   only become possible after the PEC review is complete.
+7. **PI** → **Sign DTA** on the proposal → download the template → upload any PDF as the
+   "signed" copy → **Confirm & Submit**.
+8. **Coordinator** → **Agreement Phase** → **View Signed DTA** → **Grant Access**. The proposal
+   ends as *Data Access Granted* and the PI gets an e-mail.
+
+Along the way:
+* The **bell icon** in the header shows in-app notifications. E-mails (account approval, PEC
+  review completed, access granted, …) go to **Mailpit**: open http://localhost:8025.
+* **New accounts:** anyone can sign up at `/signup` (a PEC member also needs an expertise
+  area). The account stays on the *Account Access Restricted* page until the admin opens the
+  **Admin Dashboard**, searches for it and clicks **Enable Access**. Try it with
+  `pending@sehra.demo`.
+* The signup form also offers an *Admin* role, and an admin signup is active straight away.
+  That's a known security bug (BUG-01), not a feature: use the seeded admin instead.
+
+## 4. Run the tests
 
 ```bash
 cd e2e
@@ -85,7 +155,7 @@ e2e/
         └── session-tampering.spec.ts
 ```
 
-## 4. Changes made to the application for testing
+## 5. Changes made to the application for testing
 
 The application source is unchanged except for:
 
