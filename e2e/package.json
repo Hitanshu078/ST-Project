@@ -1,0 +1,19 @@
+{
+  "name": "sehra-e2e",
+  "private": true,
+  "description": "Playwright end-to-end, bypass and negative tests for SEHRA",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=api --project=chromium",
+    "test:api": "playwright test --project=api",
+    "report": "playwright show-report reports/html",
+    "summary": "node scripts/summarize.mjs reports/results.json"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "pg": "^8.13.1",
+    "typescript": "^5.7.2"
+  }
+}

@@ -2,3 +2,9 @@
 .vscode
 reset_db.sql
 UserRole_Capabilites
+
+# test suite
+e2e/node_modules/
+e2e/test-results/
+e2e/reports/html/
+e2e/playwright-report/

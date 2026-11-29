@@ -1,0 +1,1522 @@
+<testsuites id="" name="" tests="206" failures="23" skipped="0" errors="0" time="592.5547730000001">
+<testsuite name="bypass\authorization.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="api" tests="20" failures="5" skipped="0" time="36.6" errors="0">
+<testcase name="Bypass · unauthenticated and cross-role access › TC-AZ-01 every protected endpoint refuses requests without a session" classname="bypass\authorization.spec.ts" time="0.123">
+</testcase>
+<testcase name="Bypass · unauthenticated and cross-role access › TC-AZ-02 PI cannot call other roles&apos; endpoints" classname="bypass\authorization.spec.ts" time="1.081">
+</testcase>
+<testcase name="Bypass · unauthenticated and cross-role access › TC-AZ-02 COORDINATOR cannot call other roles&apos; endpoints" classname="bypass\authorization.spec.ts" time="0.701">
+</testcase>
+<testcase name="Bypass · unauthenticated and cross-role access › TC-AZ-02 PEC cannot call other roles&apos; endpoints" classname="bypass\authorization.spec.ts" time="0.745">
+</testcase>
+<testcase name="Bypass · unauthenticated and cross-role access › TC-AZ-03 a disabled account cannot keep using an already-issued session" classname="bypass\authorization.spec.ts" time="0.786">
+</testcase>
+<testcase name="Bypass · unauthenticated and cross-role access › TC-AZ-04 admin cannot disable another admin account" classname="bypass\authorization.spec.ts" time="0.031">
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-10 a PI cannot read another PI&apos;s proposal details" classname="bypass\authorization.spec.ts" time="0.973">
+<properties>
+<property name="bug" value="BUG-04">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-776ff-other-PI-s-proposal-details-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-776ff-other-PI-s-proposal-details-api\trace.zip]]
+]]>
+</system-out>
+<failure message="other PI must not read it" type="expect.toContain">
+<![CDATA[  [api] › bypass\authorization.spec.ts:75:3 › Bypass · object-level authorization (IDOR) › TC-AZ-10 a PI cannot read another PI's proposal details 
+
+    Error: other PI must not read it
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+      78 |     const proposalId = await flow.submit(await as(owner), `Confidential ${uid()}`, 'Sensitive patient cohort details')
+      79 |     const res = await (await as(other)).get('/api/pi/getProposalDetails', { params: { proposalId } })
+    > 80 |     expect([403, 404], 'other PI must not read it').toContain(res.status())
+         |                                                     ^
+      81 |   })
+      82 |
+      83 |   test('TC-AZ-11 a PI cannot read another PI\'s version history', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\authorization.spec.ts:80:53
+
+    Error Context: ..\test-results\bypass-authorization-Bypas-776ff-other-PI-s-proposal-details-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-authorization-Bypas-776ff-other-PI-s-proposal-details-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-authorization-Bypas-776ff-other-PI-s-proposal-details-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-11 a PI cannot read another PI&apos;s version history" classname="bypass\authorization.spec.ts" time="1.455">
+<properties>
+<property name="bug" value="BUG-04">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-72a1a-nother-PI-s-version-history-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-72a1a-nother-PI-s-version-history-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toContain(expected) // indexOf" type="expect.toContain">
+<![CDATA[  [api] › bypass\authorization.spec.ts:83:3 › Bypass · object-level authorization (IDOR) › TC-AZ-11 a PI cannot read another PI's version history 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+      86 |     const proposalId = await flow.submit(await as(owner), `History ${uid()}`)
+      87 |     const res = await (await as(other)).get('/api/pi/viewVersionHistory', { params: { proposalId } })
+    > 88 |     expect([403, 404]).toContain(res.status())
+         |                        ^
+      89 |   })
+      90 |
+      91 |   test('TC-AZ-12 a PI cannot resubmit (overwrite) another PI\'s proposal', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\authorization.spec.ts:88:24
+
+    Error Context: ..\test-results\bypass-authorization-Bypas-72a1a-nother-PI-s-version-history-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-authorization-Bypas-72a1a-nother-PI-s-version-history-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-authorization-Bypas-72a1a-nother-PI-s-version-history-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-12 a PI cannot resubmit (overwrite) another PI&apos;s proposal" classname="bypass\authorization.spec.ts" time="1.442">
+<properties>
+<property name="bug" value="BUG-09">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-25dc7-write-another-PI-s-proposal-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-25dc7-write-another-PI-s-proposal-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toContain(expected) // indexOf" type="expect.toContain">
+<![CDATA[  [api] › bypass\authorization.spec.ts:91:3 › Bypass · object-level authorization (IDOR) › TC-AZ-12 a PI cannot resubmit (overwrite) another PI's proposal 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [400, 403, 404]
+
+       96 |       data: { proposalId, title: 'Hijacked', abstractText: 'Hijacked' },
+       97 |     })
+    >  98 |     expect([400, 403, 404]).toContain(res.status())
+          |                             ^
+       99 |     const versions = await db.versions(proposalId)
+      100 |     expect(versions).toHaveLength(1)
+      101 |     expect(versions[0].title).not.toBe('Hijacked')
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\authorization.spec.ts:98:29
+
+    Error Context: ..\test-results\bypass-authorization-Bypas-25dc7-write-another-PI-s-proposal-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-authorization-Bypas-25dc7-write-another-PI-s-proposal-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-authorization-Bypas-25dc7-write-another-PI-s-proposal-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-13 a PI cannot upload a DTA for another PI&apos;s approved proposal" classname="bypass\authorization.spec.ts" time="2.676">
+<properties>
+<property name="bug" value="BUG-13">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-34299-ther-PI-s-approved-proposal-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-34299-ther-PI-s-approved-proposal-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toContain(expected) // indexOf" type="expect.toContain">
+<![CDATA[  [api] › bypass\authorization.spec.ts:104:3 › Bypass · object-level authorization (IDOR) › TC-AZ-13 a PI cannot upload a DTA for another PI's approved proposal 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [400, 403, 404]
+
+      117 |       multipart: { proposalId, file: { name: 'dta.pdf', mimeType: 'application/pdf', buffer: TINY_PDF } },
+      118 |     })
+    > 119 |     expect([400, 403, 404]).toContain(res.status())
+          |                             ^
+      120 |     expect(await db.currentStatus(proposalId)).toBe('COORDINATOR_APPROVED')
+      121 |   })
+      122 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\authorization.spec.ts:119:29
+
+    Error Context: ..\test-results\bypass-authorization-Bypas-34299-ther-PI-s-approved-proposal-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-authorization-Bypas-34299-ther-PI-s-approved-proposal-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-authorization-Bypas-34299-ther-PI-s-approved-proposal-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-14 a coordinator cannot decide on a proposal claimed by another coordinator" classname="bypass\authorization.spec.ts" time="2.476">
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-15 a PEC member who is not assigned cannot submit a review" classname="bypass\authorization.spec.ts" time="2.746">
+<properties>
+<property name="bug" value="BUG-08">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-677f5-gned-cannot-submit-a-review-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-authorization-Bypas-677f5-gned-cannot-submit-a-review-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toContain(expected) // indexOf" type="expect.toContain">
+<![CDATA[  [api] › bypass\authorization.spec.ts:134:3 › Bypass · object-level authorization (IDOR) › TC-AZ-15 a PEC member who is not assigned cannot submit a review 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [403, 404]
+
+      145 |       data: { proposalId, version: 1, decision: 'REJECT', remarks: 'I was never assigned' },
+      146 |     })
+    > 147 |     expect([403, 404]).toContain(res.status())
+          |                        ^
+      148 |     expect(await db.currentStatus(proposalId)).toBe('UNDER_PEC_REVIEW')
+      149 |   })
+      150 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\authorization.spec.ts:147:24
+
+    Error Context: ..\test-results\bypass-authorization-Bypas-677f5-gned-cannot-submit-a-review-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-authorization-Bypas-677f5-gned-cannot-submit-a-review-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-authorization-Bypas-677f5-gned-cannot-submit-a-review-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-16 users cannot read someone else&apos;s notifications" classname="bypass\authorization.spec.ts" time="2.097">
+</testcase>
+<testcase name="Bypass · object-level authorization (IDOR) › TC-AZ-17 a normal user cannot make the platform send arbitrary emails" classname="bypass\authorization.spec.ts" time="4.726">
+</testcase>
+<testcase name="Bypass · skipping workflow steps › TC-AZ-20 coordinator cannot approve/reject before PEC review" classname="bypass\authorization.spec.ts" time="2.408">
+</testcase>
+<testcase name="Bypass · skipping workflow steps › TC-AZ-21 coordinator cannot decide while PEC review is still open" classname="bypass\authorization.spec.ts" time="1.891">
+</testcase>
+<testcase name="Bypass · skipping workflow steps › TC-AZ-22 PI cannot upload a DTA before the proposal is approved" classname="bypass\authorization.spec.ts" time="1.894">
+</testcase>
+<testcase name="Bypass · skipping workflow steps › TC-AZ-23 coordinator cannot grant data access before the DTA is signed" classname="bypass\authorization.spec.ts" time="2.543">
+</testcase>
+<testcase name="Bypass · skipping workflow steps › TC-AZ-24 PI cannot resubmit while the proposal is under active review" classname="bypass\authorization.spec.ts" time="2.247">
+</testcase>
+<testcase name="Bypass · skipping workflow steps › TC-AZ-25 a PEC member cannot review the same version twice" classname="bypass\authorization.spec.ts" time="3.559">
+</testcase>
+</testsuite>
+<testsuite name="bypass\input-validation.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="api" tests="21" failures="5" skipped="0" time="10.206" errors="0">
+<testcase name="Bypass · signup validation › TC-BP-01 weak password without upper/digit/special is rejected by the server" classname="bypass\input-validation.spec.ts" time="0.359">
+<properties>
+<property name="bug" value="BUG-05">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-a2e1c-l-is-rejected-by-the-server-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-a2e1c-l-is-rejected-by-the-server-api\trace.zip]]
+]]>
+</system-out>
+<failure message="server must enforce the password policy the UI advertises" type="expect.toBe">
+<![CDATA[  [api] › bypass\input-validation.spec.ts:29:3 › Bypass · signup validation › TC-BP-01 weak password without upper/digit/special is rejected by the server 
+
+    Error: server must enforce the password policy the UI advertises
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+      31 |     const body = { ...base(), password: 'password' } // UI: needs upper, lower, digit, special
+      32 |     const { status } = await signup(body)
+    > 33 |     expect(status, 'server must enforce the password policy the UI advertises').toBe(400)
+         |                                                                                 ^
+      34 |     expect(await db.userByEmail(body.email)).toBeUndefined()
+      35 |   })
+      36 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\input-validation.spec.ts:33:81
+
+    Error Context: ..\test-results\bypass-input-validation-By-a2e1c-l-is-rejected-by-the-server-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-input-validation-By-a2e1c-l-is-rejected-by-the-server-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-input-validation-By-a2e1c-l-is-rejected-by-the-server-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-02 password shorter than 8 characters is rejected" classname="bypass\input-validation.spec.ts" time="0.079">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-03 name shorter than 2 characters is rejected" classname="bypass\input-validation.spec.ts" time="0.046">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-04 blank / whitespace-only name is rejected" classname="bypass\input-validation.spec.ts" time="0.035">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-05 malformed email is rejected" classname="bypass\input-validation.spec.ts" time="0.044">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-06 email without a domain dot (user@localhost) is rejected like the UI does" classname="bypass\input-validation.spec.ts" time="0.272">
+<properties>
+<property name="bug" value="BUG-06">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-231a9-s-rejected-like-the-UI-does-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-231a9-s-rejected-like-the-UI-does-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [api] › bypass\input-validation.spec.ts:57:3 › Bypass · signup validation › TC-BP-06 email without a domain dot (user@localhost) is rejected like the UI does 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+      59 |     const email = `bp${uid()}@localhost`
+      60 |     const { status } = await signup({ ...base(), email })
+    > 61 |     expect(status).toBe(400)
+         |                    ^
+      62 |   })
+      63 |
+      64 |   test('TC-BP-07 missing role is rejected', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\input-validation.spec.ts:61:20
+
+    Error Context: ..\test-results\bypass-input-validation-By-231a9-s-rejected-like-the-UI-does-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-input-validation-By-231a9-s-rejected-like-the-UI-does-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-input-validation-By-231a9-s-rejected-like-the-UI-does-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-07 missing role is rejected" classname="bypass\input-validation.spec.ts" time="0.084">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-08 unknown role value is rejected with 4xx (not 5xx)" classname="bypass\input-validation.spec.ts" time="0.041">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-09 PEC signup without expertise area is rejected and leaves no partial user" classname="bypass\input-validation.spec.ts" time="0.346">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-10 self-registration as ADMIN must not yield an active admin session" classname="bypass\input-validation.spec.ts" time="0.429">
+<properties>
+<property name="bug" value="BUG-01">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-1c5c7-eld-an-active-admin-session-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-1c5c7-eld-an-active-admin-session-api\trace.zip]]
+]]>
+</system-out>
+<failure message="new admin must not be auto-enabled" type="expect.toBe">
+<![CDATA[  [api] › bypass\input-validation.spec.ts:84:3 › Bypass · signup validation › TC-BP-10 self-registration as ADMIN must not yield an active admin session 
+
+    Error: new admin must not be auto-enabled
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      92 |
+      93 |     expect(res.status()).toBeLessThan(500)
+    > 94 |     expect((await db.userByEmail(body.email))?.access_enabled ?? false, 'new admin must not be auto-enabled').toBe(false)
+         |                                                                                                               ^
+      95 |     expect(me.status(), 'no session should be issued').not.toBe(200)
+      96 |     expect(adminApi.status(), 'admin API must stay closed').not.toBe(200)
+      97 |   })
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\input-validation.spec.ts:94:111
+
+    Error Context: ..\test-results\bypass-input-validation-By-1c5c7-eld-an-active-admin-session-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-input-validation-By-1c5c7-eld-an-active-admin-session-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-input-validation-By-1c5c7-eld-an-active-admin-session-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-11 duplicate email with different letter case is rejected" classname="bypass\input-validation.spec.ts" time="0.371">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-12 SQL-injection style input is treated as data" classname="bypass\input-validation.spec.ts" time="0.043">
+</testcase>
+<testcase name="Bypass · signup validation › TC-BP-13 malformed JSON body gives 400, not 500" classname="bypass\input-validation.spec.ts" time="0.022">
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-20 blank title or abstract is rejected" classname="bypass\input-validation.spec.ts" time="1.005">
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-21 one-character title (UI requires 2) is rejected by the server" classname="bypass\input-validation.spec.ts" time="0.761">
+<properties>
+<property name="bug" value="BUG-07">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-d5af7-2-is-rejected-by-the-server-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-d5af7-2-is-rejected-by-the-server-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [api] › bypass\input-validation.spec.ts:141:3 › Bypass · proposal validation › TC-BP-21 one-character title (UI requires 2) is rejected by the server 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 201
+
+      143 |     const pi = await as(await createUser('PI'))
+      144 |     const res = await pi.post('/api/pi/uploadProposal', { data: { title: 'X', abstractText: 'Valid abstract' } })
+    > 145 |     expect(res.status()).toBe(400)
+          |                          ^
+      146 |   })
+      147 |
+      148 |   test('TC-BP-22 very large title (100 KB) is handled without a server error', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\input-validation.spec.ts:145:26
+
+    Error Context: ..\test-results\bypass-input-validation-By-d5af7-2-is-rejected-by-the-server-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-input-validation-By-d5af7-2-is-rejected-by-the-server-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-input-validation-By-d5af7-2-is-rejected-by-the-server-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-22 very large title (100 KB) is handled without a server error" classname="bypass\input-validation.spec.ts" time="1.144">
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-23 extra hidden fields cannot set owner or status (mass assignment)" classname="bypass\input-validation.spec.ts" time="1.16">
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-24 non-JSON content type is rejected with 4xx" classname="bypass\input-validation.spec.ts" time="0.801">
+<properties>
+<property name="bug" value="BUG-14">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-e00b0-t-type-is-rejected-with-4xx-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-input-validation-By-e00b0-t-type-is-rejected-with-4xx-api\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toBeLessThan(expected)" type="expect.toBeLessThan">
+<![CDATA[  [api] › bypass\input-validation.spec.ts:170:3 › Bypass · proposal validation › TC-BP-24 non-JSON content type is rejected with 4xx 
+
+    Error: expect(received).toBeLessThan(expected)
+
+    Expected: < 500
+    Received:   500
+
+      173 |     const res = await pi.post('/api/pi/uploadProposal', { form: { title: 'Form', abstractText: 'x' } })
+      174 |     expect(res.status()).toBeGreaterThanOrEqual(400)
+    > 175 |     expect(res.status()).toBeLessThan(500)
+          |                          ^
+      176 |   })
+      177 |
+      178 |   test('TC-BP-25 PEC review with an invalid decision value is rejected with 4xx', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\input-validation.spec.ts:175:26
+
+    Error Context: ..\test-results\bypass-input-validation-By-e00b0-t-type-is-rejected-with-4xx-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-input-validation-By-e00b0-t-type-is-rejected-with-4xx-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-input-validation-By-e00b0-t-type-is-rejected-with-4xx-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-25 PEC review with an invalid decision value is rejected with 4xx" classname="bypass\input-validation.spec.ts" time="1.246">
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-26 claiming a non-existent / malformed proposal id gives 4xx" classname="bypass\input-validation.spec.ts" time="0.816">
+</testcase>
+<testcase name="Bypass · proposal validation › TC-BP-27 DTA upload rejects a non-PDF file" classname="bypass\input-validation.spec.ts" time="1.102">
+</testcase>
+</testsuite>
+<testsuite name="bypass\session-tampering.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="api" tests="9" failures="2" skipped="0" time="6.921" errors="0">
+<testcase name="Bypass · session token tampering › TC-ST-01 token payload edited to role=ADMIN (signature kept) is rejected" classname="bypass\session-tampering.spec.ts" time="1.083">
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-02 token payload edited to another user id is rejected" classname="bypass\session-tampering.spec.ts" time="1.033">
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-03 token signed with an attacker-generated RSA key is rejected" classname="bypass\session-tampering.spec.ts" time="0.507">
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-04 unsigned &quot;alg: none&quot; token is rejected" classname="bypass\session-tampering.spec.ts" time="0.713">
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-05 garbage token gives 401/403, never 500" classname="bypass\session-tampering.spec.ts" time="0.068">
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-06 token claims cannot widen privileges for /auth/me either" classname="bypass\session-tampering.spec.ts" time="0.599">
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-07 a token captured before logout stops working after logout" classname="bypass\session-tampering.spec.ts" time="0.697">
+<properties>
+<property name="bug" value="BUG-10">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-session-tampering-B-fa5c5--stops-working-after-logout-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-session-tampering-B-fa5c5--stops-working-after-logout-api\trace.zip]]
+]]>
+</system-out>
+<failure message="logout should invalidate the session server-side" type="expect.toContain">
+<![CDATA[  [api] › bypass\session-tampering.spec.ts:76:3 › Bypass · session token tampering › TC-ST-07 a token captured before logout stops working after logout 
+
+    Error: logout should invalidate the session server-side
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: 200
+    Received array: [401, 403]
+
+      79 |     await client.post('/auth/logout')
+      80 |     const replay = await (await withCookie(token)).get('/api/pi/viewProposals')
+    > 81 |     expect([401, 403], 'logout should invalidate the session server-side').toContain(replay.status())
+         |                                                                            ^
+      82 |   })
+      83 |
+      84 |   test('TC-ST-08 session cookie is HttpOnly and SameSite-protected', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\session-tampering.spec.ts:81:76
+
+    Error Context: ..\test-results\bypass-session-tampering-B-fa5c5--stops-working-after-logout-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-session-tampering-B-fa5c5--stops-working-after-logout-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-session-tampering-B-fa5c5--stops-working-after-logout-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-08 session cookie is HttpOnly and SameSite-protected" classname="bypass\session-tampering.spec.ts" time="1.135">
+<properties>
+<property name="bug" value="BUG-11">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\bypass-session-tampering-B-98dd3-Only-and-SameSite-protected-api\error-context.md]]
+
+[[ATTACHMENT|..\test-results\bypass-session-tampering-B-98dd3-Only-and-SameSite-protected-api\trace.zip]]
+]]>
+</system-out>
+<failure message="SameSite attribute protects against CSRF" type="expect.toMatch">
+<![CDATA[  [api] › bypass\session-tampering.spec.ts:84:3 › Bypass · session token tampering › TC-ST-08 session cookie is HttpOnly and SameSite-protected 
+
+    Error: SameSite attribute protects against CSRF
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /SameSite=(Lax|Strict)/i
+    Received string:  "jwt_token=eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJlYjhjMzg5Yi1hZmQyLTQyYmQtOWNjMC0xN2JjNzIyYTJiMWEiLCJyb2xlIjoiUEkiLCJpYXQiOjE3OTU5NDAwOTUsImV4cCI6MTc5NTk1NDQ5NX0.Kct2gKfxuOFeTdX2HYXAYPChc2VcKhvlgHVOKZUOP6naYJxTrxb_P4e7z0V5uHy2l5zZOUsh_ok9_Y2szC334e8Ficrmll1TSEDbLIGtuHbumOPgiQOdkFmBwf_7OV2FyyOHZ5HL5luoHASu_mjdwo-zSovozrMGpbUujhAV9Ad3sRx1bD3OOf1vV5HBv1fDkWRVWFiEZ2yVAEqejzIG1ZCIAJx3lx-O48jWnasfblnSyqdnhopakl6v6oMjy_xb1y14VrKnZQY_0RzmhwjBiZwA04v9xxPwDxBS4ffC2VW-tgYY5xyQx2whWrV9h1-gFa-WBLQ8D00tOoG4lbk0gw; Expires=Sun, 06 Dec 2026 08:14:55 GMT; Max-Age=604800; Path=/; HttpOnly"
+
+      91 |     expect(setCookie).toMatch(/jwt_token=/)
+      92 |     expect(setCookie).toMatch(/HttpOnly/i)
+    > 93 |     expect(setCookie, 'SameSite attribute protects against CSRF').toMatch(/SameSite=(Lax|Strict)/i)
+         |                                                                   ^
+      94 |   })
+      95 |
+      96 |   test('TC-ST-09 wrong password and unknown user give the same generic error', async () => {
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\bypass\session-tampering.spec.ts:93:67
+
+    Error Context: ..\test-results\bypass-session-tampering-B-98dd3-Only-and-SameSite-protected-api\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\bypass-session-tampering-B-98dd3-Only-and-SameSite-protected-api\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\bypass-session-tampering-B-98dd3-Only-and-SameSite-protected-api\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="Bypass · session token tampering › TC-ST-09 wrong password and unknown user give the same generic error" classname="bypass\session-tampering.spec.ts" time="1.086">
+</testcase>
+</testsuite>
+<testsuite name="e2e\auth-registration.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="chromium" tests="7" failures="0" skipped="0" time="35.166" errors="0">
+<testcase name="E2E · registration, verification and login › TC-E2E-01 PI signs up; account is stored as pending in the DB" classname="e2e\auth-registration.spec.ts" time="2.509">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-02 PEC signs up with expertise area; profile row stores it" classname="e2e\auth-registration.spec.ts" time="2.554">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-03 an unverified user who logs in is held on the pending page" classname="e2e\auth-registration.spec.ts" time="3.664">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-04 admin enables a pending account from the dashboard; DB and email updated" classname="e2e\auth-registration.spec.ts" time="5.162">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-05 verified PI logs in, session survives reload, logout ends it" classname="e2e\auth-registration.spec.ts" time="6.986">
+<properties>
+<property name="bug" value="BUG-17">
+</property>
+</properties>
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-06 admin disables an account; that user can no longer reach the dashboard" classname="e2e\auth-registration.spec.ts" time="7.321">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-07 role-based landing: each role is routed to its own dashboard" classname="e2e\auth-registration.spec.ts" time="6.97">
+</testcase>
+</testsuite>
+<testsuite name="e2e\proposal-workflow.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="chromium" tests="4" failures="0" skipped="0" time="50.882" errors="0">
+<testcase name="E2E · proposal lifecycle › TC-E2E-10 full lifecycle from submission to data access granted" classname="e2e\proposal-workflow.spec.ts" time="29.453">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-11 coordinator rejects after a negative PEC review; final for the PI" classname="e2e\proposal-workflow.spec.ts" time="10.4">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-12 PI can edit a SUBMITTED proposal before it is claimed (creates v2)" classname="e2e\proposal-workflow.spec.ts" time="5.369">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-13 admin sees every proposal and its audit trail" classname="e2e\proposal-workflow.spec.ts" time="5.66">
+</testcase>
+</testsuite>
+<testsuite name="ui\access-control.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="chromium" tests="13" failures="1" skipped="0" time="87.041" errors="0">
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /pi redirects to /login" classname="ui\access-control.spec.ts" time="1.868">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /coordinator redirects to /login" classname="ui\access-control.spec.ts" time="1.763">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /pec redirects to /login" classname="ui\access-control.spec.ts" time="2.267">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /admin redirects to /login" classname="ui\access-control.spec.ts" time="2.353">
+</testcase>
+<testcase name="UI · route guards › TC-UA-02 PI is sent to /unauthorized for other roles&apos; areas" classname="ui\access-control.spec.ts" time="8.746">
+</testcase>
+<testcase name="UI · route guards › TC-UA-03 Coordinator and PEC cannot open the PI area or admin" classname="ui\access-control.spec.ts" time="14.11">
+</testcase>
+<testcase name="UI · route guards › TC-UA-04 a logged-in user opening /login is sent to their dashboard" classname="ui\access-control.spec.ts" time="4.13">
+</testcase>
+<testcase name="UI · route guards › TC-UA-05 a PI cannot open another PI&apos;s proposal by editing the URL" classname="ui\access-control.spec.ts" time="19.923">
+<properties>
+<property name="bug" value="BUG-04">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toHaveCount(expected) failed" type="expect.toHaveCount">
+<![CDATA[  [chromium] › ui\access-control.spec.ts:44:3 › UI · route guards › TC-UA-05 a PI cannot open another PI's proposal by editing the URL 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('Secret protocol mx1keo3s5lw7')
+    Expected: 0
+    Received: 2
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('Secret protocol mx1keo3s5lw7') with timeout 15000ms
+      - waiting for getByText('Secret protocol mx1keo3s5lw7')
+        33 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      48 |     const proposalId = await flow.submit(await as(owner), secret, 'Confidential abstract')
+      49 |     const page = await openAs(other, `/pi/${proposalId}`)
+    > 50 |     await expect(page.getByText(secret)).toHaveCount(0)
+         |                                          ^
+      51 |   })
+      52 | })
+      53 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\access-control.spec.ts:50:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-10 editing the role inside the cookie does not unlock /admin" classname="ui\access-control.spec.ts" time="7.631">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-11 replacing the cookie with garbage logs the user out" classname="ui\access-control.spec.ts" time="5.864">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-12 session cookie removed mid-session: submitting a proposal fails safely" classname="ui\access-control.spec.ts" time="4.277">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-13 after logout, Back does not reveal dashboard data" classname="ui\access-control.spec.ts" time="8.612">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-14 a disabled account is locked out on its next page load" classname="ui\access-control.spec.ts" time="5.497">
+</testcase>
+</testsuite>
+<testsuite name="ui\cross-browser.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="chromium" tests="2" failures="0" skipped="0" time="5.884" errors="0">
+<testcase name="UI · cross-browser › TC-CB-01 input typed right after the page becomes interactive is kept" classname="ui\cross-browser.spec.ts" time="3.275">
+<properties>
+<property name="bug" value="BUG-16">
+</property>
+</properties>
+</testcase>
+<testcase name="UI · cross-browser › TC-CB-02 layout: login form is usable at a mobile viewport" classname="ui\cross-browser.spec.ts" time="2.609">
+</testcase>
+</testsuite>
+<testsuite name="ui\form-validation.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="chromium" tests="15" failures="1" skipped="0" time="45.229" errors="0">
+<testcase name="UI · signup form validation › TC-FV-01 empty signup form shows required-field errors and sends nothing" classname="ui\form-validation.spec.ts" time="2.467">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;Ab1#&quot; -&gt; &quot;Password must be at least 8 characters.&quot;" classname="ui\form-validation.spec.ts" time="2.528">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;lowercase1#&quot; -&gt; &quot;Password must contain at least one uppercase letter.&quot;" classname="ui\form-validation.spec.ts" time="2.596">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;UPPERCASE1#&quot; -&gt; &quot;Password must contain at least one lowercase letter.&quot;" classname="ui\form-validation.spec.ts" time="2.533">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;NoDigits##&quot; -&gt; &quot;Password must contain at least one number.&quot;" classname="ui\form-validation.spec.ts" time="2.354">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;NoSpecial12&quot; -&gt; &quot;Password must contain at least one special character.&quot;" classname="ui\form-validation.spec.ts" time="3.067">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-03 email without a proper domain is rejected in the form" classname="ui\form-validation.spec.ts" time="2.671">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-04 PEC role requires an expertise area" classname="ui\form-validation.spec.ts" time="2.263">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-05 duplicate email shows the server error and creates no second user" classname="ui\form-validation.spec.ts" time="3.795">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-06 stored XSS payload in a name is rendered as text on the admin dashboard" classname="ui\form-validation.spec.ts" time="5.338">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-10 invalid email format is caught before any request" classname="ui\form-validation.spec.ts" time="2.22">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-11 empty password shows &quot;Password is required.&quot;" classname="ui\form-validation.spec.ts" time="2.658">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-12 wrong password shows an error and keeps the user on /login" classname="ui\form-validation.spec.ts" time="3.613">
+</testcase>
+<testcase name="UI · proposal form validation › TC-FV-20 empty proposal form shows all four errors and creates nothing" classname="ui\form-validation.spec.ts" time="2.852">
+</testcase>
+<testcase name="UI · proposal form validation › TC-FV-21 team lead and team details entered in the form are persisted" classname="ui\form-validation.spec.ts" time="4.274">
+<properties>
+<property name="bug" value="BUG-12">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\trace.zip]]
+]]>
+</system-out>
+<failure message="team lead should be stored somewhere with the proposal" type="expect.toContain">
+<![CDATA[  [chromium] › ui\form-validation.spec.ts:144:3 › UI · proposal form validation › TC-FV-21 team lead and team details entered in the form are persisted 
+
+    Error: team lead should be stored somewhere with the proposal
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Dr Team Lead Unique"
+    Received string:    "[{\"version\":1,\"title\":\"Team data mx1kex38z9if\",\"abstract\":\"Abstract\",\"status\":\"SUBMITTED\"}]"
+
+      156 |     const { proposal_id } = (await db.proposalByTitle(title))!
+      157 |     const stored = JSON.stringify(await db.versions(proposal_id))
+    > 158 |     expect(stored, 'team lead should be stored somewhere with the proposal').toContain('Dr Team Lead Unique')
+          |                                                                              ^
+      159 |   })
+      160 | })
+      161 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\form-validation.spec.ts:158:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="ui\network-failures.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="chromium" tests="11" failures="1" skipped="0" time="54.633" errors="0">
+<testcase name="UI · network failures › TC-NF-01 login while the auth service is unreachable shows an error" classname="ui\network-failures.spec.ts" time="3.616">
+</testcase>
+<testcase name="UI · network failures › TC-NF-02 login answered with HTTP 500 shows an error" classname="ui\network-failures.spec.ts" time="3.607">
+</testcase>
+<testcase name="UI · network failures › TC-NF-03 signup with the network down creates no account and shows an error" classname="ui\network-failures.spec.ts" time="2.643">
+</testcase>
+<testcase name="UI · network failures › TC-NF-04 proposal submit fails (connection reset): error shown, input kept, nothing stored" classname="ui\network-failures.spec.ts" time="4.484">
+</testcase>
+<testcase name="UI · network failures › TC-NF-05 slow network: double-clicking Submit creates exactly one proposal" classname="ui\network-failures.spec.ts" time="8.826">
+</testcase>
+<testcase name="UI · network failures › TC-NF-06 dashboard data request fails with 503: page still renders, no crash" classname="ui\network-failures.spec.ts" time="5.104">
+</testcase>
+<testcase name="UI · network failures › TC-NF-07 claim fails with 503: error shown, proposal stays unclaimed" classname="ui\network-failures.spec.ts" time="4.091">
+</testcase>
+<testcase name="UI · network failures › TC-NF-08 PEC goes offline while reviewing; the review is not lost and can be retried" classname="ui\network-failures.spec.ts" time="6.311">
+</testcase>
+<testcase name="UI · network failures › TC-NF-09 session check unreachable on a protected page fails closed (to /login)" classname="ui\network-failures.spec.ts" time="4.892">
+</testcase>
+<testcase name="UI · network failures › TC-NF-11 JS bundle not loaded yet: submitting login must not leak credentials into the URL" classname="ui\network-failures.spec.ts" time="2.817">
+<properties>
+<property name="bug" value="BUG-03">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\trace.zip]]
+]]>
+</system-out>
+<failure message="password must never appear in a URL (address bar, history, server logs)" type="expect.toEqual">
+<![CDATA[  [chromium] › ui\network-failures.spec.ts:133:3 › UI · network failures › TC-NF-11 JS bundle not loaded yet: submitting login must not leak credentials into the URL 
+
+    Error: password must never appear in a URL (address bar, history, server logs)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "http://localhost:3000/login?email=someone%40sehra.test&password=Secret%23Pass123",
+    + ]
+
+      146 |     await page.waitForTimeout(2000) // let any form navigation happen
+      147 |     const leaked = navigations.filter((u) => u.includes('Secret'))
+    > 148 |     expect(leaked, 'password must never appear in a URL (address bar, history, server logs)').toEqual([])
+          |                                                                                               ^
+      149 |     await ctx.close()
+      150 |   })
+      151 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\network-failures.spec.ts:148:95
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · network failures › TC-NF-10 notification service down does not break the dashboard" classname="ui\network-failures.spec.ts" time="8.242">
+</testcase>
+</testsuite>
+<testsuite name="e2e\auth-registration.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="firefox" tests="7" failures="1" skipped="0" time="90.645" errors="0">
+<testcase name="E2E · registration, verification and login › TC-E2E-01 PI signs up; account is stored as pending in the DB" classname="e2e\auth-registration.spec.ts" time="9.578">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-02 PEC signs up with expertise area; profile row stores it" classname="e2e\auth-registration.spec.ts" time="6.385">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-03 an unverified user who logs in is held on the pending page" classname="e2e\auth-registration.spec.ts" time="7.597">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-04 admin enables a pending account from the dashboard; DB and email updated" classname="e2e\auth-registration.spec.ts" time="9.467">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-05 verified PI logs in, session survives reload, logout ends it" classname="e2e\auth-registration.spec.ts" time="27.032">
+<properties>
+<property name="bug" value="BUG-17">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\video.webm]]
+
+[[ATTACHMENT|..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\error-context.md]]
+
+[[ATTACHMENT|..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toBeUndefined()" type="expect.toBeUndefined">
+<![CDATA[  [firefox] › e2e\auth-registration.spec.ts:68:3 › E2E · registration, verification and login › TC-E2E-05 verified PI logs in, session survives reload, logout ends it 
+
+    Error: expect(received).toBeUndefined()
+
+    Received: {"domain": "localhost", "expires": 1796545028.99, "httpOnly": true, "name": "jwt_token", "path": "/", "sameSite": "None", "secure": false, "value": "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIwODhhMjIyZS1jMmEwLTQ3N2ItYjVjMS02Mzc3Yzc5NDYxZDEiLCJyb2xlIjoiUEkiLCJpYXQiOjE3OTU5NDAyMjgsImV4cCI6MTc5NTk1NDYyOH0.G7Og6dfYRAw_7Aau4r7Ha4sQbr-4d5ZqmxLM3THtJV8N2A-Gib0vsjf0mDwfUGJWlWOWf0ED8uRO2xRvtJPYhd4SyvhxXo7Nsss4DSskYzNEyxC88bmf2ir5pPJhKwD3dLqBbM5Ub62ZSeTtk--HSjgfYsre9YavtbKh9oZ535DremVmSuGZI6mF2UEO225X730hatuSZ0bHMbTu1eQa6I0G_Cr00H0xfzpdCx_hrg890PRu5a7Co8Lp7uTWDqmmUQzt_VOYDjBm57O52MXWlCyZFHY-BnUVjHZ9XAngS5C2gFQidkWe97JPMHMK4v0EwL9aurWkDCQVVWjE6hVTow"}
+
+    Call Log:
+    - Timeout 15000ms exceeded while waiting on the predicate
+
+      83 |     await expect
+      84 |       .poll(async () => (await page.context().cookies()).find((c) => c.name === 'jwt_token' && c.value))
+    > 85 |       .toBeUndefined()
+         |        ^
+      86 |
+      87 |     await goto(page, '/pi')
+      88 |     await expect(page).toHaveURL(/\/login/)
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\e2e\auth-registration.spec.ts:85:8
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\e2e-auth-registration-E2E--b6ca0-vives-reload-logout-ends-it-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-06 admin disables an account; that user can no longer reach the dashboard" classname="e2e\auth-registration.spec.ts" time="18.576">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-07 role-based landing: each role is routed to its own dashboard" classname="e2e\auth-registration.spec.ts" time="12.01">
+</testcase>
+</testsuite>
+<testsuite name="e2e\proposal-workflow.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="firefox" tests="4" failures="0" skipped="0" time="93.238" errors="0">
+<testcase name="E2E · proposal lifecycle › TC-E2E-10 full lifecycle from submission to data access granted" classname="e2e\proposal-workflow.spec.ts" time="62.913">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-11 coordinator rejects after a negative PEC review; final for the PI" classname="e2e\proposal-workflow.spec.ts" time="16.673">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-12 PI can edit a SUBMITTED proposal before it is claimed (creates v2)" classname="e2e\proposal-workflow.spec.ts" time="7.373">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-13 admin sees every proposal and its audit trail" classname="e2e\proposal-workflow.spec.ts" time="6.279">
+</testcase>
+</testsuite>
+<testsuite name="ui\access-control.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="firefox" tests="13" failures="1" skipped="0" time="144.54" errors="0">
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /pi redirects to /login" classname="ui\access-control.spec.ts" time="9.078">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /coordinator redirects to /login" classname="ui\access-control.spec.ts" time="4.504">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /pec redirects to /login" classname="ui\access-control.spec.ts" time="3.191">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /admin redirects to /login" classname="ui\access-control.spec.ts" time="4.523">
+</testcase>
+<testcase name="UI · route guards › TC-UA-02 PI is sent to /unauthorized for other roles&apos; areas" classname="ui\access-control.spec.ts" time="16.428">
+</testcase>
+<testcase name="UI · route guards › TC-UA-03 Coordinator and PEC cannot open the PI area or admin" classname="ui\access-control.spec.ts" time="25.606">
+</testcase>
+<testcase name="UI · route guards › TC-UA-04 a logged-in user opening /login is sent to their dashboard" classname="ui\access-control.spec.ts" time="6.654">
+</testcase>
+<testcase name="UI · route guards › TC-UA-05 a PI cannot open another PI&apos;s proposal by editing the URL" classname="ui\access-control.spec.ts" time="22.441">
+<properties>
+<property name="bug" value="BUG-04">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toHaveCount(expected) failed" type="expect.toHaveCount">
+<![CDATA[  [firefox] › ui\access-control.spec.ts:44:3 › UI · route guards › TC-UA-05 a PI cannot open another PI's proposal by editing the URL 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('Secret protocol mx1khf9saxdl')
+    Expected: 0
+    Received: 2
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('Secret protocol mx1khf9saxdl') with timeout 15000ms
+      - waiting for getByText('Secret protocol mx1khf9saxdl')
+        32 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      48 |     const proposalId = await flow.submit(await as(owner), secret, 'Confidential abstract')
+      49 |     const page = await openAs(other, `/pi/${proposalId}`)
+    > 50 |     await expect(page.getByText(secret)).toHaveCount(0)
+         |                                          ^
+      51 |   })
+      52 | })
+      53 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\access-control.spec.ts:50:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-10 editing the role inside the cookie does not unlock /admin" classname="ui\access-control.spec.ts" time="13.61">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-11 replacing the cookie with garbage logs the user out" classname="ui\access-control.spec.ts" time="9.138">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-12 session cookie removed mid-session: submitting a proposal fails safely" classname="ui\access-control.spec.ts" time="7.617">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-13 after logout, Back does not reveal dashboard data" classname="ui\access-control.spec.ts" time="13.352">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-14 a disabled account is locked out on its next page load" classname="ui\access-control.spec.ts" time="8.398">
+</testcase>
+</testsuite>
+<testsuite name="ui\cross-browser.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="firefox" tests="2" failures="0" skipped="0" time="11.045" errors="0">
+<testcase name="UI · cross-browser › TC-CB-01 input typed right after the page becomes interactive is kept" classname="ui\cross-browser.spec.ts" time="5.952">
+<properties>
+<property name="bug" value="BUG-16">
+</property>
+</properties>
+</testcase>
+<testcase name="UI · cross-browser › TC-CB-02 layout: login form is usable at a mobile viewport" classname="ui\cross-browser.spec.ts" time="5.093">
+</testcase>
+</testsuite>
+<testsuite name="ui\form-validation.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="firefox" tests="15" failures="1" skipped="0" time="80.598" errors="0">
+<testcase name="UI · signup form validation › TC-FV-01 empty signup form shows required-field errors and sends nothing" classname="ui\form-validation.spec.ts" time="3.677">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;Ab1#&quot; -&gt; &quot;Password must be at least 8 characters.&quot;" classname="ui\form-validation.spec.ts" time="4.345">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;lowercase1#&quot; -&gt; &quot;Password must contain at least one uppercase letter.&quot;" classname="ui\form-validation.spec.ts" time="3.819">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;UPPERCASE1#&quot; -&gt; &quot;Password must contain at least one lowercase letter.&quot;" classname="ui\form-validation.spec.ts" time="3.279">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;NoDigits##&quot; -&gt; &quot;Password must contain at least one number.&quot;" classname="ui\form-validation.spec.ts" time="5.353">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;NoSpecial12&quot; -&gt; &quot;Password must contain at least one special character.&quot;" classname="ui\form-validation.spec.ts" time="4.88">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-03 email without a proper domain is rejected in the form" classname="ui\form-validation.spec.ts" time="4.505">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-04 PEC role requires an expertise area" classname="ui\form-validation.spec.ts" time="4.399">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-05 duplicate email shows the server error and creates no second user" classname="ui\form-validation.spec.ts" time="6.305">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-06 stored XSS payload in a name is rendered as text on the admin dashboard" classname="ui\form-validation.spec.ts" time="8.918">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-10 invalid email format is caught before any request" classname="ui\form-validation.spec.ts" time="4.312">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-11 empty password shows &quot;Password is required.&quot;" classname="ui\form-validation.spec.ts" time="5.184">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-12 wrong password shows an error and keeps the user on /login" classname="ui\form-validation.spec.ts" time="7.019">
+</testcase>
+<testcase name="UI · proposal form validation › TC-FV-20 empty proposal form shows all four errors and creates nothing" classname="ui\form-validation.spec.ts" time="6.587">
+</testcase>
+<testcase name="UI · proposal form validation › TC-FV-21 team lead and team details entered in the form are persisted" classname="ui\form-validation.spec.ts" time="8.016">
+<properties>
+<property name="bug" value="BUG-12">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\trace.zip]]
+]]>
+</system-out>
+<failure message="team lead should be stored somewhere with the proposal" type="expect.toContain">
+<![CDATA[  [firefox] › ui\form-validation.spec.ts:144:3 › UI · proposal form validation › TC-FV-21 team lead and team details entered in the form are persisted 
+
+    Error: team lead should be stored somewhere with the proposal
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Dr Team Lead Unique"
+    Received string:    "[{\"version\":1,\"title\":\"Team data mx1kj04g399m\",\"abstract\":\"Abstract\",\"status\":\"SUBMITTED\"}]"
+
+      156 |     const { proposal_id } = (await db.proposalByTitle(title))!
+      157 |     const stored = JSON.stringify(await db.versions(proposal_id))
+    > 158 |     expect(stored, 'team lead should be stored somewhere with the proposal').toContain('Dr Team Lead Unique')
+          |                                                                              ^
+      159 |   })
+      160 | })
+      161 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\form-validation.spec.ts:158:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="ui\network-failures.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="firefox" tests="11" failures="1" skipped="0" time="90.148" errors="0">
+<testcase name="UI · network failures › TC-NF-01 login while the auth service is unreachable shows an error" classname="ui\network-failures.spec.ts" time="5.12">
+</testcase>
+<testcase name="UI · network failures › TC-NF-02 login answered with HTTP 500 shows an error" classname="ui\network-failures.spec.ts" time="4.514">
+</testcase>
+<testcase name="UI · network failures › TC-NF-03 signup with the network down creates no account and shows an error" classname="ui\network-failures.spec.ts" time="5.825">
+</testcase>
+<testcase name="UI · network failures › TC-NF-04 proposal submit fails (connection reset): error shown, input kept, nothing stored" classname="ui\network-failures.spec.ts" time="6.123">
+</testcase>
+<testcase name="UI · network failures › TC-NF-05 slow network: double-clicking Submit creates exactly one proposal" classname="ui\network-failures.spec.ts" time="11.636">
+</testcase>
+<testcase name="UI · network failures › TC-NF-06 dashboard data request fails with 503: page still renders, no crash" classname="ui\network-failures.spec.ts" time="10.807">
+</testcase>
+<testcase name="UI · network failures › TC-NF-07 claim fails with 503: error shown, proposal stays unclaimed" classname="ui\network-failures.spec.ts" time="8.082">
+</testcase>
+<testcase name="UI · network failures › TC-NF-08 PEC goes offline while reviewing; the review is not lost and can be retried" classname="ui\network-failures.spec.ts" time="8.827">
+</testcase>
+<testcase name="UI · network failures › TC-NF-09 session check unreachable on a protected page fails closed (to /login)" classname="ui\network-failures.spec.ts" time="8.381">
+</testcase>
+<testcase name="UI · network failures › TC-NF-11 JS bundle not loaded yet: submitting login must not leak credentials into the URL" classname="ui\network-failures.spec.ts" time="3.518">
+<properties>
+<property name="bug" value="BUG-03">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\trace.zip]]
+]]>
+</system-out>
+<failure message="password must never appear in a URL (address bar, history, server logs)" type="expect.toEqual">
+<![CDATA[  [firefox] › ui\network-failures.spec.ts:133:3 › UI · network failures › TC-NF-11 JS bundle not loaded yet: submitting login must not leak credentials into the URL 
+
+    Error: password must never appear in a URL (address bar, history, server logs)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "http://localhost:3000/login?email=someone%40sehra.test&password=Secret%23Pass123",
+    + ]
+
+      146 |     await page.waitForTimeout(2000) // let any form navigation happen
+      147 |     const leaked = navigations.filter((u) => u.includes('Secret'))
+    > 148 |     expect(leaked, 'password must never appear in a URL (address bar, history, server logs)').toEqual([])
+          |                                                                                               ^
+      149 |     await ctx.close()
+      150 |   })
+      151 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\network-failures.spec.ts:148:95
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · network failures › TC-NF-10 notification service down does not break the dashboard" classname="ui\network-failures.spec.ts" time="17.315">
+</testcase>
+</testsuite>
+<testsuite name="e2e\auth-registration.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="webkit" tests="7" failures="0" skipped="0" time="93.259" errors="0">
+<testcase name="E2E · registration, verification and login › TC-E2E-01 PI signs up; account is stored as pending in the DB" classname="e2e\auth-registration.spec.ts" time="8.373">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-02 PEC signs up with expertise area; profile row stores it" classname="e2e\auth-registration.spec.ts" time="8.936">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-03 an unverified user who logs in is held on the pending page" classname="e2e\auth-registration.spec.ts" time="11.961">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-04 admin enables a pending account from the dashboard; DB and email updated" classname="e2e\auth-registration.spec.ts" time="11.658">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-05 verified PI logs in, session survives reload, logout ends it" classname="e2e\auth-registration.spec.ts" time="19.214">
+<properties>
+<property name="bug" value="BUG-17">
+</property>
+</properties>
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-06 admin disables an account; that user can no longer reach the dashboard" classname="e2e\auth-registration.spec.ts" time="20.025">
+</testcase>
+<testcase name="E2E · registration, verification and login › TC-E2E-07 role-based landing: each role is routed to its own dashboard" classname="e2e\auth-registration.spec.ts" time="13.092">
+</testcase>
+</testsuite>
+<testsuite name="e2e\proposal-workflow.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="webkit" tests="4" failures="0" skipped="0" time="182.822" errors="0">
+<testcase name="E2E · proposal lifecycle › TC-E2E-10 full lifecycle from submission to data access granted" classname="e2e\proposal-workflow.spec.ts" time="142.727">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-11 coordinator rejects after a negative PEC review; final for the PI" classname="e2e\proposal-workflow.spec.ts" time="22.282">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-12 PI can edit a SUBMITTED proposal before it is claimed (creates v2)" classname="e2e\proposal-workflow.spec.ts" time="8.63">
+</testcase>
+<testcase name="E2E · proposal lifecycle › TC-E2E-13 admin sees every proposal and its audit trail" classname="e2e\proposal-workflow.spec.ts" time="9.183">
+</testcase>
+</testsuite>
+<testsuite name="ui\access-control.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="webkit" tests="13" failures="1" skipped="0" time="164.904" errors="0">
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /pi redirects to /login" classname="ui\access-control.spec.ts" time="6.08">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /coordinator redirects to /login" classname="ui\access-control.spec.ts" time="5.821">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /pec redirects to /login" classname="ui\access-control.spec.ts" time="5.863">
+</testcase>
+<testcase name="UI · route guards › TC-UA-01 anonymous visit to /admin redirects to /login" classname="ui\access-control.spec.ts" time="6.972">
+</testcase>
+<testcase name="UI · route guards › TC-UA-02 PI is sent to /unauthorized for other roles&apos; areas" classname="ui\access-control.spec.ts" time="19.731">
+</testcase>
+<testcase name="UI · route guards › TC-UA-03 Coordinator and PEC cannot open the PI area or admin" classname="ui\access-control.spec.ts" time="32.788">
+</testcase>
+<testcase name="UI · route guards › TC-UA-04 a logged-in user opening /login is sent to their dashboard" classname="ui\access-control.spec.ts" time="7.05">
+</testcase>
+<testcase name="UI · route guards › TC-UA-05 a PI cannot open another PI&apos;s proposal by editing the URL" classname="ui\access-control.spec.ts" time="22.839">
+<properties>
+<property name="bug" value="BUG-04">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toHaveCount(expected) failed" type="expect.toHaveCount">
+<![CDATA[  [webkit] › ui\access-control.spec.ts:44:3 › UI · route guards › TC-UA-05 a PI cannot open another PI's proposal by editing the URL 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByText('Secret protocol mx1klqlbe7t5')
+    Expected: 0
+    Received: 2
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveCount" getByText('Secret protocol mx1klqlbe7t5') with timeout 15000ms
+      - waiting for getByText('Secret protocol mx1klqlbe7t5')
+        30 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      48 |     const proposalId = await flow.submit(await as(owner), secret, 'Confidential abstract')
+      49 |     const page = await openAs(other, `/pi/${proposalId}`)
+    > 50 |     await expect(page.getByText(secret)).toHaveCount(0)
+         |                                          ^
+      51 |   })
+      52 | })
+      53 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\access-control.spec.ts:50:42
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-access-control-UI-·-rou-a1f63-proposal-by-editing-the-URL-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-10 editing the role inside the cookie does not unlock /admin" classname="ui\access-control.spec.ts" time="10.988">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-11 replacing the cookie with garbage logs the user out" classname="ui\access-control.spec.ts" time="11.889">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-12 session cookie removed mid-session: submitting a proposal fails safely" classname="ui\access-control.spec.ts" time="8.555">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-13 after logout, Back does not reveal dashboard data" classname="ui\access-control.spec.ts" time="15.621">
+</testcase>
+<testcase name="UI · session cookie manipulation (session-data based) › TC-UA-14 a disabled account is locked out on its next page load" classname="ui\access-control.spec.ts" time="10.707">
+</testcase>
+</testsuite>
+<testsuite name="ui\cross-browser.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="webkit" tests="2" failures="1" skipped="0" time="28.154" errors="0">
+<testcase name="UI · cross-browser › TC-CB-01 input typed right after the page becomes interactive is kept" classname="ui\cross-browser.spec.ts" time="22.491">
+<properties>
+<property name="bug" value="BUG-16">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\video.webm]]
+
+[[ATTACHMENT|..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\trace.zip]]
+]]>
+</system-out>
+<failure message="expect(locator).toHaveValue(expected) failed" type="expect.toHaveValue">
+<![CDATA[  [webkit] › ui\cross-browser.spec.ts:7:3 › UI · cross-browser › TC-CB-01 input typed right after the page becomes interactive is kept 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Email')
+    Expected: "early.bird@sehra.test"
+    Received: ""
+    Timeout:  15000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Email') with timeout 15000ms
+      - waiting for getByLabel('Email')
+        30 × locator resolved to <input id="email" type="email" name="email" data-slot="input" data-tsd-source="/src/routes/login/index.tsx:54:15" class="border-input file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-…/>
+           - unexpected value ""
+
+
+      12 |     await page.getByLabel('Password').fill('Early#Pass123')
+      13 |     await page.waitForTimeout(1500)
+    > 14 |     await expect(page.getByLabel('Email')).toHaveValue('early.bird@sehra.test')
+         |                                            ^
+      15 |     await expect(page.getByLabel('Password')).toHaveValue('Early#Pass123')
+      16 |   })
+      17 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\cross-browser.spec.ts:14:44
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    ..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-cross-browser-UI-·-cros-427b9-becomes-interactive-is-kept-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · cross-browser › TC-CB-02 layout: login form is usable at a mobile viewport" classname="ui\cross-browser.spec.ts" time="5.663">
+</testcase>
+</testsuite>
+<testsuite name="ui\form-validation.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="webkit" tests="15" failures="1" skipped="0" time="101.758" errors="0">
+<testcase name="UI · signup form validation › TC-FV-01 empty signup form shows required-field errors and sends nothing" classname="ui\form-validation.spec.ts" time="5.703">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;Ab1#&quot; -&gt; &quot;Password must be at least 8 characters.&quot;" classname="ui\form-validation.spec.ts" time="6.124">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;lowercase1#&quot; -&gt; &quot;Password must contain at least one uppercase letter.&quot;" classname="ui\form-validation.spec.ts" time="5.692">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;UPPERCASE1#&quot; -&gt; &quot;Password must contain at least one lowercase letter.&quot;" classname="ui\form-validation.spec.ts" time="6.281">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;NoDigits##&quot; -&gt; &quot;Password must contain at least one number.&quot;" classname="ui\form-validation.spec.ts" time="6.245">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-02 password &quot;NoSpecial12&quot; -&gt; &quot;Password must contain at least one special character.&quot;" classname="ui\form-validation.spec.ts" time="6.689">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-03 email without a proper domain is rejected in the form" classname="ui\form-validation.spec.ts" time="6.521">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-04 PEC role requires an expertise area" classname="ui\form-validation.spec.ts" time="7.311">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-05 duplicate email shows the server error and creates no second user" classname="ui\form-validation.spec.ts" time="9.1">
+</testcase>
+<testcase name="UI · signup form validation › TC-FV-06 stored XSS payload in a name is rendered as text on the admin dashboard" classname="ui\form-validation.spec.ts" time="13.107">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-10 invalid email format is caught before any request" classname="ui\form-validation.spec.ts" time="5.024">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-11 empty password shows &quot;Password is required.&quot;" classname="ui\form-validation.spec.ts" time="4.935">
+</testcase>
+<testcase name="UI · login form validation › TC-FV-12 wrong password shows an error and keeps the user on /login" classname="ui\form-validation.spec.ts" time="5.75">
+</testcase>
+<testcase name="UI · proposal form validation › TC-FV-20 empty proposal form shows all four errors and creates nothing" classname="ui\form-validation.spec.ts" time="6.582">
+</testcase>
+<testcase name="UI · proposal form validation › TC-FV-21 team lead and team details entered in the form are persisted" classname="ui\form-validation.spec.ts" time="6.694">
+<properties>
+<property name="bug" value="BUG-12">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\trace.zip]]
+]]>
+</system-out>
+<failure message="team lead should be stored somewhere with the proposal" type="expect.toContain">
+<![CDATA[  [webkit] › ui\form-validation.spec.ts:144:3 › UI · proposal form validation › TC-FV-21 team lead and team details entered in the form are persisted 
+
+    Error: team lead should be stored somewhere with the proposal
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Dr Team Lead Unique"
+    Received string:    "[{\"version\":1,\"title\":\"Team data mx1knxd0a286\",\"abstract\":\"Abstract\",\"status\":\"SUBMITTED\"}]"
+
+      156 |     const { proposal_id } = (await db.proposalByTitle(title))!
+      157 |     const stored = JSON.stringify(await db.versions(proposal_id))
+    > 158 |     expect(stored, 'team lead should be stored somewhere with the proposal').toContain('Dr Team Lead Unique')
+          |                                                                              ^
+      159 |   })
+      160 | })
+      161 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\form-validation.spec.ts:158:78
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-form-validation-UI-·-pr-993fb-d-in-the-form-are-persisted-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+</testsuite>
+<testsuite name="ui\network-failures.spec.ts" timestamp="2026-11-29T08:14:48.323Z" hostname="webkit" tests="11" failures="1" skipped="0" time="73.255" errors="0">
+<testcase name="UI · network failures › TC-NF-01 login while the auth service is unreachable shows an error" classname="ui\network-failures.spec.ts" time="8.908">
+</testcase>
+<testcase name="UI · network failures › TC-NF-02 login answered with HTTP 500 shows an error" classname="ui\network-failures.spec.ts" time="6.994">
+</testcase>
+<testcase name="UI · network failures › TC-NF-03 signup with the network down creates no account and shows an error" classname="ui\network-failures.spec.ts" time="5.263">
+</testcase>
+<testcase name="UI · network failures › TC-NF-04 proposal submit fails (connection reset): error shown, input kept, nothing stored" classname="ui\network-failures.spec.ts" time="7.59">
+</testcase>
+<testcase name="UI · network failures › TC-NF-05 slow network: double-clicking Submit creates exactly one proposal" classname="ui\network-failures.spec.ts" time="10.504">
+</testcase>
+<testcase name="UI · network failures › TC-NF-06 dashboard data request fails with 503: page still renders, no crash" classname="ui\network-failures.spec.ts" time="7.885">
+</testcase>
+<testcase name="UI · network failures › TC-NF-07 claim fails with 503: error shown, proposal stays unclaimed" classname="ui\network-failures.spec.ts" time="5.03">
+</testcase>
+<testcase name="UI · network failures › TC-NF-08 PEC goes offline while reviewing; the review is not lost and can be retried" classname="ui\network-failures.spec.ts" time="5.893">
+</testcase>
+<testcase name="UI · network failures › TC-NF-09 session check unreachable on a protected page fails closed (to /login)" classname="ui\network-failures.spec.ts" time="4.626">
+</testcase>
+<testcase name="UI · network failures › TC-NF-11 JS bundle not loaded yet: submitting login must not leak credentials into the URL" classname="ui\network-failures.spec.ts" time="2.729">
+<properties>
+<property name="bug" value="BUG-03">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\error-context.md]]
+
+[[ATTACHMENT|..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\trace.zip]]
+]]>
+</system-out>
+<failure message="password must never appear in a URL (address bar, history, server logs)" type="expect.toEqual">
+<![CDATA[  [webkit] › ui\network-failures.spec.ts:133:3 › UI · network failures › TC-NF-11 JS bundle not loaded yet: submitting login must not leak credentials into the URL 
+
+    Error: password must never appear in a URL (address bar, history, server logs)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "http://localhost:3000/login?email=someone%40sehra.test&password=Secret%23Pass123",
+    + ]
+
+      146 |     await page.waitForTimeout(2000) // let any form navigation happen
+      147 |     const leaked = navigations.filter((u) => u.includes('Secret'))
+    > 148 |     expect(leaked, 'password must never appear in a URL (address bar, history, server logs)').toEqual([])
+          |                                                                                               ^
+      149 |     await ctx.close()
+      150 |   })
+      151 |
+        at C:\CHAITYA\SEM 7\Software Testing\ST-Final-Proj\ST-Project\e2e\tests\ui\network-failures.spec.ts:148:95
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\ui-network-failures-UI-·-n-1ce2a-ak-credentials-into-the-URL-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="UI · network failures › TC-NF-10 notification service down does not break the dashboard" classname="ui\network-failures.spec.ts" time="7.833">
+</testcase>
+</testsuite>
+</testsuites>
