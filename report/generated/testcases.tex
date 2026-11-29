@@ -1,0 +1,120 @@
+\multicolumn{7}{l}{\suiterow{End-to-end: Registration, verification \& login}{\texttt{tests/e2e/auth-registration.spec.ts}}} \\[2pt]
+\texttt{TC-E2E-01} & PI signs up; account is stored as pending in the DB & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-02} & PEC signs up with expertise area; profile row stores it & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-03} & an unverified user who logs in is held on the pending page & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-04} & admin enables a pending account from the dashboard; DB and email updated & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-05} & verified PI logs in, session survives reload, logout ends it & \na & \cmark & \xmark & \cmark & \bugref{BUG-17} \\
+\texttt{TC-E2E-06} & admin disables an account; that user can no longer reach the dashboard & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-07} & role-based landing: each role is routed to its own dashboard & \na & \cmark & \cmark & \cmark &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{End-to-end: Proposal lifecycle}{\texttt{tests/e2e/proposal-workflow.spec.ts}}} \\[2pt]
+\texttt{TC-E2E-10} & full lifecycle from submission to data access granted & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-11} & coordinator rejects after a negative PEC review; final for the PI & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-12} & PI can edit a SUBMITTED proposal before it is claimed (creates v2) & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-E2E-13} & admin sees every proposal and its audit trail & \na & \cmark & \cmark & \cmark &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{UI negative: Form validation}{\texttt{tests/ui/form-validation.spec.ts}}} \\[2pt]
+\texttt{TC-FV-01} & empty signup form shows required-field errors and sends nothing & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-02} & password ``Ab1\#'' -\textgreater{} ``Password must be at least 8 characters.'' & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-02} & password ``lowercase1\#'' -\textgreater{} ``Password must contain at least one uppercase letter.'' & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-02} & password ``UPPERCASE1\#'' -\textgreater{} ``Password must contain at least one lowercase letter.'' & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-02} & password ``NoDigits\#\#'' -\textgreater{} ``Password must contain at least one number.'' & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-02} & password ``NoSpecial12'' -\textgreater{} ``Password must contain at least one special character.'' & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-03} & email without a proper domain is rejected in the form & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-04} & PEC role requires an expertise area & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-05} & duplicate email shows the server error and creates no second user & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-06} & stored XSS payload in a name is rendered as text on the admin dashboard & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-10} & invalid email format is caught before any request & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-11} & empty password shows ``Password is required.'' & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-12} & wrong password shows an error and keeps the user on /login & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-20} & empty proposal form shows all four errors and creates nothing & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-FV-21} & team lead and team details entered in the form are persisted & \na & \xmark & \xmark & \xmark & \bugref{BUG-12} \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{UI negative: Unauthorized access \& session data}{\texttt{tests/ui/access-control.spec.ts}}} \\[2pt]
+\texttt{TC-UA-01} & anonymous visit to /pi redirects to /login & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-01} & anonymous visit to /coordinator redirects to /login & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-01} & anonymous visit to /pec redirects to /login & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-01} & anonymous visit to /admin redirects to /login & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-02} & PI is sent to /unauthorized for other roles' areas & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-03} & Coordinator and PEC cannot open the PI area or admin & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-04} & a logged-in user opening /login is sent to their dashboard & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-05} & a PI cannot open another PI's proposal by editing the URL & \na & \xmark & \xmark & \xmark & \bugref{BUG-04} \\
+\texttt{TC-UA-10} & editing the role inside the cookie does not unlock /admin & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-11} & replacing the cookie with garbage logs the user out & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-12} & session cookie removed mid-session: submitting a proposal fails safely & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-13} & after logout, Back does not reveal dashboard data & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-UA-14} & a disabled account is locked out on its next page load & \na & \cmark & \cmark & \cmark &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{UI negative: Network failures}{\texttt{tests/ui/network-failures.spec.ts}}} \\[2pt]
+\texttt{TC-NF-01} & login while the auth service is unreachable shows an error & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-02} & login answered with HTTP 500 shows an error & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-03} & signup with the network down creates no account and shows an error & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-04} & proposal submit fails (connection reset): error shown, input kept, nothing stored & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-05} & slow network: double-clicking Submit creates exactly one proposal & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-06} & dashboard data request fails with 503: page still renders, no crash & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-07} & claim fails with 503: error shown, proposal stays unclaimed & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-08} & PEC goes offline while reviewing; the review is not lost and can be retried & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-09} & session check unreachable on a protected page fails closed (to /login) & \na & \cmark & \cmark & \cmark &  \\
+\texttt{TC-NF-11} & JS bundle not loaded yet: submitting login must not leak credentials into the URL & \na & \xmark & \xmark & \xmark & \bugref{BUG-03} \\
+\texttt{TC-NF-10} & notification service down does not break the dashboard & \na & \cmark & \cmark & \cmark &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{UI edge: Cross-browser}{\texttt{tests/ui/cross-browser.spec.ts}}} \\[2pt]
+\texttt{TC-CB-01} & input typed right after the page becomes interactive is kept & \na & \cmark & \cmark & \xmark & \bugref{BUG-16} \\
+\texttt{TC-CB-02} & layout: login form is usable at a mobile viewport & \na & \cmark & \cmark & \cmark &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{Bypass: Input validation}{\texttt{tests/bypass/input-validation.spec.ts}}} \\[2pt]
+\texttt{TC-BP-01} & weak password without upper/digit/special is rejected by the server & \xmark & \na & \na & \na & \bugref{BUG-05} \\
+\texttt{TC-BP-02} & password shorter than 8 characters is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-03} & name shorter than 2 characters is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-04} & blank / whitespace-only name is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-05} & malformed email is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-06} & email without a domain dot (user@localhost) is rejected like the UI does & \xmark & \na & \na & \na & \bugref{BUG-06} \\
+\texttt{TC-BP-07} & missing role is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-08} & unknown role value is rejected with 4xx (not 5xx) & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-09} & PEC signup without expertise area is rejected and leaves no partial user & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-10} & self-registration as ADMIN must not yield an active admin session & \xmark & \na & \na & \na & \bugref{BUG-01} \\
+\texttt{TC-BP-11} & duplicate email with different letter case is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-12} & SQL-injection style input is treated as data & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-13} & malformed JSON body gives 400, not 500 & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-20} & blank title or abstract is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-21} & one-character title (UI requires 2) is rejected by the server & \xmark & \na & \na & \na & \bugref{BUG-07} \\
+\texttt{TC-BP-22} & very large title (100 KB) is handled without a server error & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-23} & extra hidden fields cannot set owner or status (mass assignment) & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-24} & non-JSON content type is rejected with 4xx & \xmark & \na & \na & \na & \bugref{BUG-14} \\
+\texttt{TC-BP-25} & PEC review with an invalid decision value is rejected with 4xx & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-26} & claiming a non-existent / malformed proposal id gives 4xx & \cmark & \na & \na & \na &  \\
+\texttt{TC-BP-27} & DTA upload rejects a non-PDF file & \cmark & \na & \na & \na &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{Bypass: Access control, IDOR, workflow}{\texttt{tests/bypass/authorization.spec.ts}}} \\[2pt]
+\texttt{TC-AZ-01} & every protected endpoint refuses requests without a session & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-02} & PI cannot call other roles' endpoints & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-02} & COORDINATOR cannot call other roles' endpoints & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-02} & PEC cannot call other roles' endpoints & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-03} & a disabled account cannot keep using an already-issued session & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-04} & admin cannot disable another admin account & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-10} & a PI cannot read another PI's proposal details & \xmark & \na & \na & \na & \bugref{BUG-04} \\
+\texttt{TC-AZ-11} & a PI cannot read another PI's version history & \xmark & \na & \na & \na & \bugref{BUG-04} \\
+\texttt{TC-AZ-12} & a PI cannot resubmit (overwrite) another PI's proposal & \xmark & \na & \na & \na & \bugref{BUG-09} \\
+\texttt{TC-AZ-13} & a PI cannot upload a DTA for another PI's approved proposal & \xmark & \na & \na & \na & \bugref{BUG-13} \\
+\texttt{TC-AZ-14} & a coordinator cannot decide on a proposal claimed by another coordinator & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-15} & a PEC member who is not assigned cannot submit a review & \xmark & \na & \na & \na & \bugref{BUG-08} \\
+\texttt{TC-AZ-16} & users cannot read someone else's notifications & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-17} & a normal user cannot make the platform send arbitrary emails & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-20} & coordinator cannot approve/reject before PEC review & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-21} & coordinator cannot decide while PEC review is still open & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-22} & PI cannot upload a DTA before the proposal is approved & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-23} & coordinator cannot grant data access before the DTA is signed & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-24} & PI cannot resubmit while the proposal is under active review & \cmark & \na & \na & \na &  \\
+\texttt{TC-AZ-25} & a PEC member cannot review the same version twice & \cmark & \na & \na & \na &  \\
+\addlinespace[4pt]
+\multicolumn{7}{l}{\suiterow{Bypass: Session-token tampering}{\texttt{tests/bypass/session-tampering.spec.ts}}} \\[2pt]
+\texttt{TC-ST-01} & token payload edited to role=ADMIN (signature kept) is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-ST-02} & token payload edited to another user id is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-ST-03} & token signed with an attacker-generated RSA key is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-ST-04} & unsigned ``alg: none'' token is rejected & \cmark & \na & \na & \na &  \\
+\texttt{TC-ST-05} & garbage token gives 401/403, never 500 & \cmark & \na & \na & \na &  \\
+\texttt{TC-ST-06} & token claims cannot widen privileges for /auth/me either & \cmark & \na & \na & \na &  \\
+\texttt{TC-ST-07} & a token captured before logout stops working after logout & \xmark & \na & \na & \na & \bugref{BUG-10} \\
+\texttt{TC-ST-08} & session cookie is HttpOnly and SameSite-protected & \xmark & \na & \na & \na & \bugref{BUG-11} \\
+\texttt{TC-ST-09} & wrong password and unknown user give the same generic error & \cmark & \na & \na & \na &  \\
+\addlinespace[4pt]

@@ -1,0 +1,956 @@
+% CSE731 Software Testing - Final Project Report
+% Chaitya Shah (IMT2023055), Hitanshu Seth (IMT2023100)
+% Build:  python gen_tables.py ../e2e/reports/results.json  &&  pdflatex main (x2)
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,top=2.4cm,bottom=2.4cm,left=2.3cm,right=2.3cm,headheight=14pt]{geometry}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx,booktabs,longtable,tabularx,array,multirow,makecell,ragged2e}
+\usepackage{enumitem,caption,fancyhdr,titlesec,pifont,listings,needspace,float}
+\usepackage{fontawesome5}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc,shadows}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------- colours
+\definecolor{accent}{HTML}{1F3A68}
+\definecolor{accent2}{HTML}{2E6FD8}
+\definecolor{soft}{HTML}{EEF3FB}
+\definecolor{okgreen}{HTML}{2E9E5B}
+\definecolor{badred}{HTML}{D64545}
+\definecolor{warnamber}{HTML}{E39B19}
+\definecolor{critical}{HTML}{8E1B1B}
+\definecolor{high}{HTML}{D9541E}
+\definecolor{medium}{HTML}{D99A1E}
+\definecolor{low}{HTML}{3D7DCA}
+\definecolor{ink}{HTML}{1E2430}
+\definecolor{muted}{HTML}{6B7385}
+
+\hypersetup{colorlinks=true,linkcolor=accent2,urlcolor=accent2,citecolor=accent2,
+  pdftitle={SEHRA - End-to-End Functional Testing Report},
+  pdfauthor={Chaitya Shah (IMT2023055), Hitanshu Seth (IMT2023100)}}
+
+% ---------------------------------------------------------------- typography
+\renewcommand{\familydefault}{\rmdefault}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\linespread{1.08}
+\titleformat{\section}{\sffamily\Large\bfseries\color{accent}}{%
+  \colorbox{accent}{\color{white}\makebox[1.6em]{\thesection}}}{0.6em}{}[{\color{accent2}\titlerule[1pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{accent}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\newcommand{\sectionbreak}{\Needspace{14\baselineskip}}
+\newcommand{\subsectionbreak}{\Needspace{8\baselineskip}}
+\captionsetup{font={small,sf},labelfont={bf,color=accent},labelsep=period}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlist[itemize]{label={\color{accent2}\small$\blacktriangleright$}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}CSE731 Software Testing \textbullet{} Final Project}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}SEHRA End-to-End Testing}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}IMT2023055 \textbullet{} IMT2023100}
+\fancyfoot[R]{\sffamily\footnotesize\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{muted!40}\hrule width\headwidth height\headrulewidth}}
+
+% ---------------------------------------------------------------- helpers
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\cmark}{{\color{okgreen}\ding{51}}}
+\newcommand{\xmark}{{\color{badred}\ding{55}}}
+\newcommand{\fmark}{{\color{warnamber}\ding{72}}}
+\newcommand{\na}{{\color{muted!60}--}}
+\newcommand{\bugref}[1]{\hyperref[bug:#1]{\textsf{\footnotesize\textbf{#1}}}}
+\newcommand{\ratebar}[1]{\begin{tikzpicture}[baseline=-0.25ex]
+  \fill[black!10,rounded corners=1pt] (0,-0.02) rectangle (1.5,0.2);
+  \fill[okgreen,rounded corners=1pt] (0,-0.02) rectangle ({1.5*#1/100},0.2);
+  \end{tikzpicture}\,\small #1\%}
+\newcommand{\suiterow}[2]{\cellcolor{soft}\rule{0pt}{2.6ex}\textsf{\textbf{\color{accent}#1}}\quad{\footnotesize\color{muted}#2}}
+\newcommand{\sevpill}[1]{\tikz[baseline=(p.base)]\node[fill=#1,draw=#1,line width=0.5pt,rounded corners=2pt,inner xsep=3.5pt,inner ysep=1.6pt,text=white,font=\sffamily\scriptsize\bfseries](p){\MakeUppercase{#1}};}
+\newcommand{\kpi}[3]{%
+  \begin{tcolorbox}[colback=#3!8,colframe=#3,boxrule=0pt,leftrule=3pt,arc=2pt,
+    width=\linewidth,left=6pt,right=4pt,top=4pt,bottom=4pt]
+    {\sffamily\Huge\bfseries\color{#3}#1}\\[-1pt]{\sffamily\small\color{ink}#2}
+  \end{tcolorbox}}
+
+\newtcolorbox{note}[1][Note]{enhanced,breakable,colback=soft,colframe=accent2,boxrule=0pt,
+  leftrule=3pt,arc=2pt,left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\sffamily\bfseries\small #1},coltitle=accent,attach title to upper={\ \ }}
+
+% Bug card: {ID}{Title}{severity colour name}{component}{evidence}
+\newtcolorbox{bugcard}[5]{enhanced,breakable,colback=white,colframe=#3,boxrule=0.6pt,
+  leftrule=4pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=8pt,after skip=8pt,
+  title={\sevpill{#3}\ \ \sffamily\bfseries #1\quad\normalfont\sffamily #2},
+  colbacktitle=#3!10,coltitle=ink,lefttitle=8pt,righttitle=10pt,toptitle=3pt,bottomtitle=3pt,
+  phantom={\phantomsection\label{bug:#1}},
+  after title={\par\vspace{2pt}{\footnotesize\sffamily\color{muted}\textbf{Component:} #4\hfill\textbf{Evidence:} #5}}}
+\newcommand{\field}[1]{\textsf{\small\bfseries\color{accent}#1}\ \ }
+
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{soft},frame=single,
+  rulecolor=\color{accent2!40},framesep=6pt,xleftmargin=6pt,xrightmargin=6pt,
+  keywordstyle=\color{accent2}\bfseries,commentstyle=\color{muted}\itshape,
+  stringstyle=\color{okgreen!70!black},showstringspaces=false,breaklines=true,columns=fullflexible,
+  morekeywords={await,async,const,test,expect,import,from,for,of,return,new}}
+
+\input{generated/macros.tex}
+\makeatletter
+\newcommand\inputrows[1]{\@@input #1 }
+\makeatother
+
+% =====================================================================================
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[accent] (current page.north west) rectangle ([yshift=-9.2cm]current page.north east);
+  \fill[accent2] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.55cm]current page.north east);
+  % decorative test-run dots
+  \foreach \i in {0,...,13} {
+    \ifnum\i=3 \fill[badred] ([xshift=-1.2cm-\i*0.62cm,yshift=-8.5cm]current page.north east) circle (0.17);
+    \else\ifnum\i=9 \fill[badred] ([xshift=-1.2cm-\i*0.62cm,yshift=-8.5cm]current page.north east) circle (0.17);
+    \else \fill[okgreen!85!white] ([xshift=-1.2cm-\i*0.62cm,yshift=-8.5cm]current page.north east) circle (0.17); \fi\fi
+  }
+  \node[anchor=north west,text=white,font=\sffamily\small,align=left] at ([xshift=2.3cm,yshift=-1.15cm]current page.north west)
+    {INTERNATIONAL INSTITUTE OF INFORMATION TECHNOLOGY BANGALORE\\[2pt]{\color{white!75}CSE731 \textbullet{} Software Testing \textbullet{} Term I, 2026--27}};
+  \node[anchor=south west,text=white,align=left] at ([xshift=2.3cm,yshift=-7.6cm]current page.north west)
+    {{\sffamily\fontsize{30}{34}\selectfont\bfseries End-to-End Functional Testing}\\[8pt]
+     {\sffamily\fontsize{17}{20}\selectfont of SEHRA \textendash{} Secure Exchange of Health Record Access}\\[12pt]
+     {\sffamily\large\color{white!80} Course Final Project Report}};
+\end{tikzpicture}
+
+\vspace*{8.3cm}
+
+{\sffamily\color{accent}\large\bfseries Submitted by}\par\vspace{6pt}
+\begin{minipage}{10.5cm}\sffamily\Large
+Chaitya Shah\hfill{\color{accent2}IMT2023055}\\[6pt]
+Hitanshu Seth\hfill{\color{accent2}IMT2023100}
+\end{minipage}
+
+\vspace{1.0cm}
+\begin{tcolorbox}[colback=soft,colframe=soft,arc=3pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+\sffamily
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\faGithub\ \textbf{Repository} & \href{https://github.com/Hitanshu078/ST-Project}{github.com/Hitanshu078/ST-Project}\\[3pt]
+\faTools\ \textbf{Automation} & Playwright Test (TypeScript) \textbullet{} Chromium, Firefox, WebKit\\[3pt]
+\faShield*\ \textbf{Client-side technique} & Bypass testing (input, access-control and session-data bypass)\\[3pt]
+\faDocker\ \textbf{Environment} & Docker Compose \textbullet{} PostgreSQL 16 \textbullet{} Mailpit (fake SMTP)\\
+\end{tabularx}
+\end{tcolorbox}
+
+\vspace{0.8cm}
+\noindent
+\begin{minipage}[t]{0.235\linewidth}\kpi{\NumCases}{test cases}{accent2}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\NumExec}{test executions}{accent}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\PassRate\%}{pass rate}{okgreen}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{17}{defects reported}{badred}\end{minipage}
+
+\vfill
+{\sffamily\small\color{muted} November 2026}
+\end{titlepage}
+
+% ---------------------------------------------------------------- contents
+\pagenumbering{roman}
+{\hypersetup{linkcolor=ink}\tableofcontents}
+\newpage
+\pagenumbering{arabic}
+
+% =====================================================================================
+\section{Introduction}
+
+This report covers the end-to-end functional testing of \textbf{SEHRA (Secure Exchange of
+Health Record Access)}, a full-stack web application developed by one of the team members
+in a previous course. SEHRA manages the lifecycle of requests for access to sensitive
+clinical research data: a researcher submits a proposal, it is triaged by a coordinator,
+reviewed by an expert committee, and, after a data-transfer agreement is signed, data
+access is granted.
+
+The project requirements and how this work meets each of them:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}X@{}}
+\toprule
+\textbf{Requirement (course brief)} & \textbf{How it is addressed}\\
+\midrule
+Full web app: UI, application server, database & React/TanStack UI, three Spring Boot services, PostgreSQL (\S\ref{sec:aut})\\
+E2E workflows with registration/authentication & Signup $\rightarrow$ admin verification $\rightarrow$ login/logout (\S\ref{sec:problems}, TC-E2E-01\dots07)\\
+Adding/editing records that update the DB & Proposal create, edit/resubmit (new versions), reviews, DTA upload, all checked in the DB\\
+Critical workflow across the application & Full 9-step proposal lifecycle across three roles (TC-E2E-10)\\
+A client-side technique for negative/edge cases & \textbf{Bypass testing} (\S\ref{sec:bypass}), plus session-data tampering\\
+Network failures, unauthorized access, validation & Dedicated suites for each (\S\ref{sec:problems})\\
+Playwright / Selenium / Cypress, no AI agents & Playwright Test only; deterministic scripts\\
+Architecture, problems, tool choice, browsers & \S\ref{sec:aut}, \S\ref{sec:problems}, \S\ref{sec:tools}\\
+Test cases, bug reports, pass/fail summary & \S\ref{sec:cases}, \S\ref{sec:results}, \S\ref{sec:bugs}\\
+Repository with source, setup and tests & \S\ref{sec:repo}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{note}[Results at a glance.]
+\NumCases{} test cases in \NumSpecs{} spec files were executed \NumExec{} times across four
+Playwright projects (API, Chromium, Firefox, WebKit): \textbf{\NumPassed{} passed and
+\NumFailed{} failed (\PassRate\% pass rate)}, with \NumFlaky{} flaky results. \emph{Every}
+failing execution is traced to one of \NumFailingBugs{} documented defects; none is
+caused by the tests or the environment. Overall, 17 defects were found, including three
+\textbf{critical} ones: anyone can register as an active administrator, and a researcher can
+overwrite another researcher's proposal or sign their data agreement.
+\end{note}
+
+% =====================================================================================
+\section{Application Under Test}\label{sec:aut}
+
+\subsection{Roles and functionality}
+SEHRA has four roles, each with its own dashboard.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Role} & \textbf{Capabilities}\\
+\midrule
+Principal Investigator (PI) & Submit proposals, edit/resubmit (new version), track status, view version history, sign the DTA\\
+Coordinator & Claim proposals, request revisions, assign PEC reviewers, approve/reject, grant data access\\
+PEC member & Review assigned proposals (accept/reject with remarks)\\
+Admin & Verify new accounts (enable/disable access), view all users, proposals, statistics and audit logs\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\small,
+  box/.style={draw=#1,fill=#1!7,rounded corners=3pt,thick,align=center,minimum height=15mm,text width=37mm},
+  box/.default=accent2,
+  db/.style={cylinder,shape border rotate=90,aspect=0.18,draw=accent,fill=accent!8,thick,
+             minimum width=30mm,minimum height=16mm,align=center},
+  arr/.style={-{Stealth[length=2.4mm]},thick,color=ink!70},
+  lab/.style={font=\sffamily\scriptsize,color=muted,fill=white,inner sep=1.5pt}]
+  \node[box=accent] (ui) at (10,0) {\textbf{Browser}\\React UI (SSR + hydration)\\route guards \textbullet{} zod forms};
+  \node[box] (vite) at (100,0) {\textbf{Frontend server} :3000\\Vite SSR renderer\\reverse proxy};
+  \node[box] (auth) at (20,-36) {\textbf{auth-service} :8082\\signup, login, /auth/me\\signs JWT (private key)};
+  \node[box] (be) at (70,-36) {\textbf{backend} :8081\\PI, Coordinator, PEC,\\Admin APIs \textbullet{} audit log};
+  \node[box] (ns) at (120,-36) {\textbf{notification-service} :8083\\in-app + e-mail\\internal API key};
+  \node[db] (pg) at (70,-68) {\textbf{PostgreSQL 16}\\\scriptsize users, proposals,\\\scriptsize versions, reviews, audit};
+  \node[db,draw=okgreen,fill=okgreen!8] (mail) at (120,-68) {\textbf{SMTP}\\\scriptsize Mailpit in tests};
+
+  \draw[arr] (ui) -- node[lab,above=1pt]{HTTP + \texttt{jwt\_token} cookie} (vite);
+  \draw[thick,color=ink!70] (vite.south) -- (100,-15) ;
+  \draw[thick,color=ink!70] (20,-15) -- (120,-15);
+  \draw[arr] (20,-15) -- node[lab,right]{/auth} (auth.north);
+  \draw[arr] (70,-15) -- node[lab,right]{/api} (be.north);
+  \draw[arr] (120,-15) -- node[lab,right]{/api/notifications} (ns.north);
+  \draw[arr] (be) -- node[lab,above]{API key} (ns);
+  \draw[arr] (auth.south) |- (pg.west);
+  \draw[arr] (be) -- (pg);
+  \draw[arr] ([xshift=-8mm]ns.south) |- (pg.east);
+  \draw[arr] ([xshift=8mm]ns.south) -- ([xshift=8mm]mail.north);
+  \begin{scope}[on background layer]
+    \node[draw=muted!50,dashed,rounded corners=6pt,fit=(auth)(be)(ns)(pg)(mail)(vite),inner sep=3mm,
+          label={[font=\sffamily\scriptsize\color{muted},anchor=north east]south east:Docker Compose test environment}] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{SEHRA architecture. The browser talks only to the frontend server, which proxies
+to three Spring Boot services sharing one PostgreSQL database. Sessions are RS256-signed
+JWTs in an \texttt{HttpOnly} cookie that each service verifies with the public key.}
+\label{fig:arch}
+\end{figure}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Tier} & \textbf{Technology}\\
+\midrule
+Web UI & React 19, TanStack Start / Router / Query (server-side rendering + hydration), Tailwind, zod + react-hook-form\\
+Application servers & Spring Boot 4 (Java 21): \code{auth-service}, \code{backend}, \code{notification-service}; Spring Security, JPA/Hibernate\\
+Database & PostgreSQL 16, schema in \code{script.sql}\\
+Session & JWT (RS256) in cookie \code{jwt\_token}; role claim checked with \code{hasRole()} per endpoint group\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The critical workflow: proposal lifecycle}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\scriptsize,
+  st/.style={draw=accent2,fill=accent2!8,rounded corners=7pt,thick,minimum height=10mm,
+             text width=22mm,align=center,inner sep=2pt},
+  fin/.style={st,draw=okgreen,fill=okgreen!14},
+  rej/.style={st,draw=badred,fill=badred!10},
+  arr/.style={-{Stealth[length=2mm]},thick,color=ink!65},
+  who/.style={font=\sffamily\tiny,color=muted,align=center,text width=12mm}]
+  \node[st] (s)   at (0,0)   {SUBMITTED};
+  \node[st] (ucr) at (34,0)  {UNDER\\COORDINATOR\\REVIEW};
+  \node[st] (upr) at (68,0)  {UNDER\\PEC REVIEW};
+  \node[st] (prc) at (102,0) {PEC REVIEW\\COMPLETED};
+  \node[st] (ca)  at (136,0) {COORDINATOR\\APPROVED};
+  \node[st] (rr)  at (34,-26)  {REVISION\\REQUESTED};
+  \node[rej] (rej) at (102,-26) {REJECTED};
+  \node[st] (ds)  at (136,-26) {DTA SIGNED};
+  \node[fin] (dag) at (136,-50) {DATA ACCESS\\GRANTED};
+  \draw[arr] (s) -- node[who,above]{claim} (ucr);
+  \draw[arr] (ucr) -- node[who,above]{assign\\PEC} (upr);
+  \draw[arr] (upr) -- node[who,above]{all reviews\\in} (prc);
+  \draw[arr] (prc) -- node[who,above]{approve} (ca);
+  \draw[arr] (prc) -- node[who,right,text width=10mm]{reject} (rej);
+  \draw[arr] (ca) -- node[who,right,text width=16mm]{PI uploads\\signed DTA} (ds);
+  \draw[arr] (ds) -- node[who,right,text width=16mm]{coordinator\\grants access} (dag);
+  \draw[arr] ([xshift=-4mm]ucr.south) -- node[who,left,text width=14mm]{request\\revision} ([xshift=-4mm]rr.north);
+  \draw[arr] ([xshift=4mm]rr.north) -- node[who,right,text width=16mm]{PI resubmits\\(new version)} ([xshift=4mm]ucr.south);
+  \node[who,text width=40mm,align=left,anchor=north west] at (-11,-40)
+     {Actors: PI submits, resubmits and signs; the coordinator claims, assigns, decides and grants; PEC members review.};
+\end{tikzpicture}
+\caption{Proposal lifecycle, the critical workflow exercised end-to-end by TC-E2E-10.
+Every arrow is a database update that the test verifies (status, new version rows,
+reviews, DTA record, audit log).}
+\label{fig:lifecycle}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{minipage}{0.49\linewidth}\centering
+  \fbox{\includegraphics[width=\linewidth,trim=0 230 0 0,clip]{figures/pi-dashboard.png}}\\[-1pt]
+  {\scriptsize\sffamily (a) PI dashboard: approved proposal awaiting the DTA}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+  \fbox{\includegraphics[width=\linewidth,trim=0 230 0 0,clip]{figures/coordinator-dashboard.png}}\\[-1pt]
+  {\scriptsize\sffamily (b) Coordinator: delegate PEC members, decide}
+\end{minipage}\\[8pt]
+\begin{minipage}{0.49\linewidth}\centering
+  \fbox{\includegraphics[width=\linewidth,trim=0 230 0 0,clip]{figures/pec-review.png}}\\[-1pt]
+  {\scriptsize\sffamily (c) PEC member reviewing an assigned proposal}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+  \fbox{\includegraphics[width=\linewidth,trim=0 230 0 0,clip]{figures/admin-dashboard.png}}\\[-1pt]
+  {\scriptsize\sffamily (d) Admin: account verification and statistics}
+\end{minipage}\\[8pt]
+\begin{minipage}{0.49\linewidth}\centering
+  \fbox{\includegraphics[width=\linewidth,trim=0 300 0 0,clip]{figures/login.png}}\\[-1pt]
+  {\scriptsize\sffamily (e) Login page}
+\end{minipage}\hfill
+\begin{minipage}{0.49\linewidth}\centering
+  \fbox{\includegraphics[width=\linewidth,trim=0 230 0 0,clip]{figures/mailpit.png}}\\[-1pt]
+  {\scriptsize\sffamily (f) Mailpit: e-mails sent by the app during tests}
+\end{minipage}
+\caption{The application under test, captured with Playwright from the Docker test
+environment with demo data.}
+\label{fig:screens}
+\end{figure}
+
+% =====================================================================================
+\section{Test Environment}\label{sec:env}
+
+The team's deployment uses a shared cloud database and a real SMTP account. Testing
+against those would be unrepeatable and would send real e-mail, so a self-contained
+environment was built with \textbf{Docker Compose}: one command
+(\code{docker compose up -d --build}) builds and starts the whole stack from source.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} l X@{}}
+\toprule
+\textbf{Container} & \textbf{Port} & \textbf{Purpose}\\
+\midrule
+\code{db} & 15432 & PostgreSQL 16 initialised from \code{script.sql} (+ schema patch for BUG-02)\\
+\code{mailpit} & 8025 / 1025 & Fake SMTP server; captured mail is inspected through its REST API\\
+\code{keygen} & -- & Generates a throw-away RSA key pair shared by the services; no keys in git\\
+\code{auth-service},\newline\code{backend},\newline\code{notification-service} & 8082 / 8081 / 8083 & Built from the repository source (Maven, Java 21)\\
+\code{frontend} & 3000 & Vite dev server; proxy targets point at the service containers\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Test data management.} Before every run, \code{global-setup.ts} waits for the stack,
+truncates all tables, seeds one administrator directly in the database, empties the Mailpit
+inbox and warms up the frontend. Each test then creates its own users and proposals with
+unique suffixes, so tests are independent and can run in parallel and in three browsers
+against one database.
+
+\textbf{Changes to the application.} The application source was left as it is, apart from
+two environment-only changes: the Vite proxy targets were made configurable through
+environment variables (same defaults), with a switch that disables a Netlify-only plugin
+inside the container, and a schema patch works around BUG-02, without which no review
+can be stored on a fresh database. \textbf{None of the defects found was fixed}; the tests
+that expose them fail on purpose.
+
+% =====================================================================================
+\section{Testing Problems Considered}\label{sec:problems}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{4.1cm} X l@{}}
+\toprule
+& \textbf{Problem} & \textbf{What is checked} & \textbf{Spec}\\
+\midrule
+P1 & Registration \& authentication & Signup stores a \emph{pending} account; admin verification gate; login, session persistence across reload, logout, disabling an account; role-based landing; verification e-mail & \code{e2e/auth-registration}\\
+P2 & Critical workflow with DB updates & The full lifecycle (Fig.~\ref{fig:lifecycle}) driven through the UIs of PI, coordinator and PEC \emph{simultaneously}; DB status, version rows, reviews, DTA record, audit trail and e-mails asserted after every step; reject path; edit before claim & \code{e2e/proposal-workflow}\\
+P3 & Form validation errors & Each client rule shows its message, no request is sent, the DB is unchanged; server errors (duplicate e-mail) are displayed; stored XSS is rendered inert & \code{ui/form-validation}\\
+P4 & Unauthorized access & Route guards for anonymous and wrong-role users, URL tampering to another user's proposal, edited/garbage/removed session cookie, logout + Back, disabled accounts & \code{ui/access-control}\\
+P5 & Network failures & Refused/reset/timed-out connections, HTTP 500/503, slow responses and double submission, going offline mid-action, notification service down, JS bundle not loaded & \code{ui/network-failures}\\
+P6 & Client-side bypass & Does the server enforce every rule the client enforces? (\S\ref{sec:bypass}) & \code{bypass/*}\\
+P7 & Cross-browser behaviour & All UI tests in Chromium, Firefox and WebKit; engine-specific defects; mobile viewport & \code{ui/cross-browser}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Network failures are injected in the browser with Playwright's request interception
+and offline emulation, for example:
+
+\begin{lstlisting}
+// TC-NF-05: slow network - double-clicking Submit must create exactly one proposal
+await page.route('**/api/pi/uploadProposal', async (r) => {
+  await new Promise((res) => setTimeout(res, 2500))   // 2.5 s latency
+  await r.continue()
+})
+await submit.click(); await submit.click({ force: true })
+await expect.poll(() => db.countProposalsOfPi(pi.id)).toBe(1)   // checked in PostgreSQL
+\end{lstlisting}
+
+% =====================================================================================
+\section{Client-Side Testing Technique: Bypass Testing}\label{sec:bypass}
+
+SEHRA enforces many rules \emph{in the browser}: zod schemas validate every form, route
+guards hide other roles' pages, buttons only appear in the right workflow state, lists
+only show a user's own records, and the session is a token the browser holds. A user does
+not have to go through the UI, though: anyone can send the same HTTP requests directly.
+
+\textbf{Bypass testing} (Offutt et al.) turns each client-side constraint into test
+inputs that \emph{deliberately violate it} and sends them straight to the server, skipping
+the client. The server must reject each one as the UI would, and invalid input must
+never cause a 5xx error. We used three kinds of bypass:
+
+\begin{itemize}
+\item \textbf{Value-level bypass:} violate field constraints (length, format, required
+  fields, allowed values, file type).
+\item \textbf{Parameter-level and access bypass:} add hidden fields (mass assignment),
+  reference other users' objects (IDOR), call other roles' endpoints, skip workflow steps.
+\item \textbf{Session-data bypass:} edit, forge, strip and replay the JWT session cookie.
+\end{itemize}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm} l@{}}
+\toprule
+\textbf{Client-side constraint (source)} & \textbf{Bypass test cases} & \textbf{Defects}\\
+\midrule
+Password: 8+ chars, upper, lower, digit, special (\code{signup/schema.ts}) & TC-BP-01, 02 & \bugref{BUG-05}\\
+Name required / minimum length & TC-BP-03, 04 & --\\
+E-mail format and ``proper domain'' & TC-BP-05, 06, 12 & \bugref{BUG-06}\\
+Role chosen from a fixed list & TC-BP-07, 08, \textbf{10} & \bugref{BUG-01}\\
+PEC requires expertise area & TC-BP-09 & --\\
+Proposal title $\geq$ 2 chars, all fields required & TC-BP-20, 21, 22; TC-FV-21 & \bugref{BUG-07}, \bugref{BUG-12}\\
+Only owned fields are sent & TC-BP-23 (mass assignment) & --\\
+JSON-only client, decision values from buttons, PDF picker & TC-BP-13, 24, 25, 26, 27 & \bugref{BUG-14}\\
+Route guards hide other roles' pages & TC-AZ-01, 02, 03, 04 & --\\
+UI lists only your own proposals/assignments & TC-AZ-10 \dots{} 17 (IDOR) & \bugref{BUG-04}, \bugref{BUG-08}, \bugref{BUG-09}, \bugref{BUG-13}\\
+Buttons only appear in the right state & TC-AZ-20 \dots{} 25 (step skipping) & --\\
+Session token held by the client & TC-ST-01 \dots{} 09 & \bugref{BUG-10}, \bugref{BUG-11}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The bypass tests use Playwright's \code{APIRequestContext} with the session cookie a real
+login returned, against the same origin and proxy the browser uses. Example:
+
+\begin{lstlisting}
+// TC-AZ-12: the UI only links a PI to their own proposals; bypass it.
+const proposalId = await flow.submit(await as(owner), 'Owned ...')
+const res = await (await as(otherPi)).post('/api/pi/resubmitProposal', {
+  data: { proposalId, title: 'Hijacked', abstractText: 'Hijacked' } })
+expect([400, 403, 404]).toContain(res.status())          // actual: 200  -> BUG-09
+expect(await db.versions(proposalId)).toHaveLength(1)    // actual: v2 'Hijacked'
+\end{lstlisting}
+
+Session-data tests change the token's role claim while keeping its signature, sign tokens
+with an attacker-generated RSA key, use \code{alg:none}, send garbage tokens, replay a
+token after logout, and inspect the cookie's security attributes. Signature checking
+held up in every case. Logout replay and the missing \code{SameSite} attribute did not.
+
+% =====================================================================================
+\section{Tool Choice and Browser Compatibility}\label{sec:tools}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Need} & \textbf{Tool} & \textbf{Why}\\
+\midrule
+Browser automation & \textbf{Playwright Test} (TS) & One API for Chromium, Firefox and WebKit; auto-waiting; several isolated browser contexts in one test (three roles logged in at once); \code{page.route()} and \code{setOffline()} for fault injection; traces, video and screenshots of failures\\
+HTTP bypass tests & Playwright \code{APIRequestContext} & Same runner and report as the UI tests; shares cookies with browser contexts, so no separate Postman collection to keep in sync\\
+DB assertions \& reset & \code{pg} (node-postgres) & Verifies that UI actions really changed the database\\
+E-mail assertions & Mailpit REST API & Asserts notification e-mails without a real mail server\\
+Environment & Docker Compose & Repeatable one-command setup, isolated from the team's cloud DB\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+We chose Playwright over Selenium because it supports WebKit (Safari's engine) and
+multi-context tests, and has built-in network interception. Cypress was ruled out because it
+cannot drive several independent sessions in one test and has only experimental WebKit
+support. No AI agents or agentic frameworks were used to run tests; all tests are ordinary
+deterministic scripts.
+
+\subsection{Browser compatibility}
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l l c c@{}}
+\toprule
+\textbf{Project} & \textbf{Engine} & \textbf{Device profile} & \textbf{Executions} & \textbf{Pass rate}\\
+\midrule
+\code{chromium} & Blink (Chrome, Edge) & Desktop Chrome 1280$\times$720 & \ExecChromium & \RateChromium\%\\
+\code{firefox} & Gecko & Desktop Firefox 1280$\times$720 & \ExecFirefox & \RateFirefox\%\\
+\code{webkit} & WebKit (Safari) & Desktop Safari 1280$\times$720 & \ExecWebkit & \RateWebkit\%\\
+\code{api} & -- (HTTP) & -- & \ExecApi & \RateApi\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Running in three engines found two defects that a Chromium-only suite would have missed:
+\textbf{logout silently fails in Firefox} (\bugref{BUG-17}), because Firefox cancels the logout
+request when the page navigates away, and \textbf{WebKit discards input typed in the first
+\textasciitilde300\,ms} after the page becomes interactive (\bugref{BUG-16}).
+
+% =====================================================================================
+\section{Test Design and Implementation}\label{sec:design}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  layer/.style 2 args={draw=#1,fill=#1!8,rounded corners=3pt,thick,minimum height=8mm,align=center,text width=#2},
+  arr/.style={-{Stealth[length=2mm]},thick,color=ink!60}]
+  \node[layer={accent2}{2.9cm}] (e2e) {\textbf{tests/e2e}\\UI workflows\\(19 cases)};
+  \node[layer={warnamber}{2.9cm},right=4mm of e2e] (ui) {\textbf{tests/ui}\\validation \textbullet{} access\\network \textbullet{} browser};
+  \node[layer={badred}{2.9cm},right=4mm of ui] (bp) {\textbf{tests/bypass}\\direct HTTP\\(50 cases)};
+  \node[layer={accent}{9.5cm},below=6mm of ui] (sup) {\textbf{support/}\quad
+     \texttt{api.ts} (users, flows) \textbullet{} \texttt{db.ts} (pg assertions) \textbullet{} \texttt{mailpit.ts} \textbullet{} \texttt{jwt.ts} (tampering) \textbullet{} \texttt{fixtures.ts} (hydration-aware nav, multi-role pages)};
+  \node[layer={okgreen}{9.5cm},below=5mm of sup] (gs) {\textbf{global-setup.ts}\quad wait for stack \textbullet{} truncate DB \textbullet{} seed admin \textbullet{} clear inbox \textbullet{} warm up Vite};
+  \draw[arr] (e2e) -- (e2e|-sup.north); \draw[arr] (ui) -- (sup); \draw[arr] (bp) -- (bp|-sup.north);
+\end{tikzpicture}
+\caption{Structure of the test suite (\code{e2e/} in the repository).}
+\end{figure}
+
+Notable design decisions:
+\begin{itemize}
+\item \textbf{Database as the oracle.} End-to-end tests do not stop at what the page shows:
+  after each action they query PostgreSQL (status, versions, reviews, assignments, audit
+  log) and Mailpit (e-mails), which is what ``resulting in database updates'' requires.
+\item \textbf{Fast, honest setup.} Preconditions (e.g.\ ``proposal already PEC-reviewed'')
+  are created through the real HTTP API, never by writing rows directly. Only the very
+  first admin is seeded in SQL, because the application has no legitimate way to create one.
+\item \textbf{Hydration-aware navigation.} SEHRA renders pages on the server and then
+  hydrates them. Interacting before hydration exercises plain HTML forms instead of the app;
+  that is how \bugref{BUG-03} was found. Tests wait for the router to hydrate and the network
+  to settle, and one dedicated test reproduces the pre-hydration behaviour on purpose.
+\item \textbf{Traceability.} Each test that exposes a defect carries a \code{bug} annotation,
+  which the report generator uses to link failures to bug reports (\S\ref{sec:results}).
+\end{itemize}
+
+% =====================================================================================
+\section{Test Cases}\label{sec:cases}
+
+All \NumCases{} test cases with their result in each project (\cmark\ passed,
+\xmark\ failed, \na\ not applicable). UI test cases run in all three browsers; bypass test
+cases are browser-independent and run once. The expected behaviour is stated in each test
+case's name. Failing cases link to the defect they expose.
+
+{\small
+\setlength{\LTpre}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}p{1.75cm} >{\raggedright\arraybackslash}p{8.6cm} c c c c >{\raggedright\arraybackslash}p{1.55cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Test case (expected behaviour)} & \rotatebox{70}{\textbf{API}} & \rotatebox{70}{\textbf{Chromium}} & \rotatebox{70}{\textbf{Firefox}} & \rotatebox{70}{\textbf{WebKit}} & \textbf{Bug}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{API} & \textbf{Chr} & \textbf{FF} & \textbf{WK} & \textbf{Bug}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\inputrows{generated/testcases.tex}
+\end{longtable}
+}
+
+% =====================================================================================
+\section{Test Execution Summary}\label{sec:results}
+
+The recorded run was executed on \RunStart{} (UTC) with 3 parallel workers and took
+\RunDuration{} minutes for all four projects.
+
+\noindent
+\begin{minipage}[t]{0.235\linewidth}\kpi{\NumExec}{executions}{accent}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\NumPassed}{passed}{okgreen}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\NumFailed}{failed}{badred}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\linewidth}\kpi{\NumFlaky}{flaky}{warnamber}\end{minipage}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.52\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar stacked, bar width=17pt, width=\linewidth, height=6cm,
+  symbolic x coords={API,Chromium,Firefox,WebKit}, xtick=data,
+  ymin=0, ymax=60, ylabel={executions}, ylabel style={font=\sffamily\small},
+  ticklabel style={font=\sffamily\small}, axis lines*=left, ymajorgrids, grid style={black!10},
+  legend style={font=\sffamily\scriptsize,draw=none,at={(0.5,1.03)},anchor=south,legend columns=2},
+  nodes near coords, every node near coord/.append style={font=\sffamily\scriptsize,color=white}]
+\input{generated/chart.tex}
+\legend{passed, failed}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.45\linewidth}
+\small
+\begin{tabular}{@{}l r r r l@{}}
+\toprule
+\textbf{Project} & \textbf{Run} & \textbf{Pass} & \textbf{Fail} & \textbf{Rate}\\
+\midrule
+\inputrows{generated/by_project.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Results per project. The API project's lower rate is expected: bypass testing
+targets the server-side gaps that the UI hides.}
+\end{figure}
+
+\subsection{Results by test suite}
+\begin{center}
+\small
+\begin{tabular}{@{}l l c c c c l@{}}
+\toprule
+\textbf{Type} & \textbf{Suite} & \textbf{Cases} & \textbf{Runs} & \textbf{Pass} & \textbf{Fail} & \textbf{Pass rate}\\
+\midrule
+\inputrows{generated/by_suite.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Failure analysis and traceability}
+
+All \NumFailed{} failing executions are explained: each one is caused by a documented
+defect (\NumUnexplained{} unexplained failures). The critical workflow itself (TC-E2E-10)
+\textbf{passes in all three browsers}. SEHRA's main business flow works; the defects
+lie in authorization, validation consistency, session handling and browser-specific
+behaviour.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l l l c@{}}
+\toprule
+\textbf{Defect} & \textbf{Failing test case(s)} & \textbf{Projects} & \textbf{Failed runs}\\
+\midrule
+\inputrows{generated/traceability.tex}
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{note}[How the suite was stabilised.]
+Early runs also contained failures that were \emph{not} application defects: interacting
+before hydration, a Vite dependency re-optimisation reload, an over-broad button locator
+(``Reject'' also matched ``\emph{Reject}ed study''), and a time limit too short for the
+nine-step workflow in WebKit. Each was diagnosed and fixed in the tests, and the
+real defects found along the way (BUG-03, BUG-16, BUG-17) received their own test cases.
+The final recorded run had no flaky results.
+\end{note}
+
+% =====================================================================================
+\section{Bug Reports}\label{sec:bugs}
+
+Each defect was reproduced against commit \code{9738071} of SEHRA running in the
+Docker environment. Severity: \sevpill{critical} data integrity or privilege escalation an
+ordinary user can trigger; \sevpill{high} confidentiality breach or broken core flow;
+\sevpill{medium} security weakness or data loss with limited impact; \sevpill{low} inconsistency
+with little impact.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l X l l@{}}
+\toprule
+\textbf{ID} & \textbf{Title} & \textbf{Severity} & \textbf{Evidence}\\
+\midrule
+\bugref{BUG-01} & Anyone can self-register an active ADMIN account & \sevpill{critical} & TC-BP-10\\
+\bugref{BUG-09} & A PI can resubmit (overwrite) another PI's proposal & \sevpill{critical} & TC-AZ-12\\
+\bugref{BUG-13} & A PI can upload a signed DTA for another PI's proposal & \sevpill{critical} & TC-AZ-13\\
+\bugref{BUG-02} & Fresh install from \code{script.sql} cannot store reviews or decisions & \sevpill{high} & setup\\
+\bugref{BUG-04} & A PI can read any proposal and its history by ID (IDOR) & \sevpill{high} & TC-AZ-10, 11, UA-05\\
+\bugref{BUG-08} & Unassigned PEC member can review and close the PEC stage & \sevpill{high} & TC-AZ-15\\
+\bugref{BUG-17} & Logout does not log the user out in Firefox & \sevpill{high} & TC-E2E-05\\
+\bugref{BUG-03} & Pre-hydration login/signup puts the password in the URL & \sevpill{medium} & TC-NF-11\\
+\bugref{BUG-05} & Server does not enforce the UI's password policy & \sevpill{medium} & TC-BP-01\\
+\bugref{BUG-10} & Logout does not invalidate the token server-side & \sevpill{medium} & TC-ST-07\\
+\bugref{BUG-12} & ``Team Lead'' / ``Team Details'' silently discarded & \sevpill{medium} & TC-FV-21\\
+\bugref{BUG-11} & Session cookie lacks \code{SameSite} (and \code{Secure}) & \sevpill{low} & TC-ST-08\\
+\bugref{BUG-14} & Unsupported \code{Content-Type} returns 500 instead of 415 & \sevpill{low} & TC-BP-24\\
+\bugref{BUG-16} & WebKit discards input typed right after page load & \sevpill{low} & TC-CB-01\\
+\bugref{BUG-06} & Server accepts e-mails the UI rejects (\code{user@localhost}) & \sevpill{low} & TC-BP-06\\
+\bugref{BUG-07} & Server accepts a 1-character title the UI rejects & \sevpill{low} & TC-BP-21\\
+\bugref{BUG-15} & ``Revision requested'' notification says ``final decision'' & \sevpill{low} & exploratory\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{tikzpicture}
+\begin{axis}[xbar, bar width=9pt, width=0.62\linewidth, height=3.6cm,
+  symbolic y coords={Low,Medium,High,Critical}, ytick=data, xmin=0, xmax=7.5,
+  ticklabel style={font=\sffamily\small}, axis lines*=left, xmajorgrids, grid style={black!10},
+  nodes near coords, every node near coord/.append style={font=\sffamily\scriptsize},
+  xlabel={defects}, xlabel style={font=\sffamily\small}]
+\addplot[fill=accent2,draw=accent2] coordinates {(3,Critical) (4,High) (4,Medium) (6,Low)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{minipage}[b]{0.34\linewidth}\small
+\textbf{By area:} authorization 5 (01, 04, 08, 09, 13); input validation and data
+handling 5 (05, 06, 07, 12, 14); session handling 3 (03, 10, 11); browser-specific 2
+(16, 17); database schema 1 (02); notification text 1 (15).
+\end{minipage}
+
+\subsection{Detailed reports}
+
+\begin{bugcard}{BUG-01}{Anyone can self-register an active ADMIN account}{critical}
+  {auth-service \code{AuthService.signup}; frontend \code{ROLE\_OPTIONS}}{TC-BP-10}
+\field{Steps} While logged out, open \code{/signup} (or \code{POST /auth/signup}), choose
+Role = \textbf{Admin} (offered in the dropdown) and submit any name, e-mail and password.\par
+\field{Expected} No administrator can be created from the public form, or at least the account
+stays disabled until an existing admin approves it, as for every other role.\par
+\field{Actual} \code{users.access\_enabled = true}, a session cookie is issued immediately and the
+browser lands on \code{/admin}, with power to enable or disable every account and read all
+proposals and audit logs.\par
+\field{Cause} \code{isSignupAccessEnabled(role)} returns \code{role == ADMIN}.\par
+\field{Fix} Remove ADMIN from public signup (seed admins via migration); never auto-enable.\par
+\begin{center}
+\fbox{\includegraphics[width=0.48\linewidth,trim=0 520 0 0,clip]{figures/bug01-admin-signup.png}}\hfill
+\fbox{\includegraphics[width=0.48\linewidth,trim=0 520 0 0,clip]{figures/admin-dashboard.png}}\\[-1pt]
+{\scriptsize\sffamily Left: anonymous signup with Role = Admin. Right: where submitting it lands, a fully privileged admin dashboard.}
+\end{center}
+\end{bugcard}
+
+\begin{bugcard}{BUG-09}{A PI can resubmit (overwrite) another PI's proposal}{critical}
+  {\code{PIProposalController.resubmitProposal}}{TC-AZ-12}
+\field{Steps} PI A submits a proposal. PI B sends \code{POST /api/pi/resubmitProposal}
+\code{\{proposalId: <A's id>, title: "Hijacked", \dots\}} with B's own session.\par
+\field{Expected} 403/404; no change.\quad
+\field{Actual} 200 ``Proposal resubmitted successfully''; a version~2 titled ``Hijacked''
+is created on A's proposal and its status becomes \code{RESUBMITTED} (verified in
+\code{proposal\_versions}).\par
+\field{Cause} The controller never passes the authenticated user to the service; ownership
+(\code{proposal.piId}) is never compared with the caller.
+\end{bugcard}
+
+\begin{bugcard}{BUG-13}{A PI can upload a signed DTA for another PI's proposal}{critical}
+  {\code{PIProposalService.submitSignedDta}}{TC-AZ-13}
+\field{Steps} Take A's proposal to \code{COORDINATOR\_APPROVED}; PI B uploads any PDF to
+\code{POST /api/pi/dta/upload} with A's \code{proposalId}.\par
+\field{Expected} 403/404.\quad
+\field{Actual} 200 ``DTA submitted and signed successfully''. A \code{proposal\_dta} row is
+created and A's proposal moves to \code{DTA\_SIGNED}, so the coordinator is asked to grant
+access on the basis of a legal agreement signed by someone else.\par
+\field{Cause} No ownership check (same pattern as BUG-09).
+\end{bugcard}
+
+\begin{bugcard}{BUG-02}{Fresh install from \texttt{script.sql} cannot store any review or decision}{high}
+  {\code{script.sql} vs entity \code{ProposalReviews}}{found during setup}
+\field{Steps} Create an empty database from \code{script.sql}, start the backend, claim a
+proposal, click \emph{Request Revision} (or submit a PEC review).\par
+\field{Expected} The decision is saved.\quad
+\field{Actual} HTTP 400: \code{column "reviewer\_role" is of type user\_role but expression is
+of type character varying}. Hibernate's automatic conversion of this enum column to
+\code{varchar} fails at startup because of its \code{CHECK} constraint, so nothing after
+``claim'' works on a new installation; only the team's hand-patched cloud database works.\par
+\field{Fix} Declare the column \code{VARCHAR(30)} in \code{script.sql} or map it as a named
+enum. Worked around in the test environment by \code{docker/02-schema-fix.sql}.
+\end{bugcard}
+
+\begin{bugcard}{BUG-04}{A PI can read any proposal and its version history (IDOR)}{high}
+  {\code{getProposalDetails}, \code{getVersionHistory}}{TC-AZ-10, TC-AZ-11, TC-UA-05}
+\field{Steps} PI B calls \code{GET /api/pi/getProposalDetails?proposalId=<A's id>} or simply
+opens \code{/pi/<A's id>} in the browser.\par
+\field{Expected} 403/404: research protocols are confidential.\quad
+\field{Actual} 200 with A's proposal; every version via \code{viewVersionHistory}; the UI
+renders A's proposal page for B in all three browsers.\par
+\field{Cause} Both methods take only \code{proposalId}; the caller's identity is unused.
+\end{bugcard}
+
+\begin{bugcard}{BUG-08}{An unassigned PEC member can submit a review and close the PEC stage}{high}
+  {\code{PecReviewService.submitReview}}{TC-AZ-15}
+\field{Steps} The coordinator assigns PEC member X. PEC member Y (not assigned) posts a
+REJECT review to \code{/api/pec/submitReview}.\par
+\field{Expected} 403.\quad
+\field{Actual} 200. Y's review is stored, and the proposal moves to
+\code{PEC\_REVIEW\_COMPLETED} although X never reviewed it. The coordinator's feedback
+panel, built from assignments, shows X with no decision and never shows Y's review.\par
+\field{Cause} No assignment check; completion compares \emph{all} PEC reviews on the
+version with the number of assignments.
+\end{bugcard}
+
+\begin{bugcard}{BUG-17}{Logout does not log the user out in Firefox}{high}
+  {frontend \code{Header.tsx}, \code{auth/context.tsx}}{TC-E2E-05 (Firefox)}
+\field{Steps} In Firefox, log in, click \textbf{Logout}, then open \code{/pi}.\par
+\field{Expected} Session ended; redirect to \code{/login}.\quad
+\field{Actual} The \code{jwt\_token} cookie survives and \code{/pi} opens the dashboard again,
+so the next person at a shared computer is logged in. Chromium and WebKit are unaffected.\par
+\field{Cause} The handler runs \code{logout(); window.location.assign('/login')} without
+\code{await}. Firefox cancels the in-flight \code{POST /auth/logout} on navigation (network
+trace: the request never completes), so the cookie-clearing response never arrives.\par
+\field{Fix} \code{await logout()} before navigating, or use \code{keepalive: true}.
+\end{bugcard}
+
+\begin{bugcard}{BUG-03}{Login/signup submitted before hydration sends the password in the URL}{medium}
+  {frontend \code{routes/login}, \code{routes/signup}}{TC-NF-11 (all browsers)}
+\field{Steps} On a slow connection (or if the JavaScript bundle fails to load), type
+credentials and press \emph{Sign in} before React hydrates the page.\par
+\field{Expected} Nothing is sent, or a POST is sent.\quad
+\field{Actual} The server-rendered \code{<form>} has no \code{method}, so the browser performs
+a GET to \code{/login?email=\dots\&password=\dots}. The password ends up in the address
+bar, history, proxy and server logs. Reproduced in Chromium, Firefox and WebKit.\par
+\field{Fix} \code{method="post"} on the form, or disable submit until hydrated.
+\end{bugcard}
+
+\begin{bugcard}{BUG-05}{Server does not enforce the password policy shown in the UI}{medium}
+  {\code{SignupRequestDTO}}{TC-BP-01}
+\field{Steps} \code{POST /auth/signup} with password \code{"password"}.\quad
+\field{Expected} 400 (UI requires upper, lower, digit, special).\quad
+\field{Actual} 201; account created. Only \code{@Size(min = 8)} is validated.
+\end{bugcard}
+
+\begin{bugcard}{BUG-10}{Logout does not invalidate the session token server-side}{medium}
+  {auth-service / backend (stateless JWT)}{TC-ST-07}
+\field{Steps} Log in, copy the token, log out, call \code{GET /api/pi/viewProposals} with it.\par
+\field{Expected} 401.\quad
+\field{Actual} 200 until the JWT expires, while the cookie's \code{Max-Age} is 7 days.
+Disabling an account \emph{does} cut access immediately (TC-AZ-03 passes).\par
+\field{Fix} Short expiry plus a deny-list or a per-user token version.
+\end{bugcard}
+
+\begin{bugcard}{BUG-12}{``Team Lead'' and ``Team Details'' are collected but discarded}{medium}
+  {frontend \code{-useNewProposal.ts}}{TC-FV-21 (all browsers)}
+\field{Steps} Submit a proposal with all four required fields filled in.\quad
+\field{Expected} Team information is stored with the proposal.\par
+\field{Actual} Only \code{title} and \code{abstractText} are sent; the team data the form
+requires is silently lost and appears nowhere (DB, coordinator or PEC view).
+\end{bugcard}
+
+\begin{bugcard}{BUG-11}{Session cookie lacks \texttt{SameSite} (and \texttt{Secure})}{low}
+  {auth-service \code{JwtService.addTokenToCookie}}{TC-ST-08}
+\field{Actual} \code{Set-Cookie: jwt\_token=\dots; Max-Age=604800; Path=/; HttpOnly}: no
+\code{SameSite}, \code{Secure=false}, which leaves the session open to cross-site request forgery in browsers
+without a \code{Lax} default.\quad\field{Fix} Add \code{SameSite=Lax} (or \code{Strict}) and \code{Secure} in production.
+\end{bugcard}
+
+\begin{bugcard}{BUG-14}{Unsupported Content-Type returns HTTP 500 instead of 415}{low}
+  {backend global exception handler}{TC-BP-24}
+\field{Actual} A form-encoded \code{POST /api/pi/uploadProposal} returns 500
+(\code{HttpMediaTypeNotSupportedException} caught by the catch-all handler), so client errors
+look like server faults.
+\end{bugcard}
+
+\begin{bugcard}{BUG-16}{WebKit discards input typed right after page load}{low}
+  {frontend (form re-render after hydration)}{TC-CB-01 (WebKit)}
+\field{Actual} In WebKit, text typed (or autofilled by a password manager) within about
+100--300\,ms of the page becoming interactive is erased. Measured: typing 0\,ms and 100\,ms
+after hydration is lost, 300\,ms and later is kept; Chromium and Firefox always keep it.
+\end{bugcard}
+
+\begin{bugcard}{BUG-06}{Server accepts e-mail addresses the UI rejects}{low}{\code{SignupRequestDTO}}{TC-BP-06}
+\field{Actual} \code{user@localhost} is accepted with 201; the UI requires a dotted domain.
+\end{bugcard}
+
+\begin{bugcard}{BUG-07}{Server accepts a 1-character proposal title}{low}{\code{UploadProposalRequest}}{TC-BP-21}
+\field{Actual} Title \code{"X"} is accepted with 201; the UI requires at least 2 characters.
+\end{bugcard}
+
+\begin{bugcard}{BUG-15}{``Revision requested'' notification says ``final decision''}{low}
+  {\code{CoordinatorProposalService}}{exploratory (TC-E2E-10)}
+\field{Actual} When a coordinator requests a revision, the PI is notified that the coordinator
+``has made final decision'' on the proposal (the same text is used for all three decisions),
+which is misleading because the PI is expected to revise and resubmit.
+\end{bugcard}
+
+\begin{note}[Verified as working.]
+Role checks on every endpoint group; rejection of edited, forged, unsigned and garbage
+tokens; immediate lock-out of disabled accounts; coordinator-to-coordinator isolation;
+all workflow-skipping rules; notification endpoints (own notifications only, internal API
+key required for sending); stored XSS rendered as text; no mass assignment; graceful
+handling of network failures (errors shown, input kept, no duplicate writes, offline
+retry works).
+\end{note}
+
+% =====================================================================================
+\section{Repository, Installation and Running the Tests}\label{sec:repo}
+
+\begin{tcolorbox}[colback=soft,colframe=accent2,boxrule=0.6pt,arc=2pt]
+\sffamily \faGithub\quad \textbf{\href{https://github.com/Hitanshu078/ST-Project}{https://github.com/Hitanshu078/ST-Project}}\\[2pt]
+\small Application source (with the original commit history), Docker environment, test
+suite, recorded results (\code{e2e/reports/}) and documentation (\code{docs/}).
+\end{tcolorbox}
+
+\textbf{Prerequisites:} Docker Desktop (or Docker Engine with Compose v2) and Node.js 18+.
+Java, Maven and PostgreSQL run inside containers and are not needed on the host.
+
+\begin{lstlisting}[language=bash,morekeywords={git,cd,docker,npm,npx}]
+git clone https://github.com/Hitanshu078/ST-Project.git && cd ST-Project
+docker compose up -d --build            # app on http://localhost:3000, Mailpit on :8025
+
+cd e2e
+npm install
+npx playwright install --with-deps chromium firefox webkit
+npm test                                # api + chromium + firefox + webkit (~10 min)
+npm run test:chromium                   # quicker subset: bypass + Chromium
+npm run report                          # HTML report with traces, screenshots, videos
+\end{lstlisting}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Path} & \textbf{Contents}\\
+\midrule
+\code{auth-service/}, \code{backend/}, \code{notification-service/}, \code{frontend/} & Application under test\\
+\code{docker-compose.yml}, \code{docker/} & Test environment (DB, fake SMTP, key generation, builds)\\
+\code{e2e/tests/\{e2e,ui,bypass\}/} & The nine spec files (\S\ref{sec:design})\\
+\code{e2e/support/}, \code{e2e/global-setup.ts} & Helpers: API flows, DB oracle, Mailpit, JWT tampering, fixtures\\
+\code{e2e/reports/} & JSON and JUnit results of the recorded run\\
+\code{docs/} & Test plan, test cases, results and bug reports (Markdown)\\
+\code{report/} & This report's \LaTeX{} source, generated from the recorded results\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================================
+\section{Conclusion}
+
+We built a reproducible, containerised test environment for SEHRA and an automated
+Playwright suite of \NumCases{} test cases (\NumExec{} executions over three browser engines
+and an HTTP project). The suite covers registration and authentication, the critical
+multi-role proposal lifecycle with database verification at every step, form validation,
+unauthorized access, network failures and cross-browser behaviour, and uses
+\textbf{bypass testing} as its client-side technique.
+
+The main workflow works correctly in all three browsers. Bypass testing showed that SEHRA's
+authorization lives mostly in the client: the server trusts that a PI only acts on their
+own proposals and that only assigned reviewers review, and it lets anyone register as an
+administrator. Cross-browser execution found two defects specific to Firefox and WebKit, and running the tests
+against server-rendered pages exposed a credential leak. All 17 defects are documented with
+reproduction steps, evidence and suggested fixes, and every failing test is traced to one of
+them.
+
+\end{document}

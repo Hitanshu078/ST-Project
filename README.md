@@ -20,6 +20,7 @@ This repository contains:
 | [docs/test-cases.md](docs/test-cases.md) | List of all test cases |
 | [docs/test-results.md](docs/test-results.md) | Execution summary: pass/fail rates per browser and per suite |
 | [docs/bug-reports.md](docs/bug-reports.md) | Defects found, with steps, expected vs actual, severity |
+| [report/IMT2023055_IMT2023100.pdf](report/IMT2023055_IMT2023100.pdf) | **Submitted project report (PDF)**, LaTeX source in `report/` |
 
 ## 1. Prerequisites
 
