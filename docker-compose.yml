@@ -1,0 +1,106 @@
+# Local, self-contained SEHRA stack for testing.
+# - PostgreSQL (schema from script.sql) instead of the shared cloud DB
+# - Mailpit as a fake SMTP server (web UI / API on http://localhost:8025)
+# - A throwaway RSA keypair generated on first start (never committed)
+#
+#   docker compose up -d --build
+#   open http://localhost:3000
+
+services:
+  db:
+    build: { context: ., dockerfile: docker/postgres.Dockerfile }
+    environment:
+      POSTGRES_USER: sehra
+      POSTGRES_PASSWORD: sehra
+      POSTGRES_DB: sehra
+    ports: ["127.0.0.1:15432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sehra -d sehra"]
+      interval: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025" # web UI + REST API
+      - "127.0.0.1:1025:1025" # SMTP
+
+  keygen:
+    image: alpine:3.20
+    volumes: ["keys:/keys"]
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        if [ ! -f /keys/private_key.pem ]; then
+          apk add --no-cache openssl >/dev/null
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /keys/private_key.pem
+          openssl pkey -in /keys/private_key.pem -pubout -out /keys/public_key.pem
+          echo "generated RSA keypair"
+        fi
+
+  auth-service:
+    build: { context: ., dockerfile: docker/java-service.Dockerfile, args: { SERVICE: auth-service } }
+    depends_on:
+      db: { condition: service_healthy }
+      keygen: { condition: service_completed_successfully }
+    volumes: ["keys:/keys:ro"]
+    environment:
+      SPRING_APPLICATION_JSON: >-
+        {"server.port":8082,
+         "spring.datasource.url":"jdbc:postgresql://db:5432/sehra",
+         "spring.datasource.username":"sehra","spring.datasource.password":"sehra",
+         "spring.jpa.hibernate.ddl-auto":"update",
+         "jwt.private-key-path":"private_key.pem","jwt.public-key-path":"public_key.pem",
+         "jwt.expiration-ms":14400000}
+    ports: ["127.0.0.1:8082:8082"]
+
+  backend:
+    build: { context: ., dockerfile: docker/java-service.Dockerfile, args: { SERVICE: backend } }
+    depends_on:
+      db: { condition: service_healthy }
+      keygen: { condition: service_completed_successfully }
+    volumes: ["keys:/keys:ro"]
+    environment:
+      SPRING_APPLICATION_JSON: >-
+        {"server.port":8081,
+         "spring.datasource.url":"jdbc:postgresql://db:5432/sehra",
+         "spring.datasource.username":"sehra","spring.datasource.password":"sehra",
+         "spring.jpa.hibernate.ddl-auto":"update",
+         "jwt.public-key-path":"public_key.pem",
+         "internal.api.key":"local-test-internal-key",
+         "notification.service.url":"http://notification-service:8083/api/notifications"}
+    ports: ["127.0.0.1:8081:8081"]
+
+  notification-service:
+    build: { context: ., dockerfile: docker/java-service.Dockerfile, args: { SERVICE: notification-service } }
+    depends_on:
+      db: { condition: service_healthy }
+      keygen: { condition: service_completed_successfully }
+      mailpit: { condition: service_started }
+    volumes: ["keys:/keys:ro"]
+    environment:
+      SPRING_APPLICATION_JSON: >-
+        {"server.port":8083,
+         "spring.datasource.url":"jdbc:postgresql://db:5432/sehra",
+         "spring.datasource.username":"sehra","spring.datasource.password":"sehra",
+         "spring.jpa.hibernate.ddl-auto":"update",
+         "jwt.public-key-path":"public_key.pem",
+         "internal.api.key":"local-test-internal-key",
+         "spring.mail.host":"mailpit","spring.mail.port":1025,
+         "spring.mail.from":"no-reply@sehra.test"}
+    ports: ["127.0.0.1:8083:8083"]
+
+  frontend:
+    build: { context: ., dockerfile: docker/frontend.Dockerfile }
+    depends_on: [auth-service, backend, notification-service]
+    environment:
+      AUTH_URL: http://auth-service:8082
+      BACKEND_URL: http://backend:8081
+      NOTIFICATION_URL: http://notification-service:8083
+      DISABLE_NETLIFY: "1"
+    ports: ["127.0.0.1:3000:3000"]
+
+volumes:
+  keys:

@@ -16,22 +16,23 @@ const config = defineConfig({
   server: {
     proxy: {
       '/api/notifications': {
-        target: 'http://localhost:8083',
+        target: process.env.NOTIFICATION_URL ?? 'http://localhost:8083',
         changeOrigin: true,
       },
       '/api': {
-        target: 'http://localhost:8081',
+        target: process.env.BACKEND_URL ?? 'http://localhost:8081',
         changeOrigin: true,
       },
       '/auth': {
-        target: 'http://localhost:8082',
+        target: process.env.AUTH_URL ?? 'http://localhost:8082',
         changeOrigin: true,
       },
     },
   },
   plugins: [
     devtools(),
-    netlify(),
+    // Netlify dev emulation is only needed for Netlify deploys; DISABLE_NETLIFY=1 skips it (Docker test stack).
+    ...(process.env.DISABLE_NETLIFY ? [] : [netlify()]),
     // this is the plugin that enables path aliases
     viteTsConfigPaths({
       projects: ['./tsconfig.json'],

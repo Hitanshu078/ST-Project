@@ -1,0 +1,8 @@
+**/node_modules
+**/target
+**/dist
+**/.netlify
+**/.tanstack
+**/.git
+e2e
+docs
