@@ -381,13 +381,6 @@ inbox and warms up the frontend. Each test then creates its own users and propos
 unique suffixes, so tests are independent and can run in parallel and in three browsers
 against one database.
 
-\textbf{Changes to the application.} The application source was left as it is, apart from
-two environment-only changes: the Vite proxy targets were made configurable through
-environment variables (same defaults), with a switch that disables a Netlify-only plugin
-inside the container, and a schema patch works around BUG-02, without which no review
-can be stored on a fresh database. \textbf{None of the defects found was fixed}; the tests
-that expose them fail on purpose.
-
 % =====================================================================================
 \section{Testing Problems Considered}\label{sec:problems}
 
@@ -899,17 +892,54 @@ retry works).
 
 \begin{tcolorbox}[colback=soft,colframe=accent2,boxrule=0.6pt,arc=2pt]
 \sffamily \faGithub\quad \textbf{\href{https://github.com/Hitanshu078/ST-Project}{https://github.com/Hitanshu078/ST-Project}}\\[2pt]
-\small Application source (with the original commit history), Docker environment, test
+\small Application source, Docker environment, test
 suite, recorded results (\code{e2e/reports/}) and documentation (\code{docs/}).
 \end{tcolorbox}
 
 \textbf{Prerequisites:} Docker Desktop (or Docker Engine with Compose v2) and Node.js 18+.
 Java, Maven and PostgreSQL run inside containers and are not needed on the host.
 
-\begin{lstlisting}[language=bash,morekeywords={git,cd,docker,npm,npx}]
-git clone https://github.com/Hitanshu078/ST-Project.git && cd ST-Project
-docker compose up -d --build            # app on http://localhost:3000, Mailpit on :8025
+\subsection{Running the application}
 
+\begin{lstlisting}[language=bash,morekeywords={git,cd,docker}]
+git clone https://github.com/Hitanshu078/ST-Project.git && cd ST-Project
+docker compose up -d --build            # first build takes a few minutes
+
+# about 30 s later, load the demo accounts (bash / macOS / Linux):
+docker compose exec -T db psql -U sehra -d sehra < docker/seed-demo.sql
+# Windows PowerShell:
+#   Get-Content docker/seed-demo.sql | docker compose exec -T db psql -U sehra -d sehra
+\end{lstlisting}
+
+The app is then at \url{http://localhost:3000} and the Mailpit inbox (every e-mail the app
+sends) at \url{http://localhost:8025}. Stop it with \code{docker compose down}.
+The demo accounts below all use the password \code{Demo\#1234}; the seed also creates one
+submitted proposal per PI so the coordinator's \emph{Unclaimed} queue is not empty.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Role} & \textbf{E-mail} & \textbf{Lands on}\\
+\midrule
+Admin & \code{admin@sehra.demo} & \code{/admin}\\
+PI (researcher) & \code{pi@sehra.demo}, \code{pi2@sehra.demo} & \code{/pi}\\
+Coordinator & \code{coordinator@sehra.demo} & \code{/coordinator}\\
+PEC member & \code{pec1@sehra.demo}, \code{pec2@sehra.demo} & \code{/pec}\\
+PI, not yet approved & \code{pending@sehra.demo} & ``Account Access Restricted'' page\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+To walk through the main workflow, log in as each role in a separate private window:
+the PI submits a proposal, the coordinator claims it and assigns PEC members, a PEC member
+accepts it, the coordinator approves it, the PI signs the DTA (any PDF), and the coordinator
+grants data access. Running the test suite wipes the database, so run the seed again
+afterwards.
+
+\subsection{Running the tests}
+
+\begin{lstlisting}[language=bash,morekeywords={cd,npm,npx}]
 cd e2e
 npm install
 npx playwright install --with-deps chromium firefox webkit
@@ -934,23 +964,5 @@ npm run report                          # HTML report with traces, screenshots, 
 \bottomrule
 \end{tabularx}
 \end{center}
-
-% =====================================================================================
-\section{Conclusion}
-
-We built a reproducible, containerised test environment for SEHRA and an automated
-Playwright suite of \NumCases{} test cases (\NumExec{} executions over three browser engines
-and an HTTP project). The suite covers registration and authentication, the critical
-multi-role proposal lifecycle with database verification at every step, form validation,
-unauthorized access, network failures and cross-browser behaviour, and uses
-\textbf{bypass testing} as its client-side technique.
-
-The main workflow works correctly in all three browsers. Bypass testing showed that SEHRA's
-authorization lives mostly in the client: the server trusts that a PI only acts on their
-own proposals and that only assigned reviewers review, and it lets anyone register as an
-administrator. Cross-browser execution found two defects specific to Firefox and WebKit, and running the tests
-against server-rendered pages exposed a credential leak. All 17 defects are documented with
-reproduction steps, evidence and suggested fixes, and every failing test is traced to one of
-them.
 
 \end{document}
